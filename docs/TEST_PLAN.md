@@ -41,6 +41,32 @@ Chrome exercised keyboard focus, 1280×860 and 375×812 layouts, signup, profile
 
 **22 Dec result:** [Run-by-run evidence](FEATURE_STATUS.md#22-dec-2026--phase-2-test-evidence). Final 31 offline + 18 combined passed. Four new testing schemas retained across three combined runs and one targeted regression run. No cleanup or reuse. `tests/commerce-live.ts` exercises the real HTTP operations; `tests/commerce.test.ts` checks deterministic policies with independent inputs.
 
+## Phase 3 verification
+
+Use `npm test` for the original 31 offline cases and `tests/mcp.test.ts` (Fetch adapter, no network or database). Rebuild before running the authorized `npm run test:cloud`. `tests/integration.test.ts` registers the MCP suite after REST cases. It uses the same guarded bootstrap, migrations, seed, pool, loopback Next process and fresh-account API. No MCP-specific connection configuration, maintenance command or second app is required.
+
+| Layer | Checks |
+|---|---|
+| SDK protocol | `Client` and `StreamableHTTPClientTransport` 2.6.0 in `legacy` and `auto` modes; negotiated versions 2025-11-25 and 2026-07-28, tools capability, deterministic discovery, schemas, annotations, error codes, no issued session |
+| HTTP and auth | Missing, invalid, expired and revoked credentials; cookie rejection, per-owner 429, notification 202, method 405, origin 403, accept 406, size 413, media 415, JSON and RPC errors, protocol metadata mismatch |
+| Commerce via MCP | All eight calls, real R001 and D0001, strict invalid fields, unknown catalogue IDs, closed/wrong city, diet/Jain, allergens, description exclusion, attempted address and approval overrides, explicit limit persistence, edit variants and expiration |
+| Database assertions | Foreign owner denied, no order on challenge, second approval bound to ₹2,401, replay refused, ten calls for one preview, cancellation terminal, test-only failing line constraint and verification of unspent preview and intact cart |
+
+### Interoperability runs, 22 Dec
+
+All targets below are **loopback** with direct Neon `twiggy_testing` only. Each schema suffix follows `twiggy_run_`; never supply one to the harness. Every invocation retains its own schema.
+
+| Invocation | Suffix | Result |
+|---|---|---|
+| Integration selection `fresh schema\|production app\|MCP smoke` | `df1c39c34c35646225fc07867c603239` | 3/3 in 26.953 s; both SDK modes obtained the original R001 menu |
+| Official Inspector CLI 2.20.0 (first attempt) | `3fcc02f7718282ee2f6da0267d02142b` | 0/1. Temporary stdout capture omitted the CLI write callback; child exited 13. No interoperability claim from this attempt. |
+| Inspector after callback correction | `f3ebf0ebc9e3420137aad9e2452d8ad4` | 1/1 in 11.677 s. `tools/list` → search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order. `tools/call get_menu restaurant_id=R001` → content + structuredContent, 25 dishes, first D0001. |
+| `npm run test:cloud` | `06f4c68f8da0fb02275e09c84c2e40c7` | 26/26 in 232.824 s, zero skipped or cancelled: 7 foundation, 10 REST commerce, 8 MCP, 1 Chrome. Five distinct checker tokens. All eight MCP tools called, 1 receipt and 9 `CONFIRMATION_USED` responses in the placement race, no order or consumption after failed insert. |
+
+Inspector was installed temporarily outside the project with scripts disabled. A `node:test` invocation used `tests/cloud.ts` (`prepare("migrate")`, `prepare("seed")`, `startApp()`, `stop()` in `finally`). An isolated Node child received only the loopback origin, issued its own synthetic bearer, and invoked Inspector's `runCli` with HTTP transport and JSON output for list and menu. The header was constructed in memory; no token in shell arguments, printed output or config files. Only the SDK suite exercises the full checkout. Deployed Inspector, pooled HTTPS and hidden evaluator tasks remain unverified.
+
+After independent review, an additional offline regression verified that synthetic bearer and session header values are absent from malformed `tools/call` and mismatched-header errors. The live `raw` helper checks the real token is absent in each response body. No application changes after the live suite. Final offline `npm test` 36/36. These are engineering tests, not official intent metrics.
+
 ## Official eval runner specification
 
 Read original intents.json; execute all 40 by default (minimum 25). Fresh user per case via POST /api/eval/token; profile may lack budget, choose documented default. Run actual intent through the same Genie stack, simulate user followup only according to documented case rules. Clarification cases should stop at a genuine question or separately document followup. Confirm cases assert no order before direct "yes"; test post-confirmation placement when possible. High-value cases need a second acknowledgement.

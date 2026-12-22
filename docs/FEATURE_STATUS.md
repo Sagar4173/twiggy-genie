@@ -1,15 +1,15 @@
 # Feature status
 
-22 Dec 2026: cloud-only Phase 2. See [setup](../README.md), [audit](DATASET_AUDIT.md) and [decisions](DECISIONS.md).
+22 Dec 2026: Phase 3 implementation and local verification checkpoint. See [setup](../README.md), [audit](DATASET_AUDIT.md) and [decisions](DECISIONS.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
 | M1 Authentication and profiles | PASSED in testing | Registration, login, logout, profile persistence, owner-scoped carts, previews and orders. |
 | Catalogue foundation | PASSED | Development import rechecked; testing schemas verified repeat seed, source equality, invalid FK and price rejection. |
 | M2 Commerce API and simulator | PASSED in testing | Authenticated REST discovery, edits, ETA, placement, tracking and cancellation on Neon |
-| M3 Real remote MCP | Planned | Evaluator bearer used by profile and commerce HTTP; no `/mcp` server or external client proof |
+| M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0, all eight tools with fresh bearers, official Inspector CLI 2.20.0 discovery and menu |
 | M4 Genie agent | Planned | — |
-| M5 Guardrails | Partial | Deterministic commerce policies and approval protocol tested. Genuine chat consent, external clients and agent behaviour pending. |
+| M5 Guardrails | Partial | Shared REST/MCP protections and approval protocol tested. Genuine chat consent and agent behaviour pending. |
 | M6 Evals | Planned | — |
 | G1 Streaming and trace | Planned | — |
 | G2 Preference memory | Planned | — |
@@ -19,6 +19,22 @@
 | Bonus speech input/output | Conditional | — |
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+
+### Phase 3 implementation checkpoint
+
+**Final local checkpoint approved, 22 Dec.** Rechecked the eight names against the competition brief and the ZIP README examples (`R001`, `D0001`). Both SDK negotiation tests passed. Fresh verification: 36/36 offline, lint, typecheck, production build (16/16), dependency tree, 18 direct version matches, offline lockfile dry run and ZIP audit passed. `npm run db:generate` found 11 tables and no schema changes. No unresolved critical local review finding. The 26/26 combined run, Inspector results and audit below are earlier evidence preserved with unchanged application code. No live rerun or database writes during final verification.
+
+**PASSED locally against Neon testing:** [run evidence](TEST_PLAN.md#phase-3-verification). Verified starting commits `ba84e03` and `52866097216d21591fd3b8b62a06f287fd5f04db`, baseline 31/31 and unchanged parsed ZIP audit. The prior development verification below is historical. This phase used no development, preview or production database connection.
+
+| Gate | Observed |
+|---|---|
+| Tool contract | Both protocol versions discovered eight typed tools. Official client used all eight over real HTTP. Inspector separately listed all and called `get_menu`. No hosted target. |
+| Guardrails and reliability | Owner isolation, checkout and high-value protocol, expired and stale confirmations, 10-way race, cancellation and rollback passed. All previous 18 combined tests and 8 new MCP cases passed, 26/26. Four new single-use testing schemas retained, including the failed Inspector attempt. |
+| Quality | `npm test` 36/36, `npm run lint`, `npm run typecheck`, `npm run build` (16/16 generation steps and dynamic `/mcp`), parsed ZIP audit, `git diff --check` passed. |
+| Dependencies | 18/18 exact direct manifest, lock and install versions. `npm ls --all` zero problems, `npm ci --dry-run --ignore-scripts --no-fund --prefer-offline` passed, `npm audit` zero reported vulnerabilities. No additional paid service. |
+| Corrections and review | TypeScript rejected a mismatch between Zod JSON Schema types and SDK JSON values. Validate the generated schemas as JSON before publishing. Corrected the temporary Inspector output wrapper and reran successfully. Separate read-only review covered identity, quotas, SDK transport, replay semantics, strict fields and deployment constraints; added header privacy coverage and [clarified decisions](DECISIONS.md). |
+
+**UNVERIFIED:** public HTTPS, hosted infrastructure behaviour, organiser's hidden client/argument assumptions and public hardening. No claims of complete remote acceptance, agent consent, M6 runs or score. See [handoff](BUILD_PLAN.md#phase-4-handoff).
 
 ### Phase 2 operational checkpoint
 

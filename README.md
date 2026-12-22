@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 2, Neon PostgreSQL only.** The account screen supports web login and profile edits. The authenticated JSON API supports simulated ordering. No commerce UI, MCP transport, agent, payments, public URL or official evaluation results yet. See [verification status](docs/FEATURE_STATUS.md).
+India AI Open Round 2, AI Engineer – Build. **Phase 3 checkpoint, Neon PostgreSQL only.** The account screen supports web login and profile edits. REST and [MCP](#external-mcp-client) share simulated ordering. Commerce UI, Genie, payments, public URL and official evaluation results are outstanding. See [verification status](docs/FEATURE_STATUS.md).
 
 ## Offline checks (no database)
 
@@ -17,7 +17,7 @@ npm run build
 npm audit
 ```
 
-`npm test` includes the five checker fixtures, credential/profile tests, commerce policies and offline database-isolation checks. `npm run build` only runs `next build`. No database connection, migration or import is part of installation, build or app startup.
+`npm test` includes the five checker fixtures, credential/profile tests, commerce policies, offline database-isolation checks and MCP contract tests. `npm run build` only runs `next build`. No database connection, migration or import is part of installation, build or app startup.
 
 ## Development against Neon Free
 
@@ -66,7 +66,41 @@ Runs leave their schemas in place, including after failures. Monitor Neon Free s
 {"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}
 ```
 
-Success: HTTP 200 with exactly one JSON field, `token`. Use its value in `Authorization: Bearer <token>` for `GET /api/profile`. Keep it out of URLs and logs. Every successful request creates a distinct user. Tokens expire after one hour. `/mcp` is a later milestone.
+Success: HTTP 200 with exactly one JSON field, `token`. Use its value in `Authorization: Bearer <token>` for `GET /api/profile` and every `POST /mcp`. Keep it out of URLs and logs. Every successful request creates a distinct user. Tokens expire after one hour.
+
+### External MCP client
+
+Use Streamable HTTP at **`/mcp`** on the same trusted origin as token issuance. No browser session or OAuth setup. A new token starts a new account, so keep one token throughout a task. Non-browser clients can omit Origin; if supplied it must match the configured application origin exactly. No query string, session ID or standalone GET stream required. POST a single JSON-RPC message in UTF-8, `Content-Type: application/json`, `Accept: application/json, text/event-stream`. The SDK handles protocol headers, discovery and response decoding.
+
+Example for a trusted, authorized target with `@modelcontextprotocol/client` 2.6.0 installed. `origin` is the canonical HTTPS application origin, or the test harness's loopback origin. This creates an evaluator account. The repeatable local check is `npm run test:cloud` under the safeguards above; [the real HTTP client tests](tests/mcp-live.ts) include the full checkout flow.
+
+```js
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+
+async function inspectMenu(origin) {
+  const response = await fetch(new URL("/api/eval/token", origin), {
+    method: "POST", redirect: "error", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ city: "Bengaluru", diet: "nonveg", allergens: [], budget: 500 }),
+  });
+  if (!response.ok) throw new Error(`Token request failed: ${response.status}`);
+  const { token } = await response.json();
+  const client = new Client({ name: "menu-example", version: "1" },
+    { versionNegotiation: { mode: "auto" } });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(new URL("/mcp", origin), {
+      requestInit: { redirect: "error", headers: { Authorization: `Bearer ${token}` } },
+    }));
+    const { tools } = await client.listTools();
+    const menu = await client.callTool({ name: "get_menu", arguments: { restaurant_id: "R001" } });
+    if (menu.isError) throw new Error("Menu unavailable");
+    return { names: tools.map(tool => tool.name), menu: menu.structuredContent };
+  } finally { await client.close(); }
+}
+```
+
+The **Operation** and **Example body** below are also the MCP `name` and `arguments`. Exact schemas come from `tools/list` ([inputs](lib/commerce/input.ts), [outputs](lib/mcp/outputs.ts)). Use `{}` for `view_cart`. Success includes `structuredContent` and equivalent JSON text. On `isError:true` read the JSON text `{code,message}`; a missing tool or malformed RPC instead produces a protocol error. A challenge is a successful tool response **without an order**. Check `status` before reporting an outcome. Obtain genuine approval from your user for each step; neither `confirmed:true` nor possession of a UUID proves consent.
+
+Use a CLI, desktop, server-side or same-origin client. Cross-origin browser preflights and RPC batches are unsupported. Production requires an exact HTTPS `APP_URL`. The per-owner limit is 120 authenticated POSTs/minute including negotiation, notifications and malformed bodies. Respect `Retry-After` on 429. A repeated placement or cancellation cannot retrieve a lost receipt: expect `CONFIRMATION_USED` or `CANNOT_CANCEL`. See [security limits](docs/SECURITY.md#mcp-trust-boundary).
 
 All four fields are required. Diet: `veg`, `jain`, `eggetarian`, `nonveg`. City: Bengaluru, Chennai, Delhi, Hyderabad, Mumbai or Pune (case insensitive). Budget: ₹0.01–₹21,474,836.47, at most two decimals. Allergens: up to 32 nonempty strings of up to 64 characters each. No user ID or role overrides. JSON limit 8 KiB. Bad payload 400, invalid authentication 401, foreign web origin 403, duplicate registration 409, oversized 413, wrong media type 415, throttled 429, unavailable 503.
 

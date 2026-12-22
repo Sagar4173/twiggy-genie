@@ -9,9 +9,28 @@
 | Explicit request budget enforced until changed | Prevent silent overrun | Implemented; clarification open |
 | Free model adapter | No paid API, measured provider selection | Pending benchmark |
 | Atomic single-use preview | Prevent unauthorized / duplicate orders | Implemented in commerce |
+| Official SDK 2.6.0, stateless Streamable HTTP | Current and initialization-based clients share a single route and service registry | Loopback client proof; hosted verification pending |
 | Raw restaurant description excluded from model | Untrusted data, protects agent context | Excluded from commerce; model pending |
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
+
+### 22 Dec — Phase 3 after `5286609`
+
+**Checkpoint decision:** preserve the tested implementation and the two existing migrations. The local schema comparison found no drift. Keep the client test-only until Genie has an authenticated path for the existing web owner. The [Phase 4 handoff](BUILD_PLAN.md#phase-4-handoff) describes that boundary. Public release still requires [hosted checks](DEPLOYMENT.md) and [ingress controls](SECURITY.md#mcp-trust-boundary).
+
+Rechecked the original ZIP README, [brief](COMPETITION.md), [current HTTP binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), [tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), [2025 transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), [official SDK](https://github.com/modelcontextprotocol/typescript-sdk) and installed declarations. Portal screenshots and hidden schemas are unavailable. The ZIP explicitly references `get_menu` on R001 and `add_to_cart` with D0001. It gives no alternative parameter names. Keep all eight names, profile bearer flow and Phase 2 snake_case fields; `confirmed:true` and the additional challenge are local protocol decisions.
+
+| Option | Decision |
+|---|---|
+| Handwritten JSON-RPC over REST | Fewest packages, but would duplicate negotiation, schema validation, notification and stream behaviour. High maintenance risk. |
+| Official monolithic v1 SDK (1.32.3) | Supports the initialization-era clients but misses the current revision. Brings unrelated middleware dependencies. Stateful serving would also need reliable session routing, expiry and owner binding across workers. |
+| Official split v2 SDK (2.6.0) | Selected. `@modelcontextprotocol/server` plus core and OpenTelemetry API added three installed packages at runtime. `@modelcontextprotocol/client` is test-only in this phase. Both use the existing Zod 4.6.7. `createMcpHandler` accepts Fetch requests, serves both eras, and needs no second listener, external session store or paid service. |
+
+Use the SDK's typed `Server` handlers for deterministic discovery, strict union schemas, sanitized errors and direct reuse of `commerce`. Tool metadata is generated once. Per-request factory allocation and the extra database quota operation trade some latency for isolation across instances. No session affinity, subscriptions or background jobs. Modern clients use `server/discover` and per-request metadata; older clients use `initialize` then `notifications/initialized`. Legacy replies may be SSE. Use a real Streamable HTTP client, including both Accept values. The compatibility route authenticates every request independently and keeps no handshake state.
+
+The organiser's opaque bearer flow has no delegated OAuth server. Per-owner rate limits are a starting policy for the simulator. Reassess hosted quotas, contention, upstream timeouts and cold starts with permitted remote tests. [Test evidence](TEST_PLAN.md#phase-3-verification) distinguishes local production-build interoperability from public availability.
+
+**Read-only review:** Considered removing the idempotency hints because duplicate placement/cancellation cannot return the original receipt. The [MCP definition](https://modelcontextprotocol.io/specification/2026-07-28/schema#toolannotations-idempotenthint) concerns additional effects with identical arguments. Retain `true` for single-use placement and terminal cancellation, explicitly document replay errors and prohibit blind retries. Keep strict approval fields without evidence for aliases. Cross-origin browser clients and JSON-RPC batches are intentionally excluded; authenticated malformed POSTs count toward the same quota. Protocol diagnostics may describe client-supplied fields. Keep credentials in the Authorization header only.
 
 ## 22 Dec — implementation choice
 Start with Next.js and TypeScript, PostgreSQL, Drizzle, Zod and the official MCP SDK. Use a maintained authentication library verified for the chosen session strategy. One application keeps UI and endpoint schemas together. A separate React and FastAPI deployment adds a second build and cross-service credentials without a Python-specific need. A local SQLite file cannot provide the intended shared durable state on the proposed serverless host.

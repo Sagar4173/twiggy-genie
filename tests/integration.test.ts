@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { db, prepare, schema, startApp } from "./cloud.ts";
 import { matchesPassword } from "../lib/auth/password.ts";
 import { commerceTests } from "./commerce-live.ts";
+import { mcpTests } from "./mcp-live.ts";
 
 let app: Awaited<ReturnType<typeof startApp>>;
 after(async () => { await app?.stop(); });
@@ -223,3 +224,4 @@ test("simulated HTTPS origin: Secure cookie and CSRF; evaluator needs no Origin 
 });
 
 commerceTests(() => app.origin);
+mcpTests(() => app.origin);

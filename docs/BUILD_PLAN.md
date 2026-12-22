@@ -23,12 +23,20 @@ Add real remote /mcp Streamable HTTP transport using compatible official SDK and
 
 #### Phase 3 handoff
 
-Phase 2 operational checkpoint complete; Phase 3 has not started. [Development](FEATURE_STATUS.md#phase-2-operational-checkpoint) has both migrations and the verified catalogue. Leave maintenance disabled. Keep live tests on separately authorized, fresh testing schemas.
+Original handoff from Phase 2. [Development](FEATURE_STATUS.md#phase-2-operational-checkpoint) has both migrations and the verified catalogue. Leave maintenance disabled. Keep live tests on separately authorized, fresh testing schemas.
 
 - `lib/auth/identity.ts` resolves the bearer identity; `lib/commerce/service.ts` exposes all eight operations using `lib/commerce/input.ts`. Use this boundary for `/mcp`. Keep owner selection out of tool inputs and catalogue descriptions out of results.
 - Check SDK compatibility and actual evaluator schemas before freezing transport fields. Confirm the extra approval flow with a real client. `confirmed:true` is an external client's assertion; genuine Genie message/UI consent belongs to Phase 4.
 - Regression references: `tests/commerce-live.ts` for ownership, tighter limits after rejection, replay and concurrency; `tests/commerce.test.ts` for policy boundaries. Preserve the migration allowlist and single-use schema checks. Review commerce throttling before public access.
-- No remote server, public URL, model integration or official eval results yet. Deployment and publication require separate authorization.
+- Deployment and publication require separate authorization.
+
+#### Phase 4 handoff
+
+- Start from the [MCP client example](../README.md#external-mcp-client), [tests](TEST_PLAN.md#phase-3-verification) and [security boundary](SECURITY.md#mcp-trust-boundary). `@modelcontextprotocol/client` is currently a dev dependency. Promote the pinned version when the deployed application needs it. Keep the endpoint fixed by trusted configuration and disable redirects.
+- Use `Client` and `StreamableHTTPClientTransport` with `/mcp`. Discover via `listTools`, invoke `callTool({ name, arguments })`, check `isError` and validate `structuredContent`. Keep `lib/commerce/service.ts` behind the tools. Treat catalogue text as data. Repeat hard limits on edits and preview; discovery filters alone do not persist. The service enforces diet, Jain, allergy, availability, city, budget and ownership on the server.
+- Design a server-only delegation path for an existing signed-in web owner. The current evaluator-only bearer creates an unrelated owner. Ensure expiry, logout revocation and cross-user denial. No cookie fallback, raw credentials in prompts or caller-supplied user IDs.
+- `preview_order` issues a five-minute, single-use ID bound to owner, cart, profile and quote. Show the items and total. Only the trusted controller may send `confirmed:true` after a genuine matching message or UI action. Above ₹2,000 or the saved budget, `ADDITIONAL_CONFIRMATION_REQUIRED` means no order yet. Ask again and bind a distinct approval to the challenge and exact total. Discard consent on edits, rejection or expiry. Never let the model authorize placement or blindly retry uncertain mutations.
+- Require same-owner cart parity across REST and MCP, real tool calls, no order before consent and separate evidence for the high-value case. Hosted MCP, provider trials, UI ordering and M6 remain separate gates.
 
 ### Phase 4
 Benchmark free model candidates with representative tool calls, choose tested primary/backup. Build Genie chat that invokes real MCP and uses server-managed explicit confirmation. Persist structured context and tool trace, handle edits, ambiguity, invalid results and rate limits. Build responsive chat and live cart with accessible states. Tests must show zero orders before user approval.

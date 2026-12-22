@@ -22,6 +22,15 @@ Use the [request sequence](../ARCHITECTURE.md#follow-a-request) and `tests/comme
 4. **How do we know someone said yes?** Demonstrate the server challenge for seven D0003 items (₹2,401). No order exists after the first approval; the next request must return the challenge and total. External clients are responsible for prompting their user. Trusted Genie chat consent remains outstanding. The original Pune high-value sample is unavailable, so this independent test cannot be counted as a successful agent evaluation.
 5. **Why no timer?** Compare a freshly placed order with one whose test timestamp is a day old. Show how the delivery timeline and refusal to cancel follow from stored time. Real routing, delivery and payment are outside the simulation.
 
+## Phase 3 evidence to demonstrate
+
+Use the [recorded run table](TEST_PLAN.md#interoperability-runs-22-dec) without showing credentials. Inspector 2.20.0 verified discovery and R001 only. The 2.6.0 SDK client exercised all eight tools: ten concurrent placements yielded one receipt and nine `CONFIRMATION_USED` errors. Explain why that prevents duplicate effects but cannot recover a lost receipt. The final checkpoint repeated offline checks only.
+
+1. Show [the client](../tests/mcp-live.ts) obtaining a fresh bearer without displaying it. Explain the two negotiations: `initialize` on 2025-11-25, `server/discover` with metadata on 2026-07-28. Show eight exact names from `tools/list`. The official Inspector CLI also discovered all eight and read R001. This was a loopback production build connected to isolated Neon testing.
+2. Follow `app/mcp/route.ts` → `lib/mcp/http.ts` → `lib/mcp/tools.ts` → `lib/commerce/service.ts`. Describe why a new server per POST never has to remember whose cart it serves. Show where the owner enters separately from the arguments. Point to the shared TypeScript input schema, then `lib/mcp/outputs.ts` and the public receipt fields.
+3. Contrast an unknown tool (protocol error), a wrong dish ID (`isError` with domain code), and a second approval request (successful tool response, no receipt). Walk through the seven-item example above. Show the order-count check before the second call and the race and rollback checks. Hide approval UUIDs.
+4. Explain what remains: a bearer authorizes the external client; the client controls its own consent UX. A later Genie controller must tie real user actions to each checkout step. Hosted HTTPS and official agent evaluation need separate evidence.
+
 | Question | Evidence to prepare |
 |---|---|
 | Why MCP? | Show external client discovering required tools and Genie invoking same endpoint |

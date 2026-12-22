@@ -89,4 +89,26 @@ flowchart LR
 5. Placement locks profile then owned preview, checks versions and recomputes the quote with catalogue locks. The first explicit approval above a threshold returns a fresh UUID challenge. A second call must echo it and the exact total. Expiry is checked using the DB clock at the conditional update. A single transaction consumes the preview, inserts order and item snapshots and empties and versions the cart. Throwing rolls all of it back. A competing request sees consumed or stale state. Unique confirmation protects against duplicate inserts even if application logic regresses.
 6. `orders.ts` joins through the authenticated order for tracking. Cancellation locks the owned order then conditionally stamps it before preparation. `policy.ts` derives timeline and remaining ETA from persisted timestamps. Restart requires no replay worker. A lost placement response can be ambiguous: a replay gives `CONFIRMATION_USED`; there is no automatic retry or history UI.
 
-The [decision log](docs/DECISIONS.md) covers choices and remaining operational risks. [Future architecture](docs/ARCHITECTURE.md) describes the MCP and agent work that still needs separate implementation and verification.
+## Phase 3: one authenticated MCP endpoint
+
+```mermaid
+flowchart LR
+    X[External MCP client] -->|profile| T[POST /api/eval/token]
+    T -->|fresh bearer| X
+    X -->|each POST| M[app/mcp/route.ts]
+    M --> A[Origin, evaluator identity and quota]
+    A --> H[lib/mcp/http.ts: bounded request and SDK]
+    H --> L[lib/mcp/tools.ts: discovery and dispatch]
+    L --> S[lib/commerce/service.ts]
+    R[Commerce REST] --> S
+    S --> DB[(Neon)]
+    L --> V[lib/mcp/outputs.ts: strict projection check]
+    V --> X
+```
+
+1. The Node route checks the configured Origin when present, accepts no query parameters and resolves only an active evaluator bearer. The existing `request_limits` table now also holds `mcp:<verified owner UUID>` counters. No schema change. Neither credentials nor token digests enter the tool arguments.
+2. `lib/auth/requests.ts` counts actual bytes before UTF-8 decoding. `lib/mcp/http.ts` admits one SDK-recognized request or notification at a time. `createMcpHandler` handles version negotiation, headers and JSON/SSE framing. Its factory captures only the authenticated owner for this exchange. No durable SDK object holds a customer identity; separate workers can handle every POST.
+3. `lib/mcp/tools.ts` builds the catalogue once from strict commerce inputs in JSON Schema input mode (before defaults and allergen transformations). Object roots preserve the five cart variants and two checkout results via `anyOf`. The official `Server` validates protocol parameters. Only own keys of the eight-tool registry dispatch. Each operation parses untrusted arguments in the same `service.ts` used by REST.
+4. `lib/mcp/outputs.ts` checks returned fields before exposing JSON. Catalogue descriptions, addresses, internal versions of catalogue rows and authentication data are excluded. `CommerceError` codes are returned as tool errors; unexpected failures get an opaque `SERVICE_UNAVAILABLE`. A failure while returning a committed mutation can still leave its outcome uncertain. Never assume that repeating it is safe.
+
+See the [decision log](docs/DECISIONS.md), [client example](README.md#external-mcp-client) and [future agent architecture](docs/ARCHITECTURE.md).

@@ -21,7 +21,7 @@ Use independent Neon branches, endpoints, databases and credentials. Initialize 
 
 - Vercel Hobby Next.js deployment for this personal simulated competition demo. Verify plan terms and limits; use free personal subdomain. No auto-upgrade, no paid plan. https://vercel.com/docs/plans/hobby and https://vercel.com/docs/functions/configuring-functions/duration
 - Neon Free Postgres using pooled connections and verified transaction support. Check current free storage, compute and idle limits before deploying. Test cold wake. https://neon.com/docs/introduction/plans
-- External MCP endpoint /mcp on the same app; stateless Streamable HTTP where compatible. Official SDK and optionally compatible handler; verify exact versions, old-client interoperability and bearer handling in a remote smoke test. https://github.com/vercel-labs/mcp-handler
+- `/mcp` runs in the same Node app using the official SDK 2.6.0. After separate deployment authorization, verify the canonical HTTPS endpoint from outside the app, with a fresh evaluator token, both protocol eras, `Authorization` and `Mcp-*` forwarding, no redirect or intermediary caching, legacy SSE delivery, cold starts and pool limits. Verify the [ingress checklist](SECURITY.md#mcp-trust-boundary). Loopback results do not establish these properties.
 - No paid model billing or auto-recharge. Actual availability must be tested before declaring ready.
 
 ## Candidate model providers
