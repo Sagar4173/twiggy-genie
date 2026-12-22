@@ -1,15 +1,15 @@
 # Feature status
 
-22 Dec 2026: cloud-only Phase 1. See [setup](../README.md), [audit](DATASET_AUDIT.md) and [decisions](DECISIONS.md).
+22 Dec 2026: cloud-only Phase 2. See [setup](../README.md), [audit](DATASET_AUDIT.md) and [decisions](DECISIONS.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| M1 Authentication and profiles | Phase 1 PASSED | Live Neon registration, login, logout, profile persistence and isolation. Cart and order ownership await Phase 2. |
+| M1 Authentication and profiles | PASSED in testing | Registration, login, logout, profile persistence, owner-scoped carts, previews and orders. |
 | Catalogue foundation | PASSED | Development import rechecked; testing schemas verified repeat seed, source equality, invalid FK and price rejection. |
-| M2 Commerce API and simulator | Planned | — |
-| M3 Real remote MCP | Planned | Evaluator token and reusable bearer validation tested on profile GET only |
+| M2 Commerce API and simulator | PASSED in testing | Authenticated REST discovery, edits, ETA, placement, tracking and cancellation on Neon |
+| M3 Real remote MCP | Planned | Evaluator bearer used by profile and commerce HTTP; no `/mcp` server or external client proof |
 | M4 Genie agent | Planned | — |
-| M5 Guardrails | Planned | — |
+| M5 Guardrails | Partial | Deterministic commerce policies and approval protocol tested. Genuine chat consent, external clients and agent behaviour pending. |
 | M6 Evals | Planned | — |
 | G1 Streaming and trace | Planned | — |
 | G2 Preference memory | Planned | — |
@@ -19,6 +19,47 @@
 | Bonus speech input/output | Conditional | — |
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+
+### Phase 2 operational checkpoint
+
+**22 Dec 2026 — PASSED on `twiggy_development`.** The participant authorized the reviewed migration only. Read-only repeatable-read transactions on the pooled and direct endpoints verified TLS 1.3 with certificate authentication, configured owner/session, development endpoint `ep-floral-brook-bikwgvmu`, matching branch and database identity, and `public` as the current schema. Each inspection ended with `ROLLBACK`.
+
+| Development evidence | Before | After |
+|---|---:|---:|
+| Journal entries matching SQL SHA-256 and timestamps | 1 | 2 |
+| Public application tables / columns | 6 / 43 | 11 / 74 |
+| Primary keys / unique constraints / checks / foreign keys | 6 / 1 / 6 / 3 | 11 / 3 / 11 / 11 |
+| Valid, ready, live indexes including backing keys | 10 | 18 |
+| Restaurants / dishes matching all source fields | 120 / 3,000 | 120 / 3,000 |
+| Rows in all other application tables combined | 0 | 0 |
+
+The unchanged `maintenanceConfig` accepted the independently pinned direct hostname/database in a child-only environment. `node scripts/database.ts migrate` ran once, exited 0 and reported success. The child confirmation was discarded in `finally`; the parent and a fresh process verified empty `DB_WRITE_CONFIRM` and refusal of maintenance. No seed, application mutations, test schema operations, preview or production connections during this checkpoint.
+
+- `0000_foundation`: `1797941581094`, `f5fa9fed30e770a427a53182438cbb4ac7e4beae35a8302527c80d6c68d46b9f`.
+- `0001_commerce`: `1797953429339`, `a860188d67acf26f1bcff6cd952a381e02bad9bedea92c041e97689f7357c42f`.
+- Checked all eight new FK definitions, including the composite order owner/confirmation reference, unique confirmation, preview owner key and `orders_by_owner (user_id, placed_at)`. Five new commerce tables were empty. Foundation relation identities, definitions and first journal entry matched across both paths before and after.
+- The original ZIP audit matched. All 31,320 catalogue fields matched, including R001–R120, D0001–D3000, 430 zero-spice entries, nine closed restaurants, duplicate names, missing allergen coverage and untrusted descriptions. No reseed.
+- Fresh offline checks: `npm test` 31/31, `npm run lint`, `npm run typecheck` and `npm run build` passed. The 18/18 testing-branch result below is prior acceptance evidence. Development verification was read-only outside the migration.
+
+### 22 Dec 2026 — Phase 2 test evidence
+
+**PASSED at the Phase 2 implementation and testing checkpoint.** Final `npm test` 31/31; `npm run lint`, `npm run typecheck`, `npm run build` passed (15/15 static generation steps). Final `npm run test:cloud` 18/18, no skipped or cancelled tests. These are engineering tests, with no official task success or score implied.
+
+Local foundation commit `ba84e03`. No new packages or paid services. The implementation suite used the pinned `twiggy_testing` database and `twiggy_test` role. The separately authorized development migration followed this acceptance run. No publication or deployment.
+
+| Gate | Evidence |
+|---|---|
+| Foundation | All 72 staged files checked, no private env, ZIP or generated test assets tracked. `npm test` 21/21, lint, typecheck and full parsed audit passed before the commit. |
+| Schema | `npm run db:generate -- --name=commerce` added five tables, eight FKs and owner/time index. `npm run db:generate` found no further changes. SQL and journal hashes pinned. |
+| Initial implementation | `npm test` 30/30, `npm run lint`, `npm run typecheck`, `npm run build` passed. Seven new commerce paths. `npm ls --depth=0` passed; unchanged lockfile. |
+| First combined run | `npm run test:cloud` 16/16 (7 foundation + 8 commerce + Chrome), 132.574 s. Schema `twiggy_run_ba20396f0d1c6aa63b54020f9ac2b0cb` retained. Five-token checker passed. Desktop and mobile account screenshots reviewed. |
+| Additional regression, before fix | `node --env-file-if-exists=.env.test.local --test '--test-name-pattern=fresh schema\|production app\|tightened constraints' tests/integration.test.ts` 2 passed, 1 failed. Schema `twiggy_run_aa19b182688256efc2a37f46dc0b40f9` retained. Failed preview lost the new budget cap. [Correction](DECISIONS.md). |
+| After constraint correction | `npm run test:cloud` 17/17 in 123.854 s. Schema `twiggy_run_78486ac035cbcfab0e78d0420963e86f` retained. Earlier approval rejected after a failed tighter preview. Concurrent cancellation had one winner. |
+| Review correction | `node --test --test-name-pattern='blocked cart' tests/commerce.test.ts` initially failed on `FOOD_CONFLICT` during removal. Permit individual removal while preserving the block on all other edits and checkout. Full offline and live reruns passed. |
+| Final combined run | `npm run test:cloud` 18/18 in 143.088 s (7 foundation + 10 commerce + 1 Chrome), schema `twiggy_run_39027962c4e1af95391577adc58fe6c0` retained. Added direct revoked/expired commerce checks, multiple blocked lines, new budget after clear, prep/quantity and saved diet/unknown allergy changes. |
+| State assertions | Repeated migrations and seed; 120 restaurants and 3,000 dishes matched source. One order and nine used-confirmation responses from ten concurrent requests. Failed line insert left preview usable and cart intact. Independent valid high-value approval test, price/availability/allergen changes, injection and cross-user checks passed. |
+
+**Limits:** Browser coverage is account-only. REST tests use a loopback production build, direct testing connections and simulated time changes. Hosted TLS, pooled deployment behaviour, chat/UI ordering, external MCP, agent consent and official M6 outcomes remain unverified. The original high-value sample is unavailable; the independent test does not count as an official evaluation. Review per-user commerce throttling and retained data volume before public exposure; current rate limits cover credential issuance only.
 
 ### 22 Dec 2026 — Phase 1 acceptance
 

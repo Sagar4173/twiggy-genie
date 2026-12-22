@@ -1,4 +1,6 @@
-# Proposed architecture
+# Proposed architecture and phase boundaries
+
+**Phase 2 checkpoint:** [Implemented data model and request path](../ARCHITECTURE.md), [actual REST fields](../README.md#commerce-requests) and [local policy decisions](DECISIONS.md) take precedence over proposals below. The cart key is the profile user ID. The agent, MCP transport, chat consent and SSE are future work.
 
 A single Next.js TypeScript app targeting Vercel Hobby with cloud-only Neon Postgres, Drizzle, Zod and iron-session. Development, test, preview and production targets are isolated as described in [Phase 1 architecture](../ARCHITECTURE.md). MCP and agent SDKs remain future work. No separate Express deployment or background worker required for the initial simulator. Verify dependency compatibility before locking versions. Use Node runtime for MCP and database routes.
 

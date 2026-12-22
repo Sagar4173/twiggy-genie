@@ -94,3 +94,18 @@ test("simultaneous migration copies have separate journals and clean up local fi
   assert.ok(results[1].status === "rejected" && results[1].reason.message === "simulated migration failure");
   for (const folder of folders) assert.equal(existsSync(folder), false);
 });
+
+test("commerce migration is additive, reviewed separately, scoped and ordered after foundation", async () => {
+  const journal = JSON.parse(readFileSync("migrations/meta/_journal.json", "utf8"));
+  assert.deepEqual(journal.entries.map((entry: { tag: string }) => entry.tag), ["0000_foundation", "0001_commerce"]);
+  const sql = readFileSync("migrations/0001_commerce.sql", "utf8");
+  assert.doesNotMatch(sql, /\b(drop|truncate|delete from|update\s+"|set search_path)\b/i);
+  assert.throws(() => scopedMigration(sql + "\nCREATE TABLE public.wrong();", schema, "0001_commerce"));
+  assert.throws(() => scopedMigration(sql, schema));
+  await withTestMigration(schema, async config => {
+    const copy = readFileSync(`${config.migrationsFolder}/0001_commerce.sql`, "utf8");
+    assert.equal(copy.split(`"${schema}".`).length - 1, 8);
+    assert.equal(copy.replaceAll(`"${schema}".`, '"public".'), sql);
+    assert.doesNotMatch(copy, /"public"\./);
+  });
+});

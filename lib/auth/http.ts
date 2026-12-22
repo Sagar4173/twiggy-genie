@@ -33,13 +33,14 @@ function sameOrigin(request: NextRequest) {
   return !!origin && request.headers.get("origin") === origin;
 }
 
-type Action = "eval" | "login" | "signup" | "logout" | "read" | "update";
+type Action = "eval" | "login" | "signup" | "logout" | "read" | "update" | "commerce";
 export function route(action: Action, handle: (request: NextRequest, body: unknown) => Promise<NextResponse>) {
   return async (request: NextRequest) => {
     try {
       if (request.nextUrl.search) return invalid();
       if (action === "read") return await handle(request, undefined);
-      if (action !== "eval" && !sameOrigin(request)) return json({ error: "Untrusted origin." }, 403);
+      const bearerOnly = action === "commerce" && request.headers.has("authorization");
+      if (action !== "eval" && !bearerOnly && !sameOrigin(request)) return json({ error: "Untrusted origin." }, 403);
       if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
         return json({ error: "Expected JSON." }, 415);
       }

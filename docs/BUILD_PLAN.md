@@ -21,6 +21,15 @@ Implement typed commerce services and REST routes. Filter eligible dishes from s
 ### Phase 3
 Add real remote /mcp Streamable HTTP transport using compatible official SDK and eight exact tools. Provide typed structured outputs, auth and a documented client example. Use shared services. Keep preview and high-value checks server-side. Use Inspector against local and deployed endpoint, record sanitized real traces and errors. Ensure /api/eval/token returns fresh bearer tokens.
 
+#### Phase 3 handoff
+
+Phase 2 operational checkpoint complete; Phase 3 has not started. [Development](FEATURE_STATUS.md#phase-2-operational-checkpoint) has both migrations and the verified catalogue. Leave maintenance disabled. Keep live tests on separately authorized, fresh testing schemas.
+
+- `lib/auth/identity.ts` resolves the bearer identity; `lib/commerce/service.ts` exposes all eight operations using `lib/commerce/input.ts`. Use this boundary for `/mcp`. Keep owner selection out of tool inputs and catalogue descriptions out of results.
+- Check SDK compatibility and actual evaluator schemas before freezing transport fields. Confirm the extra approval flow with a real client. `confirmed:true` is an external client's assertion; genuine Genie message/UI consent belongs to Phase 4.
+- Regression references: `tests/commerce-live.ts` for ownership, tighter limits after rejection, replay and concurrency; `tests/commerce.test.ts` for policy boundaries. Preserve the migration allowlist and single-use schema checks. Review commerce throttling before public access.
+- No remote server, public URL, model integration or official eval results yet. Deployment and publication require separate authorization.
+
 ### Phase 4
 Benchmark free model candidates with representative tool calls, choose tested primary/backup. Build Genie chat that invokes real MCP and uses server-managed explicit confirmation. Persist structured context and tool trace, handle edits, ambiguity, invalid results and rate limits. Build responsive chat and live cart with accessible states. Tests must show zero orders before user approval.
 

@@ -13,7 +13,7 @@
 
 Run `npm test` offline. Synthetic configurations and scripted query responses verify endpoint exclusion, identity checks, collision refusal, reconnects, schema selection and migration relocation. These checks do not establish live database compatibility.
 
-After separate approval, run `npm run test:cloud` twice using the same [test configuration](../README.md). Check for different schema identifiers, all eight tests passing on both runs, one journal row per schema after repeated migration, two local enums and three local foreign keys. Confirm no public application tables appear. When free quotas permit, run two invocations concurrently and verify distinct identifiers, independent user counts, checker results and screenshot paths. If any run fails, retain its schema and investigate; never clear the database to force a pass.
+The historical Phase 1 acceptance procedure used `npm run test:cloud` twice with the same [test configuration](../README.md). Expected: different schema identifiers, all eight tests passing on both runs, one journal row per schema after repeated migration, two local enums and three local foreign keys. Concurrent invocations additionally checked distinct identifiers, independent user counts, checker results and screenshot paths. If any run fails, retain its schema and investigate; never clear the database to force a pass.
 
 #### Observed on Neon, 22 Dec 2026
 
@@ -31,6 +31,15 @@ The combined runs' first-to-last user creation windows overlapped by 18.466286 s
 Each integration pass exercised SQLSTATE 23503 and 23514. The injected token constraint produced HTTP 503 with two users, profiles and tokens unchanged in count. The `finally` handler removed the constraint, and later registrations succeeded. The offline migration-copy failure test also verified temporary directory removal. No full-process crash was induced.
 
 Chrome exercised keyboard focus, 1280×860 and 375×812 layouts, signup, profile edits and reload, signed-out reload, login, allergen persistence and a simulated profile network failure with an alert. Desktop signup and mobile login screenshots are local under `test-results/<schema>/`. The HTTPS origin case checks cookie attributes and CSRF over loopback; deployed TLS is outside this test.
+
+## Phase 2 verification procedure
+
+1. `npm test` checks policies and migration isolation offline. `npm run db:generate` after generation should find no outstanding schema differences. Review the additive SQL before updating `tests/migration.ts`. A journal or SQL hash mismatch must abort the test migration.
+2. Run `npm run lint`, `npm run typecheck`, `npm run build`. With explicit approval, `npm run test:cloud` runs the existing regression suite and `tests/commerce-live.ts` in one fresh testing schema. Require two journal rows after migrating twice, two local enums, eleven local FKs and no foreign target outside the run. Preserve both seed passes and original field comparisons.
+3. Use accepted and rejected API requests and independent database queries. Inspect one owner-scoped order with immutable prices after ten concurrent requests, no order after first high-value confirmation and no consumption after a failed order-item insert. Catalogue perturbations and test-only failure constraints stay in this run; restore them in `finally`. Leave every schema in place.
+4. Browser tests exercise account UX. Commerce verification is authenticated loopback HTTP plus database inspection. Wall-clock progression uses fixed timestamps offline and changed placement time in the live fixture. No external MCP client, human chat consent, model call or official M6 assertions here.
+
+**22 Dec result:** [Run-by-run evidence](FEATURE_STATUS.md#22-dec-2026--phase-2-test-evidence). Final 31 offline + 18 combined passed. Four new testing schemas retained across three combined runs and one targeted regression run. No cleanup or reuse. `tests/commerce-live.ts` exercises the real HTTP operations; `tests/commerce.test.ts` checks deterministic policies with independent inputs.
 
 ## Official eval runner specification
 

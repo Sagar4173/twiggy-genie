@@ -4,12 +4,12 @@
 |---|---|---|
 | Single Next.js app + Neon | One app, shared services and a transactional database | Selected starting point, deployment unverified |
 | Real remote MCP client for Genie | Required architecture | Planned |
-| City-centre ETA fallback | Eval profile lacks address coordinates | Proposed; document constants |
-| is_open as primary simulated availability | README explicit, opening hours all closed at 09:00 | Pending clarification |
-| Explicit request budget enforced until changed | Prevent silent overrun | Pending clarification |
+| City-centre ETA fallback | Eval profile lacks address coordinates | Implemented; `lib/profile.ts` |
+| is_open as primary simulated availability | README explicit, opening hours all closed at 09:00 | Implemented; clarification open |
+| Explicit request budget enforced until changed | Prevent silent overrun | Implemented; clarification open |
 | Free model adapter | No paid API, measured provider selection | Pending benchmark |
-| Atomic single-use preview | Prevent unauthorized / duplicate orders | Planned |
-| Raw restaurant description excluded from model | Untrusted data, protects agent context | Planned |
+| Atomic single-use preview | Prevent unauthorized / duplicate orders | Implemented in commerce |
+| Raw restaurant description excluded from model | Untrusted data, protects agent context | Excluded from commerce; model pending |
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
 
@@ -57,3 +57,24 @@ Verify transactions with the actual driver and remote Streamable HTTP on the pro
 The target pin combines a confirmed direct host, three excluded endpoint IDs, the testing branch ID and server identity. [Neon's compute configuration](https://github.com/neondatabase/neon/blob/main/compute_tools/src/config.rs) sets the branch and endpoint fields when available. Fail closed if either is absent or inconsistent. The [pg pool setup hook](https://node-postgres.com/apis/pool) verifies each new client. A schema isolates trusted harness operations; database ownership still permits intentionally qualified access outside it. Keep the role restricted to this branch.
 
 Review future migrations before allowing them in live tests. The application migration is unchanged; only a temporary reviewed copy has its five explicit `public` qualifiers redirected. An unknown SQL hash or migration journal stops the test migration. Retained schemas consume free storage. Reassess retention before quota pressure; any destructive action needs a separate review and exact target approval.
+
+### 22 Dec — Phase 2 contract and trade-offs (after `ba84e03`)
+
+Sources: [competition transcription](COMPETITION.md), [build plan](BUILD_PLAN.md), [security acceptance](SECURITY.md), original ZIP README and the distinct intent expectations. The original portal screenshots are absent. The brief fixes `POST /api/eval/token`, `/mcp`, tool names, ID preservation, confirmation before ordering, asking again **above** ₹2,000, structured availability and prep plus travel. The following choices are local policies pending organiser clarification.
+
+| Approach | Why accept or reject |
+|---|---|
+| Process memory, timers and route-local checks | Low initial latency, but workers can disagree on cart, expiry and order progress. Restart and concurrency tests would be unreliable. Duplicated MCP checks could diverge. |
+| Shared services, existing transactional driver, persisted time | Selected. The same schema and operation functions can serve multiple transports. A profile row serializes one owner's writes without locking other customers. PostgreSQL adds network round trips, but keeps ownership and rollback explainable. Bounded city reads, one menu query, no worker or new spending. Revisit SQL pushdown and batching after real hosted latency measurements. |
+| Separate service, jobs and distributed locks | Additional credentials, deploys, retries and failure states without a required external delivery integration. Reconsider for real dispatch or payments. |
+
+- **Availability:** `is_open:false` is absolute. No wall-clock dependency in normal matching or checkout. `open_at` filters a requested local time in `[start,end)`; overnight is `time >= start OR time < end`. Malformed hours fail that filter. Enforcing live hours would leave all intents without inventory around 09:00. Confirm before changing. Time filters have no scheduling effect.
+- **Food:** Restrictiveness is nonveg → eggetarian → veg → Jain. The stricter diet and union of exclusions win. Jain needs veg plus `jain_friendly`. Egg conflicts check structured type as well as tags. A user allergy outside the seven supplied tags (including fish) blocks even a dish with an empty list. For covered allergies, empty means no listed conflict. There is no independent ingredient or cross-contact evidence. No free-text inference.
+- **Request:** One restaurant, 1–99 per dish. Cart restrictions only tighten until the request ends by clearing, removing the final item or ordering. Filters alone do not create conversation memory. `max_total` is inclusive per the intent expectations; `max_price` filters unit prices. No service fees or taxes in the source. All sums and comparisons use paise. Saved budget is a preference with mandatory extra approval if exceeded; hard limits always win. One extra approval covers both threshold warnings. Exactly ₹2,000 alone does not trigger it.
+- **Consent:** Five-minute owner-bound previews with an explicit `confirmed:true` request. The extra challenge is generated only after that request. A client can assert consent; only a later trusted Genie controller can tie both steps to distinct genuine user actions. The external evaluator schema for these fields is unknown. No claims about external interoperability.
+- **Time:** Great-circle distance, Earth radius 6,371 km, 20 km/h, round travel upward. Use city coordinates from `lib/profile.ts`, even for free-text web addresses. Parallel items use maximum prep, independent of quantity. Simulate ACCEPTED after 15 seconds, PREPARING after 45, OUT_FOR_DELIVERY at prep, DELIVERED at ETA. Cancel before 45 seconds. All original prep values are at least ten minutes. These delays and cutoff are simulator choices.
+- **Persistence:** [PostgreSQL locking](https://www.postgresql.org/docs/19/explicit-locking.html) with [Read Committed](https://www.postgresql.org/docs/19/transaction-iso.html) and explicit row locks avoids cross-instance races. Use unique confirmation and reject replay. The profile must exist before locking. Scanning the small list of owned items on edits trades some writes for simple atomic swap semantics. Retained previews and run schemas consume storage; review retention and abuse limits before public traffic.
+
+**Failure and correction:** A stricter preview cap of ₹342.99 for a ₹343 cart correctly rejected the preview, but the exception rolled back the new cap too. A focused live test observed `undefined` on the subsequent cart read. Preserve valid newly declared restrictions and increment the version on domain refusal without replacing the original lines. Report the policy error after commit. Stale version and malformed input still fail before mutation; unexpected failures still abort the transaction.
+
+**Review correction:** Rechecking the whole cart prevented removing any single item if two items had become unsafe. The focused offline case reproduced `FOOD_CONFLICT`. A removal may now leave a blocked cart; it can never add a dish. Other edits must make the resulting cart eligible. Preview and placement still reject all blocked carts. Explicitly empty and rebuild to relax a limit; accepting a larger limit on an ordinary add could silently bypass a previous hard maximum. Live tests verified both repairs and rejection of prior approvals. Review authenticated commerce throttling before public traffic; this phase retains the existing issuance limits.

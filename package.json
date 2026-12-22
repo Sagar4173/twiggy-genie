@@ -17,7 +17,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/check-token.test.mjs tests/unit.test.ts tests/neon-policy.test.ts tests/isolation.test.ts",
+    "test": "node --test scripts/check-token.test.mjs tests/unit.test.ts tests/neon-policy.test.ts tests/isolation.test.ts tests/commerce.test.ts",
     "test:integration": "node --env-file-if-exists=.env.test.local --test tests/integration.test.ts",
     "test:browser": "node --env-file-if-exists=.env.test.local --test tests/browser.test.ts",
     "test:cloud": "node --env-file-if-exists=.env.test.local --test tests/cloud.test.ts",

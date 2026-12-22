@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 1, Neon PostgreSQL only.** Create a simulator account, save food preferences, or issue an isolated evaluator token. The production build passed loopback HTTP and Chrome tests against Neon. No ordering, MCP server, agent, payments, public URL or official evaluation results yet.
+India AI Open Round 2, AI Engineer – Build. **Phase 2, Neon PostgreSQL only.** The account screen supports web login and profile edits. The authenticated JSON API supports simulated ordering. No commerce UI, MCP transport, agent, payments, public URL or official evaluation results yet. See [verification status](docs/FEATURE_STATUS.md).
 
 ## Offline checks (no database)
 
@@ -17,9 +17,11 @@ npm run build
 npm audit
 ```
 
-`npm test` includes the five checker fixtures, credential/profile unit tests and offline database-policy checks. `npm run build` only runs `next build`. No database connection, migration or import is part of installation, build or app startup.
+`npm test` includes the five checker fixtures, credential/profile tests, commerce policies and offline database-isolation checks. `npm run build` only runs `next build`. No database connection, migration or import is part of installation, build or app startup.
 
 ## Development against Neon Free
+
+**Existing development database:** Both `0000_foundation` and `0001_commerce` are applied and verified. No migration or re-seed is pending. Keep `DB_WRITE_CONFIRM` empty. The following setup is for a new environment. See [development evidence](docs/FEATURE_STATUS.md#phase-2-operational-checkpoint) and [Phase 3 handoff](docs/BUILD_PLAN.md#phase-3-handoff).
 
 1. Use a free Neon project with no paid upgrade. Give development, testing, preview and production distinct branches, endpoints, databases and access credentials. Use `twiggy_development` for development. Never clone production user data into tests.
 2. Copy the development section of `.env.example` into an ignored `.env.local`. Set `TWIGGY_ENV=development`, `APP_URL=http://localhost:3000`, a private 64-hex-character random `AUTH_SECRET`, and the Neon pooled `DATABASE_URL` for `twiggy_development`. Use a password manager to generate the secret. Never share connection strings, credentials or environment files.
@@ -52,7 +54,7 @@ Set these five variables once in an ignored `.env.test.local`:
 
 Use a clean shell without normal database settings, `PGOPTIONS`, write confirmations or Vercel variables. Never set `TWIGGY_TEST_RUN`; the harness generates a private random value for each invocation. Keep test secrets out of Vercel.
 
-**Live commands write to the testing branch.** Only after approval, with the ZIP and Chrome available, build and run `npm run test:cloud` for the seven integration tests and browser workflow. `npm run test:integration` and `npm run test:browser` also work independently. Each command claims a new `twiggy_run_<32 hex digits>` schema automatically. The app runs on loopback. The checker creates five users; separate assertions verify ownership. Screenshots go to ignored `test-results/<schema>/`.
+**Live commands write to the testing branch.** Only after approval, with the ZIP and Chrome available, build and run `npm run test:cloud` for the integration tests and browser workflow. `npm run test:integration` and `npm run test:browser` also work independently. Each command claims a new `twiggy_run_<32 hex digits>` schema automatically. The app runs on loopback. The checker creates five users; separate assertions verify ownership. Screenshots go to ignored `test-results/<schema>/`.
 
 Runs leave their schemas in place, including after failures. Monitor Neon Free storage and compute. No automatic deletion. Before any destructive maintenance, separately approve the exact completed run schema after checking its name against the run output, endpoint, owner, contents, dependencies and absence of active users. Never reset the database, clear shared schemas, or delete by prefix. See [isolation design](ARCHITECTURE.md) and [results](docs/FEATURE_STATUS.md).
 
@@ -68,4 +70,31 @@ Success: HTTP 200 with exactly one JSON field, `token`. Use its value in `Author
 
 All four fields are required. Diet: `veg`, `jain`, `eggetarian`, `nonveg`. City: Bengaluru, Chennai, Delhi, Hyderabad, Mumbai or Pune (case insensitive). Budget: ₹0.01–₹21,474,836.47, at most two decimals. Allergens: up to 32 nonempty strings of up to 64 characters each. No user ID or role overrides. JSON limit 8 KiB. Bad payload 400, invalid authentication 401, foreign web origin 403, duplicate registration 409, oversized 413, wrong media type 415, throttled 429, unavailable 503.
 
-See [architecture and walkthrough](ARCHITECTURE.md), [competition contract](docs/COMPETITION.md), [dataset audit](docs/DATASET_AUDIT.md), [decisions](docs/DECISIONS.md) and [AI assistance](AI_USAGE.md).
+### Commerce requests
+
+Use a live evaluator bearer or a web session with matching Origin for POST. All paths below start with `/api/commerce/`. POST uses JSON, GET takes no parameters. Do not send credentials, user IDs, prices or addresses in commerce payloads. The [strict schemas](lib/commerce/input.ts) and [service functions](lib/commerce/service.ts) define this project's interface. The brief specifies the eight tool names and the preview requirement; it leaves these REST paths and exact argument fields open.
+
+| Request | Operation | Example body or result |
+|---|---|---|
+| POST `search` | `search_restaurants` | `{"query":"rava upma","cuisine":"South Indian","diet":"jain","max_price":300}` → restaurants with eligible dishes and total matching restaurant count |
+| POST `menu` | `get_menu` | `{"restaurant_id":"R001","dish_id":"D0004"}` → restaurant and eligible dishes; omit `dish_id` for full filtered menu |
+| POST `cart` | `add_to_cart` | `{"dish_id":"D0004","quantity":1,"max_total":600}` → revised cart |
+| GET `cart` | `view_cart` | Items, total, version, constraints, ETA and any current block |
+| POST `preview` | `preview_order` | `{}` → summary, `confirmation_id`, `expires_at`, extra approval flag |
+| POST `orders` | `place_order` | `{"confirmation_id":"<preview UUID>","confirmed":true}` → receipt or additional approval challenge |
+| POST `track` | `track_order` | `{"order_id":"<order UUID>"}` → snapshot lines, total, status, elapsed timeline and remaining ETA |
+| POST `cancel` | `cancel_order` | Same body as track. Only PLACED and ACCEPTED can be cancelled. |
+
+Money in JSON is rupees, up to two decimals. `max_total`, `max_eta_minutes`, `diet` and `exclude_allergens` are available on discovery, add/set/swap and preview. Discovery filters are read-only: pass hard requirements again on cart or preview. Valid new cart or preview restrictions persist even when the food fails a policy check. Read the cart again after a rejection to see the new version and any block. Emptying the cart ends that request.
+
+An explicit maximum is hard; exceeding the saved default or ₹2,000 requires another approval. After the first approval returns `ADDITIONAL_CONFIRMATION_REQUIRED`, ask again with the total displayed. Repeat the order body with `"additional":{"confirmation_id":"<additional_confirmation_id>","total":2401}` using the exact returned amount. A failed or lost response is never a reason to create another order automatically.
+
+Cart `operation` defaults to `add` (quantity defaults to 1). `set` requires an existing `dish_id` and absolute quantity; `swap` takes the current `dish_id` and `replacement_id` and preserves quantity. `remove` takes a `dish_id`, `clear` takes neither. Quantities 1–99; one restaurant per cart. An optional `expected_version` on edits or preview rejects conflicting versions. Use it when retrying uncertain edits.
+
+To relax a request limit, explicitly clear and rebuild the cart with the revised limits. Saved profile protections still apply. You may remove conflicting items one by one. The remaining cart may still show `blocked_reason`; resolve it before preview.
+
+Discovery also supports exact `veg_type`, `jain_friendly`, `spice_level`, `max_price_band`, `min_rating` (restaurant), `min_dish_rating`, `open_at` (local HH:MM), case-insensitive `cuisine` and substring `query`. `search` accepts `offset` 0–20 and `limit` 1–20 (default 5). ETA and prices here refer to one eligible dish. `is_open:false` always blocks. Closed menus have no eligible dishes. Unknown allergies block ordering. Results mean **no listed conflict**, with incomplete synthetic data.
+
+Commerce returns domain `code` for invalid input (400), missing or non-owned records (404) or policy/state conflicts (409). Authentication, transport and service failures use the existing `error` response. Never log approval IDs or session data.
+
+See [architecture](ARCHITECTURE.md), [walkthrough](docs/WALKTHROUGH.md), [competition contract](docs/COMPETITION.md), [dataset audit](docs/DATASET_AUDIT.md), [decisions](docs/DECISIONS.md) and [AI assistance](AI_USAGE.md).

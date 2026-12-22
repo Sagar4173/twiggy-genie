@@ -10,7 +10,17 @@ Every evening, explain the code you implemented without looking at notes. Use an
 4. Explain the failure proof: a temporary constraint rejects the last insert, the API returns 503 and the earlier inserts roll back. The test removes its constraint and later requests succeed.
 5. Show [parallel Neon evidence](TEST_PLAN.md). Explain why browser and server connections need the same isolated schema, why the five explicit SQL references and journal move with it, and why a shared owner requires trusted test code.
 
-**Scope:** A production build ran on loopback. The profile view is protected by the profile API on the single account screen. Hosted HTTPS, MCP bearer use, ordering and agent safety require later demonstrations.
+**Phase 1 scope:** A production build ran on loopback. The profile view is protected by the profile API on the single account screen.
+
+## Phase 2 evidence to demonstrate
+
+Use the [request sequence](../ARCHITECTURE.md#follow-a-request) and `tests/commerce-live.ts`. Use synthetic data and hide credentials and confirmation IDs.
+
+1. For Bengaluru with compatible preferences, inspect R001. Show D0003 and D0004: both Rava Upma, ₹343 and ₹286. A cart containing one of each totals 34,300 + 28,600 = 62,900 paise. Prep is max(10, 18) = 18 minutes; rounded travel is 25, so ETA is 43. A cap of ₹628.99 fails.
+2. **Why trust the address?** It comes from the locked profile. The commerce schema rejects an address parameter. R023's description is absent from the projection. Changing the web profile increments its version, invalidating prior approval.
+3. **What if ten clients press confirm?** Follow the profile lock, owned preview, fresh quote, conditional consume and unique order confirmation. Compare one receipt with the nine replay responses. Show the separate transaction test where item insertion fails and consumption, order and cart roll back together.
+4. **How do we know someone said yes?** Demonstrate the server challenge for seven D0003 items (₹2,401). No order exists after the first approval; the next request must return the challenge and total. External clients are responsible for prompting their user. Trusted Genie chat consent remains outstanding. The original Pune high-value sample is unavailable, so this independent test cannot be counted as a successful agent evaluation.
+5. **Why no timer?** Compare a freshly placed order with one whose test timestamp is a day old. Show how the delivery timeline and refusal to cancel follow from stored time. Real routing, delivery and payment are outside the simulation.
 
 | Question | Evidence to prepare |
 |---|---|

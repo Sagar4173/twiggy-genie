@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { cities, diets } from "../profile.ts";
 
-const text = (max: number) => z.string().trim().min(1).max(max)
+export const text = (max: number) => z.string().trim().min(1).max(max)
   .refine(value => value.isWellFormed() && !value.includes("\0"));
 
 const city = text(64)
@@ -15,12 +15,15 @@ const allergy = text(64).transform(value => {
   return label;
 });
 
+export const money = z.number().positive().max(21474836.47)
+  .refine(value => Math.round(value * 100) / 100 === value);
+export const allergies = z.array(allergy).max(32).transform(values => [...new Set(values)]);
+
 const fields = {
   city,
   diet: z.enum(diets),
-  allergens: z.array(allergy).max(32).transform(values => [...new Set(values)]),
-  budget: z.number().positive().max(21474836.47)
-    .refine(value => Math.round(value * 100) / 100 === value),
+  allergens: allergies,
+  budget: money,
 };
 
 function toProfile(input: z.output<typeof rawProfile> & { address?: string }) {

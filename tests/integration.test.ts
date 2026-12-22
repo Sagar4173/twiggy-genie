@@ -4,6 +4,7 @@ import { after, test } from "node:test";
 import { createHash, randomBytes } from "node:crypto";
 import { db, prepare, schema, startApp } from "./cloud.ts";
 import { matchesPassword } from "../lib/auth/password.ts";
+import { commerceTests } from "./commerce-live.ts";
 
 let app: Awaited<ReturnType<typeof startApp>>;
 after(async () => { await app?.stop(); });
@@ -19,7 +20,9 @@ test("fresh schema: migrations and seed twice, exact ZIP round trip and FK", asy
       (SELECT count(*)::int FROM pg_constraint c JOIN pg_class r ON r.oid = c.confrelid
         WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace
         AND r.relnamespace = c.connamespace) AS local_fks`);
-  assert.deepEqual(scope, { active: schema, journal: 1, enums: 2, local_fks: 3 });
+  assert.deepEqual(scope, { active: schema, journal: 2, enums: 2, local_fks: 11 });
+  assert.equal((await db.pool.query(`select count(*)::int as n from pg_constraint
+    where contype='f' and connamespace=current_schema()::regnamespace`)).rows[0].n, 11);
   const original = (name: string) => JSON.parse(execFileSync("python", ["-c",
     `import zipfile,sys; sys.stdout.buffer.write(zipfile.ZipFile('data/twiggy_genie_v1.zip').read('twiggy_genie_v1/${name}.json'))`,
   ], { encoding: "utf8", maxBuffer: 4_000_000 }));
@@ -121,7 +124,11 @@ test("identical concurrent requests create distinct owners; expiry, revocation a
   assert.equal((await send(me, web, bearer(a))).status, 401);
   await db.pool.query("update access_tokens set expires_at=now() where digest=$1", [digest(a)]);
   await db.pool.query("update access_tokens set revoked_at=now() where digest=$1", [digest(b)]);
-  for (const token of [a,b]) assert.equal((await send(me, undefined, bearer(token))).status, 401);
+  for (const token of [a,b]) {
+    assert.equal((await send(me, undefined, bearer(token))).status, 401);
+    assert.equal((await send("/api/commerce/cart", undefined, bearer(token))).status, 401);
+    assert.equal((await send("/api/commerce/cart", { dish_id: "D0001" }, bearer(token))).status, 401);
+  }
   await db.pool.query("alter table access_tokens add constraint simulate_failure check(false) not valid");
   try {
     assert.equal((await send(issue, profile)).status, 503);
@@ -214,3 +221,5 @@ test("simulated HTTPS origin: Secure cookie and CSRF; evaluator needs no Origin 
     assert.deepEqual(readAcrossServers, { ...profile, address: "Delhi city centre" });
   } finally { await configured.stop(); }
 });
+
+commerceTests(() => app.origin);
