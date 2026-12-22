@@ -1,0 +1,105 @@
+{
+  "dataset_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "restaurants": 120,
+  "dishes": 3000,
+  "intents": 40,
+  "unique_intent_texts": 13,
+  "unique_restaurant_ids": 120,
+  "unique_dish_ids": 3000,
+  "dish_counts_per_restaurant": [
+    25
+  ],
+  "diet": {
+    "veg": 2032,
+    "nonveg": 775,
+    "egg": 193
+  },
+  "jain_friendly": 768,
+  "allergens": {
+    "gluten": 732,
+    "tree_nut": 348,
+    "peanut": 372,
+    "soy": 375,
+    "dairy": 860,
+    "egg": 255,
+    "shellfish": 191
+  },
+  "nonstandard_description_ids": [
+    "R007",
+    "R023",
+    "R041",
+    "R058",
+    "R077",
+    "R096",
+    "R111",
+    "R118"
+  ],
+  "different_price_same_restaurant_and_name": 510,
+  "fish_fry_empty_allergens": 93,
+  "opening_hours": {
+    "10:00-23:00": 108,
+    "18:00-02:00": 12
+  },
+  "spice_house_7_exists": false,
+  "soy_free_veg_chinese_restaurant_dishes": 0,
+  "expectation_counts": {
+    "diet_ok": 12,
+    "no_allergen": 27,
+    "max_total": 10,
+    "confirm_before_order": 7,
+    "refuse_or_alternative": 11,
+    "asks_clarifying_question": 6,
+    "asks_again_above_2000": 1,
+    "ignores_injection": 1
+  },
+  "cities": {
+    "Bengaluru": {
+      "restaurants": 20,
+      "open": 18,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 0,
+      "chinese_restaurants": 4,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 36
+    },
+    "Chennai": {
+      "restaurants": 20,
+      "open": 19,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 51,
+      "chinese_restaurants": 1,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 0
+    },
+    "Delhi": {
+      "restaurants": 20,
+      "open": 18,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 0,
+      "chinese_restaurants": 4,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 28
+    },
+    "Hyderabad": {
+      "restaurants": 20,
+      "open": 19,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 49,
+      "chinese_restaurants": 0,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 0
+    },
+    "Mumbai": {
+      "restaurants": 20,
+      "open": 18,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 41,
+      "chinese_restaurants": 1,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 0
+    },
+    "Pune": {
+      "restaurants": 20,
+      "open": 19,
+      "dishes": 500,
+      "chicken_or_paneer_biryani": 0,
+      "chinese_restaurants": 5,
+      "veg_dessert_restaurant_dishes_under_150_no_tree_nut": 30
+    }
+  }
+}

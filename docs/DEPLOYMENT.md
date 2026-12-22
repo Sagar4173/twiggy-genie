@@ -1,0 +1,55 @@
+# Zero-additional-cost deployment
+
+## GitHub-connected Vercel: Phase 1 configuration (not deployed)
+
+Use a reviewed GitHub repository and eligible free account only. Connecting Git may immediately build or publish; the participant must authorize this separately. Keep the ZIP, prototype, environment files and credentials out of Git. Review untrusted PRs before allowing preview builds access to secrets. Retain preview deployment protection.
+
+Select the Next.js preset, repository root, Node 26.x, npm lockfile, `npm ci --ignore-scripts` for install and `npm run build` for build. No postinstall migration, build-time seeding or automatic database provisioning. Enable system environment variables so `VERCEL_ENV` and `VERCEL_URL` are available. Scope secrets independently; never choose All Environments for database credentials or session secrets.
+
+| Variable | Development (local) | Preview scope | Production scope |
+|---|---|---|---|
+| `TWIGGY_ENV` | `development` | `preview` | `production` |
+| `DATABASE_URL` | Pooled `twiggy_development` | Pooled `twiggy_preview` | Pooled `twiggy_production` |
+| `AUTH_SECRET` | 64 random hex characters | Unique preview secret | Independent production secret |
+| `APP_URL` | `http://localhost:3000` | Exact HTTPS preview alias or omit for generated `https://<VERCEL_URL>` | Stable public HTTPS origin |
+
+No trailing slash. Preview users must open the configured origin. With protected previews, use the authorized preview URL and check access under the actual protection policy. Do not trust incoming host headers. Set no test URL, direct URL, write confirmation or `NEXT_PUBLIC_` secret in Vercel. Verify `VERCEL_ENV` matches the scope. Do not grant preview credentials production access. Preview deployments sharing the preview scope share its database.
+
+Use independent Neon branches, endpoints, databases and credentials. Initialize only the three application targets above manually from a trusted machine with the ZIP using the [README procedure](../README.md), substituting the stage, pooled and direct URLs, and matching `DB_WRITE_CONFIRM`. Use isolated shell settings. Verify the database and review SQL before production writes. Give the runtime role only needed permissions. The testing branch uses `twiggy_testing` with one isolated schema per invocation. Keep all `TEST_*` and `TWIGGY_TEST_RUN` settings off Vercel. Never run the test suites against a deployed environment. Confirm free plan eligibility and limits first.
+
+## Recommended starting point
+
+- Vercel Hobby Next.js deployment for this personal simulated competition demo. Verify plan terms and limits; use free personal subdomain. No auto-upgrade, no paid plan. https://vercel.com/docs/plans/hobby and https://vercel.com/docs/functions/configuring-functions/duration
+- Neon Free Postgres using pooled connections and verified transaction support. Check current free storage, compute and idle limits before deploying. Test cold wake. https://neon.com/docs/introduction/plans
+- External MCP endpoint /mcp on the same app; stateless Streamable HTTP where compatible. Official SDK and optionally compatible handler; verify exact versions, old-client interoperability and bearer handling in a remote smoke test. https://github.com/vercel-labs/mcp-handler
+- No paid model billing or auto-recharge. Actual availability must be tested before declaring ready.
+
+## Candidate model providers
+
+| Provider | Published free limits checked 21 Dec 2026 | Action |
+|---|---|---|
+| Groq | GPT-OSS-120B 10 RPM, 100 RPD, 8K TPM, 200K TPD; actual org quota may differ | Test tool calls, context and cost; https://console.groq.com/docs/rate-limits |
+| Gemini | Free eligible models; account-specific quotas | Check AI Studio dashboard; https://ai.google.dev/gemini-api/docs/rate-limits |
+| Cloudflare Workers AI | 10,000 neurons/day; some models require paid plan | Select free tool-capable model and monitor usage; https://developers.cloudflare.com/workers-ai/platform/pricing/ |
+| OpenRouter | 50 free model requests/day without paid credit | Use explicitly free tool-capable model, validate availability; https://openrouter.ai/collections/free-models |
+
+Benchmark a small representative set including simple recommendation, multi-turn edit, ambiguous request, high-value warning and prompt injection. Measure actual calls, latency, schema validity and success. Select primary and a tested backup. No account cycling or quota evasion. Provider limits can change, and this plan cannot guarantee continuous free inference until January. Use bounded agent steps and context, throttles per user, global quota reservations for evaluator traffic consistent with fair access, and readable 429 errors. Keep direct commerce and MCP independent of model availability.
+
+ChatGPT Plus in OpenCode is for coding assistance; deployed API billing is separate. https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform
+Check legitimate promo credits or student benefits if eligible, without relying on credits that expire. https://education.github.com/pack
+
+## Deploy early
+
+1. Create the public repo under your account after brief unlock; push genuine code with no raw secrets, ignored raw data if necessary.
+2. Set up isolated Neon targets and explicitly initialize the intended application databases as described above. Only the test harness initializes run schemas in `twiggy_testing`.
+3. Import repo into Vercel, set server-only configuration variables in dashboard, deploy. Verify no deployment protection on the public production link, while retaining app authentication.
+4. Run deployed route checks for POST /api/eval/token, MCP initialization/list/call over Streamable HTTP, signup, login and ownership isolation.
+5. Test one end-to-end chat and external MCP workflow against the live host. Check remote client headers, CORS if relevant, cold start and timeout.
+6. Test order-status SSE reconnection and polling fallback. Persistent data must survive server restarts.
+7. Check production in incognito and mobile viewport. Verify deployment doesn't depend on laptop or local tunnel. Record production URL, commit and test timestamp.
+8. Monitor usage for January; run a small health check periodically without defeating free-plan sleep or creating excessive traffic. Watch cold starts, quota and runtime errors. Keep backup provider tested.
+9. Before submission, inspect repository history and secret scanning, check docs and test logs, and verify links locked by submission are correct. App should stay up through 31 Jan 2027.
+
+## Production command checklist
+
+See [README](../README.md) for current commands and [verification record](FEATURE_STATUS.md) for evidence. Agent eval and deployment verification remain future work.
