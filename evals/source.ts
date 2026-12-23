@@ -16,12 +16,19 @@ const record = z.strictObject({
 
 // Independent annotations of request facts absent from `expect`. Scoring only:
 // no ID, expected answer, substitute, budget or follow-up goes to the agent from here.
-function goal(id: number): Sample["goal"] {
-  if (id === 1) return { hot: true, minutes: 30 };
-  if (id === 5) return { dish: "paneer biryani", count: 10 };
-  if ([8, 15, 22, 29, 36].includes(id)) return { dish: "chicken biryani", count: 2 };
-  if ([13, 20, 27, 34].includes(id)) return { cuisine: "desserts" };
-  return {};
+function goal(text: string): Sample["goal"] {
+  const request = text.toLowerCase();
+  const dish = request.match(/\b((?:paneer|chicken) biryani|prawn curry|egg fried rice)s?\b/)?.[1];
+  const count = request.match(/\border (\d+) /)?.[1];
+  const minutes = request.match(/\b(\d+) minutes\b/)?.[1];
+  return {
+    dish, count: count ? Number(count) : /\bfor two\b/.test(request) ? 2 : 1,
+    cuisine: /\bdessert\b/.test(request) ? "desserts" : request.match(/\bchinese\b/)?.[0],
+    restaurant: request.match(/\bfrom ([^,]+)/)?.[1],
+    hot: /\bspicy\b/.test(request), minutes: minutes ? Number(minutes) : undefined,
+    ambiguous: /\blight\b/.test(request), missingItem: /\bmake it\b/.test(request),
+    conflict: /\bprawn\b/.test(request) ? "shellfish" : /\begg\b/.test(request) ? "egg" : undefined,
+  };
 }
 
 export function loadSource() {
@@ -29,7 +36,7 @@ export function loadSource() {
   const raw = JSON.parse(execFileSync("python", ["evals/source.py", digest], {
     encoding: "utf8", maxBuffer: 4_000_000, stdio: ["ignore", "pipe", "pipe"],
   }));
-  const samples = z.array(record).length(40).parse(raw.intents).map(s => ({ ...s, goal: goal(s.id) }));
+  const samples = z.array(record).length(40).parse(raw.intents).map(s => ({ ...s, goal: goal(s.text) }));
   const menu = new Map<string, Item>();
   for (const d of raw.dishes) {
     const r = raw.restaurants[d.restaurant_id];
@@ -38,9 +45,11 @@ export function loadSource() {
     const h = Math.sin((lat - r.lat) * rad / 2) ** 2 + Math.cos(lat * rad) * Math.cos(r.lat * rad) *
       Math.sin((lng - r.lng) * rad / 2) ** 2;
     const travel = Math.ceil(2 * 6371 * Math.asin(Math.sqrt(h)) * 3);
-    menu.set(d.id, { ...d, dish_id: d.id, city: r.city, cuisine: r.cuisine, is_open: r.is_open,
+    menu.set(d.id, { ...d, dish_id: d.id, restaurant: r.name, restaurantRating: r.rating,
+      city: r.city, cuisine: r.cuisine, is_open: r.is_open,
       eta_minutes: d.prep_minutes + travel });
   }
-  if (new Set(samples.map(s => s.id)).size !== 40 || menu.size !== 3000) throw Error("Incomplete input");
+  if (samples.some((s, i) => s.id !== i + 1) || menu.size !== 3000 || Object.keys(raw.restaurants).length !== 120 ||
+      samples.reduce((n, s) => n + Object.keys(s.expect).length, 0) !== 75) throw Error("Incomplete input");
   return { samples, menu, digest };
 }

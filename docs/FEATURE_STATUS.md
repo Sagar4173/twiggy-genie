@@ -1,6 +1,6 @@
 # Feature status
 
-23 Dec 2026: Phase 4 development checkpoint. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [handoff](PHASE4_HANDOFF.md).
+23 Dec 2026: Phase 5A offline readiness. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5B gates](PHASE5B.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -10,7 +10,7 @@
 | M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0, all eight tools with fresh bearers, official Inspector CLI 2.20.0 discovery and menu |
 | M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
-| M6 Evals | Runner prepared; UNVERIFIED | 40/40 [mapped](AGENT_COVERAGE.md), 75 assertions; [runner](TEST_PLAN.md#official-eval-runner-specification) tested with invented cases only. Zero official runs. |
+| M6 Evals | Offline checks PASSED; live UNVERIFIED | 40/40 [mapped](AGENT_COVERAGE.md), 75 assertions; [runner](TEST_PLAN.md#official-eval-runner-specification) tested with invented cases and mock transport. 0/40 executed. |
 | G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
 | G2 Preference memory | Planned | — |
 | G3 Live tracking | Planned | — |
@@ -19,6 +19,12 @@
 | Bonus speech input/output | Conditional | — |
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+
+### Phase 5A — 23 Dec
+
+Base `bfe75b8`. **PASSED offline:** `npm test` 121/121 including `node --test tests/evaluation.test.ts` 25/25, separate `node --test tests/recommendation-acceptance.test.ts` 2/2, `npm run typecheck`, `npm run lint`, credential-free `npm run build` via `evals/build.ps1` (17/17 generation steps), both Phase 5B PowerShell blocks parsed, original ZIP digest, 40 ordered requests, 13 distinct texts, 75 assertions, 3,000 offers. Mock SDK negotiation and HTTP denial, scripted owner snapshots, interrupted reporting, deterministic isolation and reservation refusal are offline evidence only.
+
+**UNVERIFIED:** new runner against loopback, Neon, live SQL and organiser acceptance of deterministic evidence. **FAILED historically:** private personalization 0/2. Public inference remains off. No Phase 5A database, inference, browser, official evaluation or deployment run. A reviewed clean commit and [separate authorization](PHASE5B.md#exact-next-authorization-prompt) are required before the single-use run.
 
 ### Phase 4 development — 23 Dec
 

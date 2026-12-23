@@ -12,5 +12,5 @@ with open("data/twiggy_genie_v1.zip", "rb") as handle:
             return json.loads(archive.read(f"twiggy_genie_v1/{name}.json"))
 
         json.dump({"intents": read("intents"), "dishes": read("dishes"),
-                   "restaurants": {r["id"]: {k: r[k] for k in ("city", "lat", "lng", "is_open", "cuisine")}
+                   "restaurants": {r["id"]: {k: r[k] for k in ("name", "rating", "city", "lat", "lng", "is_open", "cuisine")}
                                    for r in read("restaurants")}}, sys.stdout)

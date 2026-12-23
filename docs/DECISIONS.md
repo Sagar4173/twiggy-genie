@@ -14,6 +14,14 @@
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
 
+### 23 Dec — Phase 5A evaluation scope, base `bfe75b8`
+
+Measure the deterministic release through the production controller, a new evaluator profile, authenticated HTTP and real MCP per case. Direct service calls would omit authentication and transport. Giving evaluator tokens access to `/api/chat` would violate the web-session boundary. Replaying every scenario through a parallel web identity would split the state being measured. Keep the signed-in route and its previous engineering tests unchanged. Revisit if the organiser requires the hosted UI or live model for M6.
+
+The deterministic process has independent approval values, a loopback-only fetch guard, no provider configuration read and no advisor. Private comparison still needs its original runtime attestation and account gates. One reservation per commit across modes. No result promotes a model. Keep [historical failure](RUNTIME_QUALIFICATION.md) and [official-source uncertainty](COMPETITION.md#phase-5a-evaluation-contract) visible.
+
+Score every original key separately, including missing prerequisites. Compare catalogue price, eligibility and actual quantities against both presentation and SQL. Treat substituted options, explicit conflict refusals, unsupported evidence and interrupted attempts distinctly. Use a strict attempted-case denominator. No extra tracking, cancellation or synthetic injection requests in the 40 originals. [Offline checks and limits](FEATURE_STATUS.md#phase-5a--23-dec) · [Phase 5B procedure](PHASE5B.md).
+
 ### 23 Dec — development migration exception for 0002 only
 
 The participant approved Option B for this additive table and FK. The [one guarded transaction](PHASE4_HANDOFF.md#development-evidence) coupled both pending statements to the journal insert. The runner checks the latest timestamp outside that transaction; independent journal and hash checks remained mandatory. The FK briefly requires a lock on `profiles` and can prevent deleting a referenced profile later. The previous `5eb3de5` application does not depend on conversations; application rollback can leave the table intact. This compatibility assessment is from source inspection.

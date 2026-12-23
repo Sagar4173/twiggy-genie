@@ -1,10 +1,10 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 4 checkpoint, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+India AI Open Round 2, AI Engineer – Build. **Phase 5A, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
 
 **23 Dec engineering acceptance PASSED:** 105/105 offline plus 2/2 separate harness checks, 32/32 on isolated Neon testing and loopback HTTP, including signed-in chat, all eight MCP tools and Chrome. [Evidence](docs/TEST_PLAN.md#phase-4-engineering-acceptance). Development migration `0002_genie` and [two-owner smoke test](docs/PHASE4_HANDOFF.md#development-evidence) passed. The [private personalization test](docs/RUNTIME_QUALIFICATION.md) remains FAILED. All 28 historical inference attempts preserved.
 
-**M6: 0/40 executed.** The [guarded runner](docs/TEST_PLAN.md#official-eval-runner-specification) is prepared. Task success, constraint violations, average tool calls, latency and charged cost are unmeasured. No evaluation credit from mock, catalogue or integration checks.
+**M6: 0/40 executed, 75 assertions unexecuted.** Task success, constraint violations, average tool calls, latency and charged cost are unmeasured. Phase 5A offline: 121/121 plus 2/2 separate harness checks. The [Phase 5B runbook](docs/PHASE5B.md) describes a separately authorized deterministic controller run through authenticated HTTP, MCP and isolated Neon. Live driver unverified. The [original instructions](docs/COMPETITION.md#phase-5a-evaluation-contract) require ≥25 end-to-end intents. Organiser acceptance of deterministic evidence remains unconfirmed. No live AI evaluation credit claimed.
 
 ## Try Genie
 

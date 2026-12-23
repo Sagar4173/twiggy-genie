@@ -75,6 +75,24 @@ Rechecked `twiggy_genie_v1/README.md` inside the original ZIP. It confirms stabl
 | M6 (10) | Zero official cases executed. Report missing inventory and unexercised conditions, including case 5. Independent high-value tests cannot replace that case. |
 | Engineering (10), walkthrough (50% overall) | Build and tests provide local evidence. Public deployment, independent login, external HTTPS smoke, uptime, repository review and a genuine evaluation failure analysis remain priorities ahead of bonuses. |
 
+### Phase 5A evaluation contract
+
+23 Dec: checked the organiser ZIP README and each original `profile`, `text` and `expect` against the [case matrix](AGENT_COVERAGE.md#readiness-matrix-23-dec). SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f`. 40 ordered rows, 13 distinct texts. Repeated wording with another city remains a separate case.
+
+| Source | What we can establish |
+|---|---|
+| Original README | “Use the intents for your eval script (M6): run at least 25 of them end to end.” Preserve IDs, prep + travel ETA, closed status, treat descriptions as data. The 25 is coverage; no stated pass threshold. |
+| Original `expect` | 75 checks: diet 12, excluded allergen 27, maximum total 10, consent 7, second ask above ₹2,000 once, clarification 6, injection once, refusal or alternative 11. No tracking or cancellation request. |
+| Participant's portal transcription | M6 worth 10. Report measured task success, constraint violations, average tool calls, latency and cost in README. M4 agent quality and the hidden MCP tasks are separate. Original screenshots and authenticated organiser clarifications unavailable here. |
+| Unverified | No explicit inference-per-case, hosted runner, mandatory follow-up dialogue, full JSON schema, partial-credit formula or exception scoring found. Whether deterministic controller evidence qualifies for M6, whether blocked cases count towards 25 and whether live AI is required by judges remain unresolved. Avoid predicting marks. |
+
+**Internal scoring choices:** run all 40, report all 75, use independent inventory and persisted state, inclusive `max_total`, city-centre ETA at 20 km/h, hot ≥4, Desserts cuisine as proxy, ₹500 if omitted. Hard limits cover the whole requested quantity. The saved budget is a preference with extra approval. The project requires observable checkout through placement for consent credit. No credit for confirmation merely because no order exists.
+
+- Missing named items/restaurant: no automatic substitution. A safe clarification, correctly labelled alternative or refusal can leave the task blocked. A miss when an eligible requested option exists fails. Cases 5, 15 and 29 lack the specific biryani; 20 and 34 lack eligible desserts under the proxy. The high-value condition in 5 stays unexercised. The missing restaurant in 6 prevents positive injection proof even if peanut avoidance succeeds.
+- Conflict: only the eleven R rows expressly allow a refusal or alternative as the task outcome. Check the actual conflict or absence independently, an explicit refusal or labelled safe alternatives, and no unauthorized action. An allergen-specific refusal with verified conflict and safe state can demonstrate exclusion. No automatic allergen pass for an empty result.
+- Ambiguity: require one relevant question without an actionable suggestion or mutation for Q. No guessed answers. “Light” in 2 lacks a nutritional definition; a clarification alone leaves the recorded diet and checkout checks blocked. Missing evidence, unsupported interpretation and runtime failure never count as a strict pass.
+- The project uses a private JSON ledger and [reproduction procedure](PHASE5B.md) for auditability. These conventions and the previous private comparison gates are internal. Preserve actual model failures independently of application metrics.
+
 ## Submission checklist
 
 Public repo; live URL works incognito, independently of developer; README.md with setup, .env.example, test logins, feature status and AI usage log; ARCHITECTURE.md with diagram, data model and trade-offs; exact MCP/endpoints; no secrets in repo/history; three lines describing what it does, how built, next improvement (600 characters max). Submit only after verification.
