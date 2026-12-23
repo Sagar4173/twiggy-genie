@@ -105,6 +105,15 @@ export const cartItems = pgTable("cart_items", {
 ]);
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
+export const conversations = pgTable("conversations", {
+  userId: uuid("user_id").primaryKey().references(() => profiles.userId),
+  revision: uuid().notNull(),
+  state: jsonb().notNull(),
+  delegation: text().unique(),
+  sessionDigest: text("session_digest"),
+  leaseUntil: time("lease_until"),
+});
+
 const snapshot = () => ({
   address: text().notNull(), total: integer().notNull(),
 });

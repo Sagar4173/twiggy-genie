@@ -3,10 +3,13 @@ import { database } from "../db/client.ts";
 import { limits } from "../db/schema.ts";
 
 // Shared across instances. MCP buckets are derived only from verified owner IDs.
-export async function allowed(bucket: "eval" | "login" | "signup" | `mcp:${string}`) {
+export async function allowed(bucket: "eval" | "login" | "signup" | "inference" | `inference:${string}` |
+  `mcp:${string}` | `chat:${string}` | `delegated:${string}`) {
   const reset = sql`now() + interval '1 minute'`;
   const expired = sql`${limits.resetsAt} <= now()`;
-  const max = bucket === "signup" ? 30 : bucket === "login" ? 60 : 120;
+  const max = bucket.startsWith("inference:") ? 5 : bucket === "inference" ? 15
+    : bucket.startsWith("delegated:") ? 240 : bucket.startsWith("chat:") ? 24
+    : bucket === "signup" ? 30 : bucket === "login" ? 60 : 120;
   const [row] = await database().insert(limits).values({ bucket, hits: 1, resetsAt: reset })
     .onConflictDoUpdate({
       target: limits.bucket,

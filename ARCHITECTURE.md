@@ -16,7 +16,7 @@ flowchart LR
     S --> D
 ```
 
-All handlers run inside the Next.js Node application. `lib/db/client.ts` lazily creates a bounded pool. Builds need no database. CLI migrations have a separate direct URL. `lib/db/schema.ts` includes six foundation tables from `migrations/0000_foundation.sql` and five commerce tables.
+All handlers run inside the Next.js Node application. `lib/db/client.ts` lazily creates a bounded pool. Builds need no database. CLI migrations have a separate direct URL. `lib/db/schema.ts` includes six foundation tables, five commerce tables and one conversation table.
 
 | Table | Invariant |
 |---|---|
@@ -36,7 +36,7 @@ All handlers run inside the Next.js Node application. `lib/db/client.ts` lazily 
 1. `lib/db/neon.ts` requires the testing branch ID, independent direct host/database confirmation, and exclusions for all three protected endpoints. The only accepted test database is `twiggy_testing`. The regular maintenance CLI refuses test targets. Tests use direct connections for session-level schema selection.
 2. `tests/cloud.ts` creates a private 256-bit run value. `lib/db/test-run.ts` derives a schema identifier using 128 bits of its SHA-256 digest. The bootstrap client checks the server's `neon.endpoint_id`, `neon.branch_id`, database, login, current role, ownership, privilege flags, role grants and absence of public application state. Missing metadata blocks the run. Plain `CREATE SCHEMA` claims the name atomically. A collision fails; no prior schema is reused.
 3. The harness and each loopback Next.js process use the same run value. The asynchronous pg pool `onConnect` hook repeats the identity checks on every new physical connection, sets `search_path` to the validated run schema alone and checks the effective schema and owner. There is no `public` fallback. Normal connection variables are blanked in the child. No caller supplies a schema name.
-4. `tests/migration.ts` pins normalized hashes of both reviewed SQL files and the ordered journal. Private temporary copies target the run schema for both enums and all eleven foreign keys. Drizzle stores `__drizzle_migrations` there too. Only temporary local SQL files are removed. Review any new migration before updating the allowlist.
+4. `tests/migration.ts` pins normalized hashes of the three reviewed SQL files and the ordered journal. Private temporary copies target the run schema for both enums and all twelve foreign keys. Drizzle stores `__drizzle_migrations` there too. Only temporary local SQL files are removed. Review any new migration before updating the allowlist.
 5. Integration and Chrome tests share a schema within a combined run. Concurrent invocations use separate schemas and screenshot directories. Each may commit real transactions, change its own catalogue rows and test constraint failures. No routine drops, truncates or resets a database or run schema. Partial and completed schemas remain for inspection until separately authorized maintenance.
 
 This prevents accidental cross-run interference in the reviewed code. A shared database owner could still issue deliberately schema-qualified SQL. Keep the credentials confined to trusted tests and isolated from other branches. See [setup](README.md) and [deployment scopes](docs/DEPLOYMENT.md).
@@ -111,4 +111,41 @@ flowchart LR
 3. `lib/mcp/tools.ts` builds the catalogue once from strict commerce inputs in JSON Schema input mode (before defaults and allergen transformations). Object roots preserve the five cart variants and two checkout results via `anyOf`. The official `Server` validates protocol parameters. Only own keys of the eight-tool registry dispatch. Each operation parses untrusted arguments in the same `service.ts` used by REST.
 4. `lib/mcp/outputs.ts` checks returned fields before exposing JSON. Catalogue descriptions, addresses, internal versions of catalogue rows and authentication data are excluded. `CommerceError` codes are returned as tool errors; unexpected failures get an opaque `SERVICE_UNAVAILABLE`. A failure while returning a committed mutation can still leave its outcome uncertain. Never assume that repeating it is safe.
 
-See the [decision log](docs/DECISIONS.md), [client example](README.md#external-mcp-client) and [future agent architecture](docs/ARCHITECTURE.md).
+See the [decision log](docs/DECISIONS.md), [client example](README.md#external-mcp-client) and [original proposed architecture](docs/ARCHITECTURE.md).
+
+## Phase 4: one bounded chat turn
+
+```mermaid
+flowchart LR
+    B[Signed-in chat] -->|text, revision, optional action nonce| R[api/chat]
+    R -->|claim and finish| S[(conversations)]
+    R --> C[Controller and policy]
+    C -->|eligible shortlist only, currently off| L[Optional meal comparison]
+    L -->|two slots and a reason| C
+    C -->|verified choices and explicit actions| K[SDK client]
+    K -->|short-lived delegated bearer| M["POST /mcp"]
+    M --> D[Shared commerce]
+    D --> P[(Neon)]
+    R -->|progress and final data| B
+```
+
+1. `app/chat.tsx` loads an opaque revision. `app/api/chat/route.ts` accepts only a same-origin web session, `text`, `revision` and optional `nonce`. The browser can send an approval only in the context of the displayed stage. The last six exchanges are held in component memory. Reload drops the presentation and requires another preview.
+2. `lib/agent/store.ts` compares the revision and atomically inserts or updates a single row per profile. A 55-second lease keeps another worker from advancing the same conversation. No open database transaction across model or MCP requests. Completion compares the claimed revision again, rotates it and removes the delegate. A worker that dies leaves an expiring lease. The first accepted turn after such a crash checks the cart, discards pending consent and warns the user. No automatic order replay.
+3. `controller.ts:runChatTurn` is the application entry. `policy.ts:ground` derives filters locally. `applyRequest` intersects limits with prior state, replaces supported soft preferences, clears stale choices and records unresolved input. A clean “light” request can be clarified as mild spice. Unknown nutrition or allergy coverage cannot be resolved this way. Only the direct command grammar routes cart, tracking, preview and cancellation. Commerce independently intersects profile and cart constraints. The old `plan_meal` path remains for historical tests only.
+4. `lib/agent/mcp.ts` connects to the configured application origin, discovers all eight names, validates input and returned `structuredContent`, and records operation, outcome and milliseconds. Every MCP POST resolves the grant and its active parent session. Only the chat server sees the grant. Two owner-scoped metadata reads are outside MCP: the exact preview address and an order ID for latest-order tracking or reconciliation by confirmation. All commerce actions including cancellation go through the real SDK client.
+5. `discover` checks eligible city menus (≤20 × 25) or a specific menu. Literal whole phrases win. `uniqueLabel` can reorder identical words with multiplicity or join/split the exact same characters for one complete eligible dish label. Keep every distinct offer ID. Known cuisine and explicit restaurant misses can offer labeled alternatives. Unknown residue stays blocked. Rank checks quantity, remaining cap, restaurant, ETA, rating and spice (mild 0–2, hot 4–5, no spice 0), then budget preference, requested speed or price, ratings, ETA, price and ID. An occasion-only follow-up intersects freshly eligible IDs with the prior list. `comparison.ts` can reorder within the preferred budget tier before storing up to six IDs. A user must still select a dish.
+6. A valid preview returns a fresh public action nonce. The actual preview and optional second challenge IDs stay in the conversation row. The displayed address comes from the same owned preview, independent of any profile changes during rendering. Commerce verifies the complete quote again. The second approval uses another nonce and exact server total. `cancel order` first tracks the latest order and binds its ID to a separate cancellation stage. See [security](docs/SECURITY.md).
+7. NDJSON streams tool progress and one final structured result or safe error. A tool can fail after committing. Check the cart with a fresh read budget; for placement look up the owned order by the precise confirmation before `track_order`. For cancellation check the original order. A lookup without a receipt cannot establish rollback. A disconnect, database failure or a transaction that finishes later may still require manual inspection.
+
+`0002_genie` adds `conversations(user_id PK/FK, revision, state, delegation UNIQUE, session_digest, lease_until)`. Validated JSON stores current preferences, previous result IDs, an optional unresolved reason (`quantity`, `limits`, `light` or `search`), pending stage with cart summary and the last bounded trace. No new migration for this optional field. No message archive, profile copy, model transcript or copied address. A pending session digest persists only to bind the next approval. Signed-in users share one request across tabs; stale revisions return 409.
+
+### Comparison boundary
+
+`runtimeAdvisor()` always returns `undefined`. `comparisonAdapter` is prepared for private verification. When injected, it gets one short preference from a fixed vocabulary or a general trade-off request, serving count and 2–6 offers with slot, dish name, price for that quantity, ETA, rating and spice. The only output considered is a strict `compare_meals` decision: preferred slot, comparison slot, cheaper/faster/higher-rated reason. Code checks membership, distinctness, numerical evidence and worse offers for the same label and spice. It renders the comparison itself. Explicit price/speed sort skips inference. Unsupported or unavailable decisions preserve local ranking. No tool registry, mutations, prose, filters, addresses, restaurant descriptions or consent enter this decision. [Mock evidence and limits](docs/WALKTHROUGH.md#show-the-comparison-offline).
+
+### What an occasion can change
+
+- **Input:** `runChatTurn` recognizes “for a picnic”, “on the go”, “easy to share”, “for the train”, “safar mein” and “baant ke khana”. The phrase applies to that turn. Structured limits and choice IDs can persist; there is no learned occasion profile. A follow-up can narrow the previous shortlist. Local ranking has no portability or sharing score.
+- **Judgment:** the private instruction invites a suitability judgment from names. A label like “Vada Pav” might suggest handheld food. “Combo” is a label, and ordering two units establishes their combined price. None establishes packaging, spillage, separate portions, cutlery or how many people a dish feeds. Delivery ETA measures arrival, not convenience during travel. A potentially useful dish may already be outside the six offers.
+- **Explanation:** a different pick is possible, but even spice has no reason code. A true numeric comparison can accompany a context-sensitive choice or a generic one. The application cannot express a tentative inference about suitability, distinguish these explanations or ask which travel constraint matters through this schema. A shopper can instead specify a checkable preference such as arrival within 30 minutes or two units under ₹500. Never present a guessed property as a catalogue fact.
+- **Evidence:** [both real calls](docs/RUNTIME_QUALIFICATION.md) returned valid advantages and retained the local leader. Neither met the frozen usefulness test. Agreement alone says little about reasoning; the observations cannot isolate model ability from the shortlist, competing numeric instructions and narrow output. No change to ranking, prompt or historical scoring.

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type FormEvent } from "react";
 import { cities, diets, allergyTags } from "../lib/profile";
+import Chat from "./chat";
 
 type Profile = { address: string; city: string; diet: string; budget: number; allergens: string[] };
 type Mode = "signup" | "login" | "profile";
@@ -112,7 +113,9 @@ export default function Account({ hasCookie }: { hasCookie: boolean }) {
   }
 
   if (loading) return <div role="status">Loading your profile…</div>;
-  return <form method="post" onSubmit={submit} aria-labelledby="heading" aria-busy={busy}>
+  return <>
+  {mode === "profile" && profile && <Chat key={JSON.stringify(profile)} city={profile.city} diet={profile.diet} />}
+  <form method="post" onSubmit={submit} aria-labelledby="heading" aria-busy={busy}>
     <h2 id="heading">{headings[mode]}</h2>
     {mode !== "profile" && <p className="switch">
       {mode === "signup" ? "Already have an account? " : "New here? "}
@@ -136,5 +139,5 @@ export default function Account({ hasCookie }: { hasCookie: boolean }) {
     <p role="status">{message}</p>
     <button className="primary" disabled={busy}>{busy ? "Please wait…" : actions[mode]} <span aria-hidden="true">→</span></button>
     {mode === "profile" && <button name="logout" className="logout" formNoValidate disabled={busy}>Log out</button>}
-  </form>;
+  </form></>;
 }

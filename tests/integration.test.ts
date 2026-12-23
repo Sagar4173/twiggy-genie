@@ -6,6 +6,7 @@ import { db, prepare, schema, startApp } from "./cloud.ts";
 import { matchesPassword } from "../lib/auth/password.ts";
 import { commerceTests } from "./commerce-live.ts";
 import { mcpTests } from "./mcp-live.ts";
+import { agentTests } from "./agent-live.ts";
 
 let app: Awaited<ReturnType<typeof startApp>>;
 after(async () => { await app?.stop(); });
@@ -21,9 +22,9 @@ test("fresh schema: migrations and seed twice, exact ZIP round trip and FK", asy
       (SELECT count(*)::int FROM pg_constraint c JOIN pg_class r ON r.oid = c.confrelid
         WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace
         AND r.relnamespace = c.connamespace) AS local_fks`);
-  assert.deepEqual(scope, { active: schema, journal: 2, enums: 2, local_fks: 11 });
+  assert.deepEqual(scope, { active: schema, journal: 3, enums: 2, local_fks: 12 });
   assert.equal((await db.pool.query(`select count(*)::int as n from pg_constraint
-    where contype='f' and connamespace=current_schema()::regnamespace`)).rows[0].n, 11);
+    where contype='f' and connamespace=current_schema()::regnamespace`)).rows[0].n, 12);
   const original = (name: string) => JSON.parse(execFileSync("python", ["-c",
     `import zipfile,sys; sys.stdout.buffer.write(zipfile.ZipFile('data/twiggy_genie_v1.zip').read('twiggy_genie_v1/${name}.json'))`,
   ], { encoding: "utf8", maxBuffer: 4_000_000 }));
@@ -225,3 +226,4 @@ test("simulated HTTPS origin: Secure cookie and CSRF; evaluator needs no Origin 
 
 commerceTests(() => app.origin);
 mcpTests(() => app.origin);
+agentTests(() => app.origin);

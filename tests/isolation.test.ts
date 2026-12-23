@@ -97,7 +97,7 @@ test("simultaneous migration copies have separate journals and clean up local fi
 
 test("commerce migration is additive, reviewed separately, scoped and ordered after foundation", async () => {
   const journal = JSON.parse(readFileSync("migrations/meta/_journal.json", "utf8"));
-  assert.deepEqual(journal.entries.map((entry: { tag: string }) => entry.tag), ["0000_foundation", "0001_commerce"]);
+  assert.deepEqual(journal.entries.map((entry: { tag: string }) => entry.tag), ["0000_foundation", "0001_commerce", "0002_genie"]);
   const sql = readFileSync("migrations/0001_commerce.sql", "utf8");
   assert.doesNotMatch(sql, /\b(drop|truncate|delete from|update\s+"|set search_path)\b/i);
   assert.throws(() => scopedMigration(sql + "\nCREATE TABLE public.wrong();", schema, "0001_commerce"));
@@ -107,5 +107,13 @@ test("commerce migration is additive, reviewed separately, scoped and ordered af
     assert.equal(copy.split(`"${schema}".`).length - 1, 8);
     assert.equal(copy.replaceAll(`"${schema}".`, '"public".'), sql);
     assert.doesNotMatch(copy, /"public"\./);
+  });
+});
+
+test("conversation migration has one local owner FK and no other target", async () => {
+  await withTestMigration(schema, async config => {
+    const copy = readFileSync(`${config.migrationsFolder}/0002_genie.sql`, "utf8");
+    assert.ok(copy.includes(`REFERENCES "${schema}"."profiles"`));
+    assert.doesNotMatch(copy, /"public"|\b(drop|truncate|delete from|update\s+"|set search_path)\b/i);
   });
 });

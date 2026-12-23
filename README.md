@@ -1,6 +1,29 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 3 checkpoint, Neon PostgreSQL only.** The account screen supports web login and profile edits. REST and [MCP](#external-mcp-client) share simulated ordering. Commerce UI, Genie, payments, public URL and official evaluation results are outstanding. See [verification status](docs/FEATURE_STATUS.md).
+India AI Open Round 2, AI Engineer – Build. **Phase 4 checkpoint, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+
+**23 Dec engineering acceptance PASSED:** 105/105 offline plus 2/2 separate harness checks, 32/32 on isolated Neon testing and loopback HTTP, including signed-in chat, all eight MCP tools and Chrome. [Evidence](docs/TEST_PLAN.md#phase-4-engineering-acceptance). Development migration `0002_genie` and [two-owner smoke test](docs/PHASE4_HANDOFF.md#development-evidence) passed. The [private personalization test](docs/RUNTIME_QUALIFICATION.md) remains FAILED. All 28 historical inference attempts preserved.
+
+**M6: 0/40 executed.** The [guarded runner](docs/TEST_PLAN.md#official-eval-runner-specification) is prepared. Task success, constraint violations, average tool calls, latency and charged cost are unmeasured. No evaluation credit from mock, catalogue or integration checks.
+
+## Try Genie
+
+Use a database with **all three migrations** and the original seed. Register a fictional Bengaluru shopper, vegetarian with a ₹500 saved budget. The signed-in page includes chat and an editable profile.
+
+1. Ask for “mild dosa under ₹350” or “menu R001”. Inspect price per unit, original dish and restaurant IDs, rating, spice, listed allergens and ETA. The trace expands to show tool names, durations and success. “Local” uses rules; “unavailable” means AI search couldn't run and local matching took over.
+2. Choose a result, or type `add first`. Try `make it two`, `remove D0004` or `swap it for D0003` with a suitable cart. Only one restaurant per cart. Hard limits persist; `clear cart` ends this request and empties the cart. `new request` resets temporary filters when empty. Neither changes the saved profile.
+3. Ask for `checkout`. Check the exact quantities, subtotals, total, delivery address and ETA. Reply `yes` **in the same chat** or press the approval button. A second **confirm total** is mandatory above ₹2,000 or the saved budget. `no` stops. After edits, reload, interruption or expiry, inspect the cart and request another preview.
+4. `track` reads the latest order. `cancel order` shows the proposed cancellation. `confirm cancellation` acts only before preparation. The simulator starts preparing after 45 seconds. There is no payment or dispatch.
+
+Common Hinglish phrases such as “teekha veg khana ₹300 ke andar, bina moongphali” and “haan” have deterministic support. This is limited phrase coverage. Check displayed filters, use the saved profile for restrictions, and never rely on this synthetic catalogue for real allergy safety. When Genie cannot verify a phrase or restriction, it may ask you to start a `new request` with an empty cart. `clear cart` explicitly removes the contents. Selecting a dish is always a separate action.
+
+### Optional inference and comparison
+
+No external inference is required for the local workflow or tests. **All synthetic campaigns are closed; no primary or backup qualified.** See [runtime evidence](docs/RUNTIME_QUALIFICATION.md#primary-requalification). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
+
+Literal searches now fall back to a unique eligible dish label with reordered words or changed spacing. Ask for “something light” to clarify spice; the catalogue has no nutrition data. Known unavailable cuisines can return explicitly labeled alternatives.
+
+`node --test tests/practical.test.ts tests/evaluation.test.ts` demonstrates comparison and scoring with **mocks**. Code checks the claimed advantage, then retains the displayed ID order for the user's selection. The [two genuine private comparisons](docs/RUNTIME_QUALIFICATION.md) produced true numeric explanations and kept the local leaders. Both failed the original usefulness criteria. Travel and sharing personalization remain unproven. [Architecture](ARCHITECTURE.md#what-an-occasion-can-change) · [Rubric and internal choices](docs/COMPETITION.md#engineering-review-23-dec). Public chat stays local, including under legacy OpenRouter settings. Never expose credentials to the browser, logs, source control or chat.
 
 ## Offline checks (no database)
 
@@ -21,7 +44,7 @@ npm audit
 
 ## Development against Neon Free
 
-**Existing development database:** Both `0000_foundation` and `0001_commerce` are applied and verified. No migration or re-seed is pending. Keep `DB_WRITE_CONFIRM` empty. The following setup is for a new environment. See [development evidence](docs/FEATURE_STATUS.md#phase-2-operational-checkpoint) and [Phase 3 handoff](docs/BUILD_PLAN.md#phase-3-handoff).
+**Existing development database:** `0000_foundation` and `0001_commerce` are applied. **`0002_genie` is pending separate authorization.** Chat requires it. No re-seed needed. Keep `DB_WRITE_CONFIRM` empty. The following setup is for a new environment. See [development evidence](docs/FEATURE_STATUS.md#phase-2-operational-checkpoint).
 
 1. Use a free Neon project with no paid upgrade. Give development, testing, preview and production distinct branches, endpoints, databases and access credentials. Use `twiggy_development` for development. Never clone production user data into tests.
 2. Copy the development section of `.env.example` into an ignored `.env.local`. Set `TWIGGY_ENV=development`, `APP_URL=http://localhost:3000`, a private 64-hex-character random `AUTH_SECRET`, and the Neon pooled `DATABASE_URL` for `twiggy_development`. Use a password manager to generate the secret. Never share connection strings, credentials or environment files.

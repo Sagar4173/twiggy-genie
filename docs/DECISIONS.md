@@ -3,16 +3,88 @@
 | Decision | Rationale | Status |
 |---|---|---|
 | Single Next.js app + Neon | One app, shared services and a transactional database | Selected starting point, deployment unverified |
-| Real remote MCP client for Genie | Required architecture | Planned |
+| Real remote MCP client for Genie | Required architecture | Implemented over loopback HTTP; hosting unverified |
 | City-centre ETA fallback | Eval profile lacks address coordinates | Implemented; `lib/profile.ts` |
 | is_open as primary simulated availability | README explicit, opening hours all closed at 09:00 | Implemented; clarification open |
 | Explicit request budget enforced until changed | Prevent silent overrun | Implemented; clarification open |
-| Free model adapter | No paid API, measured provider selection | Pending benchmark |
+| Free model adapter | Compare eligible meals after retrieval | Two genuine private comparisons; usefulness gate failed, public inference off |
 | Atomic single-use preview | Prevent unauthorized / duplicate orders | Implemented in commerce |
 | Official SDK 2.6.0, stateless Streamable HTTP | Current and initialization-based clients share a single route and service registry | Loopback client proof; hosted verification pending |
-| Raw restaurant description excluded from model | Untrusted data, protects agent context | Excluded from commerce; model pending |
+| Raw restaurant description excluded from model | Untrusted data, protects agent context | Comparison projection only; no restaurant data |
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
+
+### 23 Dec — development migration exception for 0002 only
+
+The participant approved Option B for this additive table and FK. The [one guarded transaction](PHASE4_HANDOFF.md#development-evidence) coupled both pending statements to the journal insert. The runner checks the latest timestamp outside that transaction; independent journal and hash checks remained mandatory. The FK briefly requires a lock on `profiles` and can prevent deleting a referenced profile later. The previous `5eb3de5` application does not depend on conversations; application rollback can leave the table intact. This compatibility assessment is from source inspection.
+
+For this migration only: no full dump, no verified branch recovery requirement, bounded Free-only execution with aggregate headroom unknown, and harmless idle connections allowed. Active conflicts remain blockers. No backup or restore was performed. Transactional rollback cannot recover arbitrary post-commit loss. Reconcile an uncertain commit before further action. Never use production as the development recovery source. Reassess backup and capacity requirements independently for later migrations.
+
+### 23 Dec — close qualification; separate three decisions
+
+At `5eb3de5` plus the working changes, keep the controller, narrow adapter and local runtime. More screening cannot supply missing catalogue properties. Widening the response to unverified prose would weaken grounding. For this deadline, retain the verified numerical reasons and disclose the [representation limits](../ARCHITECTURE.md#what-an-occasion-can-change).
+
+1. Accept engineering against signed-in HTTP, real MCP, isolated persisted state, browser flows and controlled failure tests. This decision is independent of model promotion.
+2. The [frozen recommendation experiment](RUNTIME_QUALIFICATION.md) remains failed under its original criteria. It supersedes the pending experiment below. No more calls or provider selection. Agreement with a good local choice is acceptable product behavior. Any personalization claim still requires evidence that the preference mattered.
+3. Phase 5 should measure the version actually offered. The existing M6 admission requires private comparison verification. Do not assert that gate from engineering results. If inference stays disabled, first review a separate deterministic evaluation mode using the same controller and state checks, disclose its scope and confirm organiser expectations for AI participation. Keep deployment, evaluation, development changes and commits separately authorized.
+
+### Practical Phase 4 decision
+
+23 Dec, `5eb3de5` plus uncommitted Phase 4. [Rubric interpretation](COMPETITION.md#phase-4-interpretation-23-dec). Preserve the [26 attempts](RUNTIME_QUALIFICATION.md) and stop model selection and extraction tuning.
+
+1. **Local matching alone:** the stronger comparator solved all 12 frozen inputs offline. Promote the useful part to real discovery: literal first, then exactly one distinct normalized whole dish label with equal sorted words including repeats or equal characters ignoring spaces. Filter before matching. Retain every offer ID. No embeddings, fuzzy ingredient guessing or new dependencies. Synthetic results give no live AI evidence.
+2. **Existing hybrid:** one model proposal before retrieval duplicated lexical work. It had 1/3 raw and 2/3 controller successes in the last screen, with no improvement over the stronger comparator. Preserve it for historical comparisons only.
+3. **Selected:** one optional decision **after** MCP discovery. Compare up to six eligible candidates for a supported occasion or a balance of value, rating and speed. A model can select a different first option and comparator. Code verifies the advantage, renders the exact facts and stores the resulting ID order. Keep explicit sorts, budget tier, unresolved restrictions, edits, preview and consent outside inference. This is a smaller change than a model-directed tool loop. It also limits language range, cannot infer nutritional properties, and may miss a better dish outside the shortlist. A valid comparison can still be unhelpful. A live paired demonstration against the current local order remains essential.
+
+**M6 boundary:** keep web-only chat and evaluator authentication separate. Reuse `runChatTurn` and `connect` with a fresh real evaluator bearer per case. Round-trip the typed state per turn in the harness; the server persists commerce. Test web leases, cookies, streaming and human consent independently. No evaluator login, shared cart or new auth path. Keep the scoring annotations in `evals/` only.
+
+### 23 Dec — Phase 4 search interpretation, base `5eb3de5`
+
+**Final decision:** [Hybrid screen failed](RUNTIME_QUALIFICATION.md). Two query mismatches in three calls made the 5/6 raw gate impossible. No promotion or new tuning cycle. The stronger test-only lexical matcher recovered the same gain and one additional case. Keep public mode local. The rationale below describes the earlier decision to test the narrow role.
+
+**Choose C with B's narrow scope.** M4 rewards useful conversation, edits, clarification and explicit consent. M3 requires a real authenticated tool path. M5 requires server enforcement. The [brief](COMPETITION.md) doesn't prescribe which process extracts amounts or how many calls a model makes. The model can change which real dish a user sees or ask a question. The controller owns every action. A live model making a useful difference through this path is still unverified. Local rules alone do not establish AI agent quality.
+
+| Approach | Quality, safety and accuracy | Latency, sustainability, maintenance and walkthrough |
+|---|---|---|
+| A. Existing comprehensive planner | Useful expressive schema, but Groq’s last 6 native calls yielded 3 exact plans and an allergen mismatch. Combining all fields admitted invented exclusions, limits, spice, names and read intents. Quantity grounding alone also scored 3/6. | One fast observed Groq call per eligible turn, but repeated screens cost quota. Hard to explain why two inconsistent parsers should both set policy. Keep only for historical measurement. |
+| B. AI chooses search terms, rules own limits | Removes many error sources. Accepting the query directly still lets a planner drop a modifier, substitute a dish or obscure an unfamiliar restriction. | Same call ceiling, less schema surface. Simple split, incomplete evidence for the chosen food. |
+| C. Narrow search with evidence checks | Accept a word-preserving menu interpretation, prefer literal matches, reject additions, retain restrictions and ask on unresolved input. More false clarifications; no unrestricted semantic substitution. | Selected. One optional native call, same bounded MCP reads, no added service, retry or dependency. Walk from the words to validated preferences to an eligible ID. New wire latency and token savings unmeasured. |
+| D. Rules and deterministic loose matching | Zero inference and a strong baseline. Token permutations or space folding could recover these three mock improvements too. Unconditional loose matching can confuse different phrases, and supplies no evidence of AI interpretation. | Keep literal local mode for outages and public use. Reconsider loose matching if the independent test shows equal usefulness or quota is unsustainable. No claim that a model is uniquely capable of these transformations. |
+
+**Failure and repair:** before the change, a broad mock persisted an unrequested dairy restriction and could cause an order lookup for a food search. The application regression now expects only the saved soy exclusion. That is a changed application invariant; the original six benchmark cases, held-out expectations, scoring, results and reservations remain intact. The new native schema accepts `find` or `clarify` and optional `query`. Invalid calls get no model credit. [Paired offline results](TEST_PLAN.md#hybrid-offline-comparison) include the first failure and rerun.
+
+**Trade-off:** safety takes priority over recall. Only a supported explicit count can resolve a bare count question. When there is unchecked text, an unresolved limit or a conflict, a deliberate request reset can be necessary. This can be frustrating with a filled cart. A positive “nonveg” request is ambiguous because the profile value permits all foods while a shopper may want meat only. Ask instead of silently applying a permissive diet. “No non-veg” means veg. Do not silently clear a cart or promise arbitrary language coverage. A conditional Groq trial is justified by its **16/16** timely native calls across the three prior runs and the removal of model-authored hard fields. It remains conditional on [new gates](RUNTIME_QUALIFICATION.md#final-hybrid-campaign). Gemma's late diagnostic response and the lack of qualification do not justify a fallback campaign.
+
+### Phase 4 inference
+
+**Update, 23 Dec:** [Six-provider qualification](RUNTIME_QUALIFICATION.md) supersedes the OpenRouter-only comparison below. The original implementation remains unchanged.
+
+23 Dec 2026, base `5eb3de5`. Public documentation and unauthenticated model metadata only; no provider key was authorized. The coding model and its login have no role in inference. No model benchmark, selected primary, backup or quality claim. ₹0 additional spending.
+
+| Candidate | Documented capability and access | Decision |
+|---|---|---|
+| OpenRouter `google/gemma-4-26b-a4b-it:free` | [Live model registry](https://openrouter.ai/api/v1/models) listed tools, tool_choice, 262,144 context, zero input/output prices. Instruction-tuned model; test short constraint extraction and Hinglish. | Allowlisted for comparison, dedicated API key required. |
+| OpenRouter `nvidia/nemotron-3.5-lightning:free` | Same registry, tools and tool_choice, 1,000,000 context and zero input/output prices. Agent-oriented description makes it a candidate for the same tool test. | Allowlisted for comparison. Distribution and terms through OpenRouter must be checked independently of NVIDIA trial access. |
+| Direct NVIDIA NIM trial | [FAQ](https://docs.api.nvidia.com/nim/docs/product), [trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf). Developer registration and separate API key; limits and tool support vary. Internal testing/evaluation restrictions; no production rights under trial. | Exclude from public runtime and fallback. No trial access used. |
+| Groq `openai/gpt-oss-120b` | [Native tools](https://console.groq.com/docs/tool-use/overview), [131,072 context](https://console.groq.com/docs/model/openai/gpt-oss-120b), [rate table](https://console.groq.com/docs/rate-limits) listed 10 RPM, 100 requests/day, 8K TPM, 200K tokens/day. Separate project key; verify actual account limits and [terms](https://groq.com/terms-of-use). | Promising independent comparison if separately authorized. Paid pricing also exists; no equivalent enforced free-only model suffix in the investigated path. No deployment eligibility or account spend guarantee established. |
+
+[OpenRouter free limits](https://openrouter.ai/docs/api/reference/limits) for an unfunded account: 20 RPM and 50 requests/day across free models. Even 40 one-call tasks plus two six-call comparisons exceed one day's quota. Use separate days; leave headroom for evaluator traffic. No SLA or throughput assumption. Check [model terms §5](https://openrouter.ai/terms), [provider privacy](https://openrouter.ai/docs/guides/privacy/data-collection), and the actual model listing again before enabling public access. Commercial and deployment clearance remain unverified. Free model availability, provider data handling, parameter compatibility and rate limits may change.
+
+`runtimePlanner()` requires an exact candidate, explicit mode and server-only key. [Routing](https://openrouter.ai/docs/guides/routing/provider-selection#max-price) requires parameter support, disabled provider fallbacks and zero ceilings for prompt, completion and per-request fees. Fixed HTTPS host, no redirects, plugins, reasoning display or multi-call loop. 512 output tokens, one 8-second attempt. On timeout, quota, malformed output or a missing tool call use local rules, display the source, and retain constraints. No blind retry. `tests/planner-benchmark.ts` checks the planner independently. Require actual per-task success on independent English/Hinglish inputs, zero unsafe actions, usable tail latency, valid arguments, reliable follow-ups and quota headroom in real chat before selection. Multi-step reasoning, language fidelity, latency, charge and token measurements are unknown for both candidates. API availability in a coding client provides no application evidence.
+
+### Phase 4 orchestration and trust
+
+| Approach | Trade-off |
+|---|---|
+| Rules alone | Cheap, explainable, repeatable and available during outages. Brittle on novel language, mixed intent and paraphrases; insufficient evidence for the AI requirement. Retain for the consent boundary and clearly labeled local mode. |
+| Model controlling all eight tools in a loop | Can reason over results but exposes more untrusted input, increases quota and timeout risk, and makes write authorization and recovery harder. Rejected. |
+| One native planning function plus bounded server controller | Selected. Language understanding is isolated from action authority. Typed preferences plus real catalogue matches cover the small city dataset. No raw tool results sent back to the provider. A user chooses an exact item. Costs an extra selection for open-ended orders. |
+
+Hybrid retrieval combines model-normalized or lexical terms with structured city, dietary, rating, price and ETA filtering and deterministic ranking. The full eligible city is small enough to handle server-side. An embedding service or vector index would need refresh, spend and separate safety filtering; reconsider only with measured recall or scale problems. Server templates limit fluency and prevent invented prices, availability, ETA or receipts.
+
+For delegation, direct service calls would skip the required transport. Forwarding a sealed cookie would widen trust and risk cookie fallback. Minting an evaluator account would change owners. A signed stateless grant would still require a live session check and a shared revocation strategy. Instead, a random single-turn grant shares the conversation lease; per-POST digest lookup also checks parent session, account kind, owner and expiry. Fresh connections and discovery trade latency for simple isolation. Before hosting, verify same-origin self-fetch, platform request concurrency, protection rules, proxy streaming, and timeouts under real traffic.
+
+**Review corrections:** A local quantity parser consumed the verb in “order 3 …”. Further tests reproduced missed “can’t eat” exclusions, non-food negatives becoming unknown allergies, “at most” becoming a restaurant, an untrusted checkout proposal changing state and busy reads reporting uncertain writes. Corrected parsing and separated direct actions from model proposals. Recovery now opens an independent read-only check with six seconds inside the lease; user inference limits complement the shared cap. Pending approval is bound to the original login even after reauthentication. Use [test evidence](TEST_PLAN.md) for the scope of each check.
 
 ### 22 Dec — Phase 3 after `5286609`
 

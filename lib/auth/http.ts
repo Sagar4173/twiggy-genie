@@ -14,7 +14,7 @@ function sameOrigin(request: NextRequest) {
   return !!origin && request.headers.get("origin") === origin;
 }
 
-type Action = "eval" | "login" | "signup" | "logout" | "read" | "update" | "commerce";
+type Action = "eval" | "login" | "signup" | "logout" | "read" | "update" | "commerce" | "chat";
 export function route(action: Action, handle: (request: NextRequest, body: unknown) => Promise<NextResponse>) {
   return async (request: NextRequest) => {
     try {

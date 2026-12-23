@@ -1,6 +1,6 @@
 # Feature status
 
-22 Dec 2026: Phase 3 implementation and local verification checkpoint. See [setup](../README.md), [audit](DATASET_AUDIT.md) and [decisions](DECISIONS.md).
+23 Dec 2026: Phase 4 development checkpoint. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [handoff](PHASE4_HANDOFF.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -8,17 +8,51 @@
 | Catalogue foundation | PASSED | Development import rechecked; testing schemas verified repeat seed, source equality, invalid FK and price rejection. |
 | M2 Commerce API and simulator | PASSED in testing | Authenticated REST discovery, edits, ETA, placement, tracking and cancellation on Neon |
 | M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0, all eight tools with fresh bearers, official Inspector CLI 2.20.0 discovery and menu |
-| M4 Genie agent | Planned | — |
-| M5 Guardrails | Partial | Shared REST/MCP protections and approval protocol tested. Genuine chat consent and agent behaviour pending. |
-| M6 Evals | Planned | — |
-| G1 Streaming and trace | Planned | — |
+| M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
+| M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
+| M6 Evals | Runner prepared; UNVERIFIED | 40/40 [mapped](AGENT_COVERAGE.md), 75 assertions; [runner](TEST_PLAN.md#official-eval-runner-specification) tested with invented cases only. Zero official runs. |
+| G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
 | G2 Preference memory | Planned | — |
 | G3 Live tracking | Planned | — |
-| Bonus Hinglish | Planned | — |
+| Bonus Hinglish | Partial | Local mixed-language coverage, historical synthetic inference samples. No qualified real-model chat flow. |
 | Bonus time/context suggestions | Planned | — |
 | Bonus speech input/output | Conditional | — |
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+
+### Phase 4 development — 23 Dec
+
+**PASSED:** [Migration and smoke evidence](PHASE4_HANDOFF.md#development-evidence). `0002_genie` applied once on development. Both connections verified three journal entries, unchanged prior schema and catalogue, and empty conversations before smoke. Fresh process refused maintenance. Two synthetic owners exercised all eight tools via signed-in chat. One ₹572 order was placed after separate amount approval and cancelled. Synthetic records retained. Final offline 105/105 plus 2/2, lint, typecheck and production build passed. The earlier testing suite was not repeated. AI personalization remains failed.
+
+### Phase 4 engineering acceptance — 23 Dec
+
+**PASSED:** [32/32 combined](TEST_PLAN.md#phase-4-engineering-acceptance) in 367.642 s. Six signed-in chat tests, 52 recorded local responses, all eight tools, Chrome phone and desktop approval screenshots reviewed. 105/105 offline plus 2/2 separate harness checks; lint, typecheck, build and dataset audit passed. Added tests and documentation only. Provider failure was simulated offline. No further inference requests.
+
+**Open:** competition AI quality, hosted access and M6. No new model campaign planned. Preserve 28 attempts and all failures. See [scoring risks](COMPETITION.md#engineering-review-23-dec) and [development, commit and Phase 5 gates](PHASE4_HANDOFF.md).
+
+### Phase 4 implementation checkpoint (historical)
+
+**23 Dec bounded acceptance:** 2/4 authorized attempts used, 0/2 changed recommendations, 0 fallbacks. Both explanations verified, 30/30 MCP calls succeeded, two correct carts, two unused previews, zero orders. M4 remains open. 28 cumulative attempts. Signed-in chat and browser regression, development migration and official evaluation remain pending. No further authorization. Earlier checkpoints below are historical.
+
+**23 Dec practical revision, base `5eb3de5`: PASSED offline.** Baseline `npm test` 86/86. `node --test tests/practical.test.ts tests/evaluation.test.ts` 17/17, `npm test` 103/103, `npm run typecheck`, `npm run lint`, `npm run build` 17/17 generation steps. Build ran in a fresh temporary copy with installed dependencies and no private environment files. Source-only inspection verified the original digest, 3,000 offers, 40 requests, 13 texts and 75 assertions; no request executed. Historical hybrid runner and tests still match recorded blob IDs. [Current design](DECISIONS.md#practical-phase-4-decision) · [Walkthrough](WALKTHROUGH.md#show-the-comparison-offline).
+
+**UNVERIFIED:** new real inference, signed-in HTTP/MCP/Neon and browser acceptance, live evaluation driver, public hosting. 26 prior attempts preserved. No official task estimate. Development `0002_genie` remains pending. [Remaining sequence](BUILD_PLAN.md#phase-4-closure). No authorization for further operations.
+
+**23 Dec final hybrid screen:** [Per-case evidence](RUNTIME_QUALIFICATION.md#final-hybrid-results--23-dec-2026). Stage 1 failed after 3/6 attempts because two raw query mismatches made 5/6 impossible. Stage 2 0/6, no real-model MCP stage. Valid, timely and safe 3/3 on scripted tools. Literal 1/3, hybrid 2/3, stronger deterministic comparator 3/3. One improvement over literal, zero beyond stronger matching. All 26 historical and current attempts accounted for. No deployment, migration, official evaluation or qualified runtime. Earlier checkpoints below are historical.
+
+**23 Dec hybrid revision:** [Decision](DECISIONS.md#23-dec--phase-4-search-interpretation-base-5eb3de5) and [paired evidence](TEST_PLAN.md#hybrid-offline-comparison). Fresh 72/72 baseline; final 45/45 targeted, 82/82 offline, lint, typecheck, production build 17/17. Across 16 paired **mock** cases, 10 exact raw proposals, 16 exact hybrid outcomes after correction versus 13 local, 16 pairs passed safety assertions. Three additional matches demonstrate possible language assistance. No real-model performance inference. Prior 23 requests unchanged; no new requests or database work. Development migration pending. [One final campaign proposed](RUNTIME_QUALIFICATION.md#final-hybrid-campaign), no authorization or promotion.
+
+**Earlier checkpoints follow in reverse order.** Their verification and pending statements refer to those runs only.
+
+[Primary requalification](RUNTIME_QUALIFICATION.md#primary-requalification): quantities now come from message evidence and active selections. 35/35 targeted and 72/72 offline tests, lint and typecheck passed. The separately authorized six Groq calls all returned timely native plans with correct quantity representation. Both raw and quantity-grounded results were 3/6 exact with one hard allergen mismatch. Neither qualified. All reservations closed, public inference disabled, no held-out or real-model MCP runs. Next decision: evaluate a narrower model role offline.
+
+Starting evidence: `ba84e03`, `5286609`, `5eb3de5`, clean `main`, 36/36 fresh offline. The previous 26/26 combined and Inspector CLI runs are historical. [Phase 4 testing](TEST_PLAN.md#phase-4-verification) uses new isolated schemas on `twiggy_testing`, served from a loopback production build. All external inference is disabled in those suites.
+
+- **PASSED:** offline 53/53 including 16 agent tests, migration isolation, strict schemas and shared policies. Lint, typecheck, build (17/17 generation steps), migration regeneration (12 tables, no drift), direct versions 18/18, dependency tree, offline lockfile dry run, `npm audit` zero reported vulnerabilities, parsed ZIP audit and unique coverage IDs 1–40. Existing SDK client 2.6.0 promoted to runtime.
+- **PASSED:** `npm run test:cloud` 31/31 in 312.542 s, zero skipped or cancelled. Seven foundation, ten REST commerce, eight external MCP, five web chat and one expanded Chrome workflow. All eight tools in the Genie trace; separate second approval and one winner in the concurrent chat approval test. Mobile and desktop approval screenshots inspected. Three new isolated schemas retained across the targeted, browser and combined runs.
+- **Review:** independent read-only engineering, agent-quality and security review completed. Fixed missed and spurious exclusions, phrase parsing, session continuity, model-initiated preview, read errors, recovery budget and quota separation. New regressions passed. Independent re-review unavailable after the free usage limit; the implementing agent rechecked the fixes. No final independent sign-off claimed.
+- **UNVERIFIED:** real native function results, selected primary or backup, provider eligibility for public traffic, reliable public origin self-fetch, hosted streaming and official evaluations. No application inference credential was explicitly authorized. The gated benchmark refused to run without configuration. No provider calls or added spending.
+- **Pending authorization:** `0002_genie` on development. No development, preview or production connection, deployment, submission, push or commit in this phase. Retained schemas must be reviewed separately before any maintenance.
 
 ### Phase 3 implementation checkpoint
 

@@ -6,6 +6,7 @@ import { prepare, schema, startApp } from "./cloud.ts";
 
 test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone layout", async t => {
   await prepare("migrate");
+  await prepare("seed");
   const app = await startApp();
   t.after(async () => { await app.stop(); });
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -60,6 +61,33 @@ test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone la
   await button("Save changes").waitFor();
   assert.equal(await page.getByLabel("Allergens").inputValue(), "peanut, fish");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByLabel("City").selectOption("Bengaluru");
+  await diet.selectOption("veg");
+  await page.getByLabel("Allergens").fill("");
+  await button("Save changes").click();
+  await page.getByText("Profile saved.").waitFor();
+  const chat = page.getByRole("region", { name: "Genie" });
+  const ask = async (text: string) => {
+    const input = chat.getByRole("textbox");
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await ask("menu R013");
+  await chat.getByText(/restaurant is closed/).waitFor();
+  await ask("add D0004");
+  await chat.getByText(/Cart updated/).waitFor();
+  await button("Preview order").click();
+  await chat.getByText(/Simulator lane/).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await chat.screenshot({ path: `test-results/${schema}/chat-phone.png` });
+  await button("Continue to amount approval").click();
+  await button("Approve ₹286").waitFor();
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await chat.screenshot({ path: `test-results/${schema}/chat-review.png` });
+  await ask("confirm total");
+  await chat.getByText(/Order placed/).waitFor();
+  await button("Track order").click();
+  await chat.getByText(/Latest order/).waitFor();
   await page.route("**/api/profile", route => route.abort());
   await button("Save changes").click();
   await page.getByRole("alert").waitFor();

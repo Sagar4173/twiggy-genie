@@ -2,6 +2,7 @@ import { authenticateBearer } from "../../lib/auth/identity.ts";
 import { appOrigin } from "../../lib/auth/origin.ts";
 import { allowed } from "../../lib/auth/requests.ts";
 import { dispatch } from "../../lib/mcp/http.ts";
+import { delegated } from "../../lib/agent/store.ts";
 
 export const runtime = "nodejs";
 
@@ -16,9 +17,10 @@ export async function POST(request: Request) {
     if (!origin || (supplied !== null && supplied !== origin)) return reject(403);
     if (request.method !== "POST") return reject(405, { Allow: "POST" });
     if (new URL(request.url).search) return reject(400);
-    const owner = await authenticateBearer(request.headers);
+    const evaluator = await authenticateBearer(request.headers);
+    const owner = evaluator ?? await delegated(request.headers);
     if (!owner) return reject(401, { "WWW-Authenticate": 'Bearer realm="twiggy"' });
-    if (!await allowed(`mcp:${owner.userId}`)) return reject(429, { "Retry-After": "60" });
+    if (!await allowed(`${evaluator ? "mcp" : "delegated"}:${owner.userId}`)) return reject(429, { "Retry-After": "60" });
     const response = await dispatch(request, { userId: owner.userId });
     response.headers.set("Cache-Control", "private, no-store");
     return response;

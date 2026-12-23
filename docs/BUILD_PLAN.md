@@ -39,7 +39,28 @@ Original handoff from Phase 2. [Development](FEATURE_STATUS.md#phase-2-operation
 - Require same-owner cart parity across REST and MCP, real tool calls, no order before consent and separate evidence for the high-value case. Hosted MCP, provider trials, UI ordering and M6 remain separate gates.
 
 ### Phase 4
-Benchmark free model candidates with representative tool calls, choose tested primary/backup. Build Genie chat that invokes real MCP and uses server-managed explicit confirmation. Persist structured context and tool trace, handle edits, ambiguity, invalid results and rate limits. Build responsive chat and live cart with accessible states. Tests must show zero orders before user approval.
+Build Genie chat with real MCP, structured context, visible cart, trace and server-managed approvals. Validate a bounded comparison decision; the extraction and provider search is closed.
+
+#### Phase 4 verification checkpoint
+
+- See [implementation](../ARCHITECTURE.md#phase-4-one-bounded-chat-turn), [verification](TEST_PLAN.md#phase-4-verification) and [status](FEATURE_STATUS.md). Development migration `0002_genie` and the [bounded smoke test](PHASE4_HANDOFF.md#development-evidence) passed without re-seeding.
+- Three extraction campaigns and the [final hybrid screen](RUNTIME_QUALIFICATION.md) are closed. The raw gate failed. Keep public inference off. No held-out dispatch, live model/MCP stage or open-ended retests.
+- The [coverage matrix](AGENT_COVERAGE.md) is an inventory. The [M6 runner](TEST_PLAN.md#official-eval-runner-specification) is prepared; no M6 campaign yet.
+
+#### Phase 4 closure
+
+**23 Dec update:** Steps 1–2 below are historical. [The private run failed](RUNTIME_QUALIFICATION.md); unused calls expired. Leave those criteria and results intact. No further qualification or tuning. See [engineering evidence](TEST_PLAN.md#phase-4-engineering-acceptance) and [separately authorized operations](PHASE4_HANDOFF.md). For Phase 5, prioritize the evaluation scope decision and core ordering UX before optional features. Keep inference off.
+
+##### Original sequence
+
+All live steps require fresh explicit authorization. Keep public inference off throughout. No prior campaign slots carry over.
+
+1. **Time-box runtime to 45 minutes and four real calls total** on the existing Groq route only. Before starting, verify unfunded Free, no spillover/upgrades, ZDR, data rights, available quota and single-use reservation. Stop on uncertainty, unsafe output, service/quota failure or timeout. No retry, tuning or provider search. Use two calls on independent synthetic lists: an English sharing preference and a Hinglish travel preference. Predeclare useful trade-offs; compare with the same local shortlist, verify facts and capture usage and timing. Require both decisions valid and useful, at least one genuinely better top choice and no safety regression. Failure leaves M4 open.
+2. **Within that same cap**, separately authorize isolated testing and review an ephemeral loopback-only adapter injection. No request switch. Use at most two more calls in real signed-in chat → SDK → MCP workflows. Recheck an occasion follow-up, explicit edit, preview, approve, track and cancel; separately check unsafe food refusal and a feasible high-value cart with zero orders until the second approval. Inspect owner state, traces and what changed vs local. These two workflows must demonstrate useful live decisions. Keep deterministic commands free of inference.
+3. **Isolated regression:** rebuild and authorize `npm run test:cloud` with inference off. Fresh `twiggy_testing` schema, scoped journal, reviewed migrations, seed, all eight tools, browser, cross-owner and concurrency checks. Retain schemas. Recheck the release diff, mocks, privacy, quota enforcement and rollback plan.
+4. **Development only, separate approval:** compare both development endpoints, owner, branch, DB, TLS, existing journal hashes 0000–0001, tables and catalogue against the prior checkpoint using read-only preflight. Review `0002_genie` and its hash. Stop on drift. Pin the direct hostname/database, use child-only `DB_WRITE_CONFIRM` for one migration invocation, clear it and verify refusal afterward. No seed. Verify three journal entries, 12 tables, conversations PK/FK/unique delegation and unchanged 120/3,000 catalogue on both connections.
+5. **Authorized development smoke:** test a fresh simulator owner, sign-in, search, preference follow-up, edit, review, both approval paths, receipt, track and cancellation; reload, logout and second-owner isolation. Record gaps, remove no data. Review files and AI log with the participant; commit Phase 4 only on instruction.
+6. **Phase 5:** separately authorize M6 on the reviewed commit and new testing schema. Report genuine metrics, inspect one failure and rerun after a real fix. Prioritize UI work from observed friction: compare options, clarify unavailable requests, keep totals/approval stage visible, then keyboard and mobile checks. Public inference requires separate privacy, licensing, deployment and sustainable rate/token controls.
 
 ### Phase 5
 Run actual end-to-end evals for all 40 official cases with independent state and transcript checks; publish genuine usage, task success, failures, violations, latency and calls. Test independent valid high-value and injection cases, fix real failures and rerun. Add previous-order memory (always revalidate) and live order progress via SSE with reconnect/fallback.

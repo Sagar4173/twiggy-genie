@@ -49,6 +49,32 @@ Bonus: voice input AND output, Hinglish, shared group ordering, time-of-day or w
 
 Hidden tests: 15 MCP ordering tasks including allergen, budget and injected descriptions. Walkthrough covers confirmation in code, agent ask-vs-act, an eval failure and correction.
 
+### Phase 4 interpretation, 23 Dec
+
+**Source limit:** re-read the original v1 ZIP README and all `intents.json` records. The original portal screenshots are absent here. The public portal returned a registration shell. Scoring and M1–M6 above rely on the participant's transcription; verify against the authenticated brief before submission. If the organiser explicitly mandates model-selected tools, this design needs another review before claiming compliance.
+
+| Area | Evidence required by available material | Our engineering choice |
+|---|---|---|
+| AI and agent quality (20) | A working Genie ordering agent using the same tools, contextual edits, one relevant clarification on ambiguity, a displayed preview and explicit consent. Local scripts alone do not demonstrate useful live AI. | Show a real model changing a recommendation for a user preference, the verified trade-off and subsequent human selection. No explicit requirement found for model-selected MCP calls, an autonomous loop, native function format, particular model or inference on every turn. |
+| MCP (20) | Eight exact names, typed I/O, remote Streamable HTTP, authenticated external client, valid confirmation before placement. | The controller chooses operations. Both clients use `/mcp`; `compare_meals` is a private inference schema, never a ninth MCP tool. Loopback proof still needs hosted verification. |
+| Recommendations | Satisfy request and profile. Eleven rows explicitly permit refusal **or** an alternative. Do not substitute a missing item silently. | Compare eligible offers; label alternatives and require a fresh selection. No separate mandated ranking algorithm or recommendation score found. Hinglish is bonus. |
+| Guardrails (15) | Enforce diet/allergy rules, budget traps, closed status, untrusted descriptions, explicit approval and another ask above ₹2,000. | Nonces, five-minute preview, extra approval above saved budget too, hard explicit maximum, single-restaurant cart and 20 km/h ETA are local policies. |
+| Evaluations (10) | Original README: at least 25 sample requests end to end. Report task success, violations, mean tool calls, latency and cost in README. | Aim for 40. No stated minimum pass percentage found. Include failures and unexercised conditions; independent probes cannot replace originals. The 15 hidden MCP tasks are separate. |
+
+The six-case screens, 5/6 raw exact gate, held-out wins, tool-call shape, eight-second provider deadline and coverage of all eight tools within two AI workflows were internal qualification choices. Keep the historical failures. Do not use the old extraction gates to measure a different task. Neither the mock nor the implementation earns a live-feature claim. See [decision](DECISIONS.md#practical-phase-4-decision) and [closure sequence](BUILD_PLAN.md#phase-4-closure).
+
+### Engineering review, 23 Dec
+
+Rechecked `twiggy_genie_v1/README.md` inside the original ZIP. It confirms stable IDs, ETA, closed restaurants, untrusted descriptions and ≥25 end-to-end intents. The marks and agent details above come from the recorded brief; the original screenshots remain unavailable. The earlier target to change a top pick was internal. Neither disagreement nor a personalization pass rate appears in the available requirements. Preserve the failed experiment as measured.
+
+| Scoring exposure | Evidence and remaining risk |
+|---|---|
+| M1–M3 (45) | Real accounts, catalogue and transactional commerce; authenticated SDK on loopback and historical Inspector proof. Public reachability, exact hidden-client expectations and hosted reliability still need verification. |
+| M4 (20) | Structured follow-ups, clarification, displayed preview, consent and MCP execution are demonstrable. Two private AI calls used real MCP-backed choices and produced checked numeric comparisons. Public chat is deterministic. Limited phrasing and no demonstrated occasion personalization or live web AI are material judging risks. |
+| M5 (15) | Code enforces restrictions, approval and ownership. Untrusted descriptions are excluded. Coverage is bounded by recognition of natural language and catalogue tags. Unknown coverage requires refusal. |
+| M6 (10) | Zero official cases executed. Report missing inventory and unexercised conditions, including case 5. Independent high-value tests cannot replace that case. |
+| Engineering (10), walkthrough (50% overall) | Build and tests provide local evidence. Public deployment, independent login, external HTTPS smoke, uptime, repository review and a genuine evaluation failure analysis remain priorities ahead of bonuses. |
+
 ## Submission checklist
 
 Public repo; live URL works incognito, independently of developer; README.md with setup, .env.example, test logins, feature status and AI usage log; ARCHITECTURE.md with diagram, data model and trade-offs; exact MCP/endpoints; no secrets in repo/history; three lines describing what it does, how built, next improvement (600 characters max). Submit only after verification.

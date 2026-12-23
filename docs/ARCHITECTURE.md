@@ -1,6 +1,8 @@
 # Proposed architecture and phase boundaries
 
-**Phase 3 checkpoint:** [Implemented data model and request path](../ARCHITECTURE.md), [actual MCP and REST contracts](../README.md#external-mcp-client) and [local policy decisions](DECISIONS.md) take precedence over proposals below. The cart key is the profile user ID. The agent, chat consent and live order push are future work.
+**Phase 4 checkpoint:** [Implemented data model and request path](../ARCHITECTURE.md#phase-4-one-bounded-chat-turn), [actual MCP and REST contracts](../README.md#external-mcp-client) and [local policy decisions](DECISIONS.md) take precedence over proposals below. One conversation per owner stores structured state and a bounded trace. Raw messages stay out of the database. Three broad extraction campaigns and the [final hybrid screen](RUNTIME_QUALIFICATION.md) closed without a qualifier. Public inference remains off.
+
+**Current path:** `runChatTurn` uses local grounding and unique eligible catalogue labels. `applyRequest` merges preferences, `discover` checks the eligible menu and `edit` rechecks the chosen ID. Unresolved restrictions block selection and preview. `approve` and `approved` require the original user action and stage. The [optional comparison](../ARCHITECTURE.md#what-an-occasion-can-change) has two genuine private calls with verified numeric explanations. Contextual usefulness failed its internal test. Public chat runs locally. No model-selected commerce tool, additional MCP endpoint or service shortcut.
 
 A single Next.js TypeScript app targeting Vercel Hobby with cloud-only Neon Postgres, Drizzle, Zod and iron-session. Development, test, preview and production targets are isolated as described in [Phase 1 architecture](../ARCHITECTURE.md). The official MCP SDK runs in the Node application. No separate Express deployment or background worker required for the initial simulator.
 

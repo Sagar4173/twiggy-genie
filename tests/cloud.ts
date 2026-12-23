@@ -67,6 +67,7 @@ export async function startApp(publicOrigin?: string) {
   ], {
     env: {
       ...process.env, ...testEnv,
+      GENIE_INFERENCE: "off", GENIE_OPENROUTER_KEY: "", GENIE_MODEL: "",
       APP_URL: publicOrigin ?? origin, AUTH_SECRET: randomBytes(32).toString("hex"),
       NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
     },
