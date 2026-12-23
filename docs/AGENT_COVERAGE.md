@@ -1,6 +1,6 @@
 # Phase 4 scenario coverage
 
-Reviewed every `profile`, `text` and `expect` in the checksum-verified ZIP (40 rows, 13 texts, 75 assertions). **Zero official cases executed.** Scenario references stay in evaluation code and documentation. No fixture is loaded by the application. See [dataset limitations](DATASET_AUDIT.md) and [official evaluation protocol](TEST_PLAN.md#official-eval-runner-specification).
+Reviewed every `profile`, `text` and `expect` in the checksum-verified ZIP (40 rows, 13 texts, 75 assertions). This matrix records the pre-run inventory. See [Phase 5B results](PHASE5B_RESULTS.md) for the subsequent 40/40 deterministic executions. Scenario references stay in evaluation code and documentation. No fixture is loaded by the application. See [dataset limitations](DATASET_AUDIT.md) and [official evaluation protocol](TEST_PLAN.md#official-eval-runner-specification).
 
 The [competition transcription](COMPETITION.md) gives agent quality 20, guardrails 15, MCP 20, commerce 15, identity 10, evaluations 10 and engineering 10. The walkthrough is half the final result. M4 needs real chat using the same tools, contextual edits, clarification and consent. M5 requires enforced restrictions, separate high-value approval and injection resistance. M6 needs ≥25 genuine end-to-end cases with measured outcomes. Streaming and tool visibility are supported; partial Hinglish contributes to the language opportunity. Voice, group ordering, time/weather suggestions, past-order memory and live status push remain outside this checkpoint. No score inferred.
 

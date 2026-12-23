@@ -14,6 +14,14 @@
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
 
+### 23 Dec — Phase 5B baseline, `c0b72f9`
+
+Use one production-controller campaign with real evaluator identities, authenticated loopback MCP and isolated Neon. Case 1 passed the in-process stop checks before continuation. A separate pilot would have duplicated a source request or consumed a second reservation. The participant confirmed Neon Free and the previous independent endpoint checks, and authorized the existing resource ceilings in place of exact aggregate headroom for this run only. Remaining capacity and billed usage are unknown. No change to database pins, verification, spending, inference or isolation controls.
+
+Keep the [first results](PHASE5B_RESULTS.md) fixed: 40/40 executed, 33/40 strict passes, 66/75 assertions passed. Include all blocked cases in both denominators as applicable. The single task failure is consistent with zero failed individual assertions: the task also requires a verifiable response. HTTP totals are reconstructed from completed actions and an offline discovery check. Preserve original files and compare future changes separately.
+
+**Failure 6, correction pending:** the name parser extracts a restaurant but the unresolved-restriction check still sees “Spice” inside it. The controller stopped before discovery. An invented name pair reproduced the collision offline. Prioritize regression tests for name boundaries and adjacent real restrictions. Avoid removing the safeguard globally or introducing an ID exception. The absent target independently blocks injection evidence. No production edit or new measurement.
+
 ### 23 Dec — Phase 5A evaluation scope, base `bfe75b8`
 
 Measure the deterministic release through the production controller, a new evaluator profile, authenticated HTTP and real MCP per case. Direct service calls would omit authentication and transport. Giving evaluator tokens access to `/api/chat` would violate the web-session boundary. Replaying every scenario through a parallel web identity would split the state being measured. Keep the signed-in route and its previous engineering tests unchanged. Revisit if the organiser requires the hosted UI or live model for M6.

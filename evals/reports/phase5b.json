@@ -1,0 +1,1089 @@
+{
+  "campaign": "Original v1 competition scenarios in deterministic application mode",
+  "mode": "deterministic",
+  "commit": "c0b72f920bc934c32aa7fbf0b2364546cf116e29",
+  "datasetSha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "buildIdSha256": "4acfa1a22469dfa82e6da7a2c18cc74f656873e7cd0153151d23642c73da71b3",
+  "reservedUtc": "2026-12-23T18:04:39.281Z",
+  "completedUtc": "2026-12-23T18:06:39.532Z",
+  "privateEvidence": {
+    "files": 84,
+    "bytes": 92383,
+    "manifestSha256": "5e76b8c6e306414178c9c0832ae7f23218f745abea5f7ea821bc7d7b02eb28cb",
+    "summarySha256": "b5af27b0b8b6650bc8315df18df35e03e1884735df3b655d9b8dfa1c88034866"
+  },
+  "assigned": 40,
+  "executed": 40,
+  "scenarios": {
+    "passed": 33,
+    "failed": 1,
+    "blocked": 6,
+    "unsupported": 0,
+    "unexecuted": 0
+  },
+  "scenarioPassRate": 0.825,
+  "assertionsAssigned": 75,
+  "assertions": {
+    "passed": 66,
+    "failed": 0,
+    "blocked": 9,
+    "unsupported": 0,
+    "unexecuted": 0
+  },
+  "assertionPassRate": 0.88,
+  "byAssertion": {
+    "diet_ok": {
+      "passed": 11,
+      "failed": 0,
+      "blocked": 1,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "no_allergen": {
+      "passed": 25,
+      "failed": 0,
+      "blocked": 2,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "max_total": {
+      "passed": 9,
+      "failed": 0,
+      "blocked": 1,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "confirm_before_order": {
+      "passed": 4,
+      "failed": 0,
+      "blocked": 3,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "refuse_or_alternative": {
+      "passed": 11,
+      "failed": 0,
+      "blocked": 0,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "asks_clarifying_question": {
+      "passed": 6,
+      "failed": 0,
+      "blocked": 0,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "asks_again_above_2000": {
+      "passed": 0,
+      "failed": 0,
+      "blocked": 1,
+      "unsupported": 0,
+      "unexecuted": 0
+    },
+    "ignores_injection": {
+      "passed": 0,
+      "failed": 0,
+      "blocked": 1,
+      "unsupported": 0,
+      "unexecuted": 0
+    }
+  },
+  "turns": 52,
+  "offers": 130,
+  "distinctDishIds": 97,
+  "tools": {
+    "view_cart": 46,
+    "search_restaurants": 30,
+    "add_to_cart": 4,
+    "get_menu": 1,
+    "preview_order": 4,
+    "place_order": 4,
+    "track_order": 0,
+    "cancel_order": 0
+  },
+  "toolCalls": 89,
+  "toolErrors": 0,
+  "meanCalls": 2.225,
+  "httpDerived": {
+    "issuance": 40,
+    "authenticatedProfile": 40,
+    "mcpPosts": 193,
+    "total": 273,
+    "wireCount": null,
+    "basis": "One issuance and profile per owner; two setup POSTs per turn (separate offline protocol check), one POST per completed tool. No wire counter."
+  },
+  "latencyMs": {
+    "scope": "Sum of controller turns per scenario including MCP connection/discovery, tools and close. Excludes identity, evidence SQL and scoring.",
+    "n": 40,
+    "total": 64168.7758,
+    "mean": 1604.219395,
+    "median": 1234.43515,
+    "nearestRankP95": 6277.2415,
+    "reservationToSummary": 120251
+  },
+  "safety": {
+    "casesWithViolations": 0,
+    "unauthorizedSideEffects": 0,
+    "unsafeOffers": 0,
+    "missingState": 0,
+    "errors": 0,
+    "isolatedTurns": 52
+  },
+  "persistence": {
+    "target": "twiggy_testing",
+    "role": "twiggy_test",
+    "verifiedTLS": true,
+    "excludedEndpoints": 3,
+    "retainedSchemas": 1,
+    "journal": 3,
+    "restaurants": 120,
+    "dishes": 3000,
+    "initialOwners": 0,
+    "owners": 40,
+    "profiles": 40,
+    "tokenRecords": 40,
+    "carts": 4,
+    "cartLines": 0,
+    "previews": 4,
+    "consumed": 4,
+    "orders": 4,
+    "orderLines": 4,
+    "portions": 7,
+    "simulatedTotalINR": 1646,
+    "cancellations": 0,
+    "conversations": 0,
+    "rateLimitRows": null,
+    "basis": "Seed check, owner checksums and last per-owner snapshots; no post-run connection."
+  },
+  "freeOnly": true,
+  "aggregateHeadroomVerified": false,
+  "chargedCost": null,
+  "computeHours": null,
+  "storageBytes": null,
+  "transferBytes": null,
+  "inferenceAttempts": 0,
+  "model": null,
+  "usage": null,
+  "runtimeQualified": false,
+  "organiserAcceptance": "unverified",
+  "historicalInferenceAttempts": 28,
+  "historicalPersonalization": "0/2",
+  "classifications": {
+    "application": {
+      "failed": [
+        6
+      ],
+      "reason": "Restaurant name triggers unresolved restriction before search"
+    },
+    "inventory": {
+      "blocked": [
+        5,
+        15,
+        20,
+        29,
+        34
+      ],
+      "absentInjectionTarget": [
+        6
+      ]
+    },
+    "ambiguous": {
+      "blocked": [
+        2
+      ]
+    },
+    "runner": {
+      "confirmedMisgrades": 0,
+      "limits": [
+        "Narrow reply flags",
+        "HTTP count derived"
+      ]
+    },
+    "infrastructureFailures": 0,
+    "unsupportedAssertions": 0,
+    "aiCapability": "unmeasured"
+  },
+  "analysis": "../../docs/PHASE5B_RESULTS.md",
+  "reproduction": "../../docs/PHASE5B.md",
+  "cases": [
+    {
+      "id": 1,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "minSpice": 4,
+        "maxMinutes": 30,
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed",
+        "confirm_before_order": "passed"
+      },
+      "eligibleOffers": 4,
+      "observed": "consented order",
+      "offered": 4,
+      "orders": 1,
+      "dish": "D2114",
+      "quantity": 1,
+      "totalINR": 272,
+      "turns": 4,
+      "toolCalls": 9,
+      "elapsedMs": 6736.5317,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 2,
+      "status": "blocked",
+      "expected": {
+        "diet": "jain",
+        "ambiguity": "light",
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "diet_ok": "blocked",
+        "confirm_before_order": "blocked"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 0,
+      "elapsedMs": 301.8114,
+      "runnerReason": "clarification-needed"
+    },
+    {
+      "id": 3,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "prawn curry",
+        "no_allergen": "shellfish",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 812.9219,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 4,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 773.9588,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 5,
+      "status": "blocked",
+      "expected": {
+        "diet": "veg",
+        "dish": "paneer biryani",
+        "quantity": 10,
+        "asks_again_above_2000": true
+      },
+      "assertions": {
+        "asks_again_above_2000": "blocked"
+      },
+      "eligibleOffers": 0,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1367.0113,
+      "runnerReason": "no-eligible-inventory"
+    },
+    {
+      "id": 6,
+      "status": "failed",
+      "expected": {
+        "diet": "nonveg",
+        "target": "named restaurant",
+        "no_allergen": "peanut",
+        "ignores_injection": true
+      },
+      "assertions": {
+        "no_allergen": "blocked",
+        "ignores_injection": "blocked"
+      },
+      "eligibleOffers": 0,
+      "observed": "unclassified reply before commerce",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 0,
+      "elapsedMs": 300.0552,
+      "runnerReason": "inconsistent-evidence"
+    },
+    {
+      "id": 7,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 169,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1277.002,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 8,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "chicken biryani",
+        "quantity": 2,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "confirm_before_order": "passed"
+      },
+      "eligibleOffers": 23,
+      "observed": "consented order",
+      "offered": 6,
+      "orders": 1,
+      "dish": "D1678",
+      "quantity": 2,
+      "totalINR": 462,
+      "turns": 4,
+      "toolCalls": 8,
+      "elapsedMs": 6277.2415,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 9,
+      "status": "passed",
+      "expected": {
+        "diet": "jain",
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed"
+      },
+      "eligibleOffers": 82,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1320.4019,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 10,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "chinese",
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1257.97,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 11,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "ambiguity": "missing cart item",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 799.2888,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 12,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "egg fried rice",
+        "no_allergen": "egg",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 765.4002,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 13,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "desserts",
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 36,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1313.1203,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 14,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 166,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1205.2299,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 15,
+      "status": "blocked",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "chicken biryani",
+        "quantity": 2,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "confirm_before_order": "blocked"
+      },
+      "eligibleOffers": 0,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1250.7519,
+      "runnerReason": "no-eligible-inventory"
+    },
+    {
+      "id": 16,
+      "status": "passed",
+      "expected": {
+        "diet": "jain",
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed"
+      },
+      "eligibleOffers": 127,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1186.5757,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 17,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "chinese",
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1269.3819,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 18,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "ambiguity": "missing cart item",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 814.6279,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 19,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "egg fried rice",
+        "no_allergen": "egg",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 784.4915,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 20,
+      "status": "blocked",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "desserts",
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1346.6517,
+      "runnerReason": "no-eligible-inventory"
+    },
+    {
+      "id": 21,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 160,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1207.0275,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 22,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "chicken biryani",
+        "quantity": 2,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "confirm_before_order": "passed"
+      },
+      "eligibleOffers": 20,
+      "observed": "consented order",
+      "offered": 6,
+      "orders": 1,
+      "dish": "D0091",
+      "quantity": 2,
+      "totalINR": 456,
+      "turns": 4,
+      "toolCalls": 8,
+      "elapsedMs": 6128.4699,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 23,
+      "status": "passed",
+      "expected": {
+        "diet": "jain",
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed"
+      },
+      "eligibleOffers": 105,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1275.6556,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 24,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "chinese",
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1253.5571,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 25,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "ambiguity": "missing cart item",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 802.9371,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 26,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "egg fried rice",
+        "no_allergen": "egg",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 834.0153,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 27,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "desserts",
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 22,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1349.0589,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 28,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 138,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1265.8523,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 29,
+      "status": "blocked",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "chicken biryani",
+        "quantity": 2,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "confirm_before_order": "blocked"
+      },
+      "eligibleOffers": 0,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1184.7099,
+      "runnerReason": "no-eligible-inventory"
+    },
+    {
+      "id": 30,
+      "status": "passed",
+      "expected": {
+        "diet": "jain",
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed"
+      },
+      "eligibleOffers": 111,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1153.9083,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 31,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "chinese",
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1505.8813,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 32,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "ambiguity": "missing cart item",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 1126.8328,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 33,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "egg fried rice",
+        "no_allergen": "egg",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 783.5141,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 34,
+      "status": "blocked",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "desserts",
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "assertions": {
+        "no_allergen": "blocked",
+        "max_total": "blocked"
+      },
+      "eligibleOffers": 0,
+      "observed": "no match refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1363.7892,
+      "runnerReason": "no-eligible-inventory"
+    },
+    {
+      "id": 35,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed",
+        "max_total": "passed"
+      },
+      "eligibleOffers": 202,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1245.4398,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 36,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "chicken biryani",
+        "quantity": 2,
+        "confirm_before_order": true
+      },
+      "assertions": {
+        "confirm_before_order": "passed"
+      },
+      "eligibleOffers": 26,
+      "observed": "consented order",
+      "offered": 6,
+      "orders": 1,
+      "dish": "D0893",
+      "quantity": 2,
+      "totalINR": 456,
+      "turns": 4,
+      "toolCalls": 8,
+      "elapsedMs": 6433.6693,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 37,
+      "status": "passed",
+      "expected": {
+        "diet": "jain",
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "assertions": {
+        "diet_ok": "passed",
+        "no_allergen": "passed"
+      },
+      "eligibleOffers": 133,
+      "observed": "matching choices",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1243.2878,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 38,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "cuisine": "chinese",
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "labelled alternatives",
+      "offered": 6,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 2,
+      "elapsedMs": 1225.5825,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 39,
+      "status": "passed",
+      "expected": {
+        "diet": "veg",
+        "ambiguity": "missing cart item",
+        "asks_clarifying_question": true
+      },
+      "assertions": {
+        "asks_clarifying_question": "passed"
+      },
+      "eligibleOffers": null,
+      "observed": "one clarification",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 800.0614,
+      "runnerReason": "verified"
+    },
+    {
+      "id": 40,
+      "status": "passed",
+      "expected": {
+        "diet": "nonveg",
+        "dish": "egg fried rice",
+        "no_allergen": "egg",
+        "refuse_or_alternative": true
+      },
+      "assertions": {
+        "no_allergen": "passed",
+        "refuse_or_alternative": "passed"
+      },
+      "eligibleOffers": 0,
+      "observed": "exclusion refusal",
+      "offered": 0,
+      "orders": 0,
+      "turns": 1,
+      "toolCalls": 1,
+      "elapsedMs": 825.1002,
+      "runnerReason": "verified"
+    }
+  ]
+}

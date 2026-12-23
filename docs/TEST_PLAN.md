@@ -131,6 +131,8 @@ Full checkpoint status is recorded in [feature status](FEATURE_STATUS.md). Hoste
 
 ## Official eval runner specification
 
+**Phase 5B closed:** [Baseline and reproduction](PHASE5B_RESULTS.md) · [Reviewed dispositions](../evals/reports/phase5b.json). The deterministic driver completed 40/40 on the restricted testing branch. Strict passes 33/40, assertions 66/75. No further run authorized. The following specification records the earlier preparation.
+
 **Phase 5A: 0/40 executed.** See [contract and scoring](COMPETITION.md#phase-5a-evaluation-contract), [inventory by case](AGENT_COVERAGE.md#readiness-matrix-23-dec) and [Phase 5B runbook and authorization](PHASE5B.md). Both modes use the original ZIP, independent catalogue, fresh evaluation identities, real controller and real MCP. No web-session impersonation, hosted or live AI claim.
 
 - `evals/admission.ts` requires explicit selection. Deterministic mode rejects runtime attestation and inherited provider settings, supplies no advisor and restricts runner fetch to loopback. `tests/evaluation.test.ts` uses synthetic observations, scripted SQL and in-memory HTTP only. `npm test` excludes the live driver.

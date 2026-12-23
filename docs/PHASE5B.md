@@ -1,6 +1,6 @@
 # Phase 5B · deterministic evaluation runbook
 
-**Pending authorization.** Phase 5A inspected the source only. Original requests executed: 0/40. No new inference or testing-database permission. [Contract and uncertainties](COMPETITION.md#phase-5a-evaluation-contract) · [40-case inventory](AGENT_COVERAGE.md#readiness-matrix-23-dec) · [private comparison gate](TEST_PLAN.md#official-eval-runner-specification).
+**Closed 23 Dec 2026.** [One campaign completed, 40/40 executed](PHASE5B_RESULTS.md). Authorization consumed. Do not repeat these live commands or reuse the reservation or schema. The procedure below records the Phase 5A plan. For this campaign only, the participant confirmed Free and prior endpoint verification and authorized bounded execution with unknown aggregate headroom. The example attestation below was not given verbatim. Case 1 passed the normal per-case operational and safety checks before continuation. [Contract](COMPETITION.md#phase-5a-evaluation-contract) · [Inventory](AGENT_COVERAGE.md#readiness-matrix-23-dec) · [Private comparison gate](TEST_PLAN.md#official-eval-runner-specification).
 
 ## Exact next authorization prompt
 

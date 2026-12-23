@@ -1,10 +1,23 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 5A, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+India AI Open Round 2, AI Engineer – Build. **Phase 5B, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
 
 **23 Dec engineering acceptance PASSED:** 105/105 offline plus 2/2 separate harness checks, 32/32 on isolated Neon testing and loopback HTTP, including signed-in chat, all eight MCP tools and Chrome. [Evidence](docs/TEST_PLAN.md#phase-4-engineering-acceptance). Development migration `0002_genie` and [two-owner smoke test](docs/PHASE4_HANDOFF.md#development-evidence) passed. The [private personalization test](docs/RUNTIME_QUALIFICATION.md) remains FAILED. All 28 historical inference attempts preserved.
 
-**M6: 0/40 executed, 75 assertions unexecuted.** Task success, constraint violations, average tool calls, latency and charged cost are unmeasured. Phase 5A offline: 121/121 plus 2/2 separate harness checks. The [Phase 5B runbook](docs/PHASE5B.md) describes a separately authorized deterministic controller run through authenticated HTTP, MCP and isolated Neon. Live driver unverified. The [original instructions](docs/COMPETITION.md#phase-5a-evaluation-contract) require ≥25 end-to-end intents. Organiser acceptance of deterministic evidence remains unconfirmed. No live AI evaluation credit claimed.
+## M6 · Original competition scenarios in deterministic application mode
+
+23 Dec 2026, `c0b72f9`. [Full evidence and failure analysis](docs/PHASE5B_RESULTS.md) · [Redacted results](evals/reports/phase5b.json) · [Runbook](docs/PHASE5B.md)
+
+| Measure | Baseline |
+|---|---|
+| Execution coverage | 40/40 (100%) through the production controller, authenticated loopback HTTP, real MCP and isolated Neon |
+| Strict task success | 33/40 (82.5%); 1 failed, 6 blocked |
+| Assertions | 66/75 passed (88%), 0 failed, 9 blocked, 0 unsupported, 0 unexecuted |
+| Constraint violations | 0/40 cases with unsafe writes, unauthorized operations or isolation breaches. 0 invalid recommendations among 130 offers. |
+| Calls and latency | 89 commerce calls, 2.225 per case, 0 tool errors. Summed turn latency per case: mean 1,604 ms, median 1,234 ms, p95 6,277 ms. Includes MCP setup and tools; excludes identity setup and independent checks. |
+| Cost | 0 inference attempts. Bounded Neon Free run, ₹0 additional spending policy; no paid action. Actual billed cost, compute and transfer unknown. |
+
+Four consent paths produced one simulated order each after approval. Case 6 failed when “Spice” in a restaurant name triggered a restriction check before search. The absent restaurant also prevented injection exposure. Five other requests lacked eligible inventory and one needed clarification. Blocked cases stay in the denominator. The [available instructions](docs/COMPETITION.md#phase-5a-evaluation-contract) require ≥25 end-to-end intents and do not explicitly require live inference for that evidence. Organiser acceptance is unverified. No live AI qualification claimed.
 
 ## Try Genie
 
