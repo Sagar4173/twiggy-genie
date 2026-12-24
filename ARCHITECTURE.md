@@ -139,6 +139,12 @@ flowchart LR
 
 `0002_genie` adds `conversations(user_id PK/FK, revision, state, delegation UNIQUE, session_digest, lease_until)`. Validated JSON stores current preferences, previous result IDs, an optional unresolved reason (`quantity`, `limits`, `light` or `search`), pending stage with cart summary and the last bounded trace. No new migration for this optional field. No message archive, profile copy, model transcript or copied address. A pending session digest persists only to bind the next approval. Signed-in users share one request across tabs; stale revisions return 409.
 
+### Phase 5C discovery and evidence
+
+`venue` separates a bounded restaurant phrase before measurements and restrictions. Discovery checks the normalized name against eligible open menus. Dish words in restaurant names cannot stand in for the requested dish. A complete recognized phrase with no eligible result can yield labelled alternatives from the same search; an unknown phrase keeps the safety hold. Dessert uses the Desserts cuisine category. Existing selection, recheck, preview and approval gates apply. No new service, persistence or model path.
+
+The deterministic evaluator can reserve the fixed regression subset or the full source after separate preflight. Its guarded fetch counts dispatches by route and method. `redact` retains an allowlisted reply reason. Neither field enters `follow`, `assess` or `summarize`. See [comparison procedure](docs/PHASE5C.md).
+
 ### Comparison boundary
 
 `runtimeAdvisor()` always returns `undefined`. `comparisonAdapter` is prepared for private verification. When injected, it gets one short preference from a fixed vocabulary or a general trade-off request, serving count and 2–6 offers with slot, dish name, price for that quantity, ETA, rating and spice. The only output considered is a strict `compare_meals` decision: preferred slot, comparison slot, cheaper/faster/higher-rated reason. Code checks membership, distinctness, numerical evidence and worse offers for the same label and spice. It renders the comparison itself. Explicit price/speed sort skips inference. Unsupported or unavailable decisions preserve local ranking. No tool registry, mutations, prose, filters, addresses, restaurant descriptions or consent enter this decision. [Mock evidence and limits](docs/WALKTHROUGH.md#show-the-comparison-offline).

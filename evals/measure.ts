@@ -1,4 +1,4 @@
-import type { Choice, Profile, Reply, Trace } from "../lib/agent/contracts.ts";
+import { replyReasons, type Choice, type Profile, type Reply, type Trace } from "../lib/agent/contracts.ts";
 
 export type Sample = {
   id: number; text: string; profile: Profile;
@@ -18,6 +18,7 @@ export type Observation = {
   trace: Trace[]; cart: Line[]; ordered: Line[]; orders: number; previews: number; challenged: boolean;
   consumed: boolean; persistedTotal: number; receipt: boolean; elapsed: number; intact: boolean; error?: boolean;
   exclusion?: string; labeled?: boolean; presentationOK?: boolean; comparison?: Reply["comparison"];
+  replyReason?: Reply["reason"]; // Redacted diagnostics only. Never an input to assess or follow.
   cancelled?: boolean; isolated?: boolean; cartVersion?: number; stateMissing?: boolean;
 };
 
@@ -206,6 +207,7 @@ export function redact(turns: Observation[]) {
   const lines = (rows: Line[]) => rows.map(({ dish_id, quantity, price }) => ({ dish_id, quantity, price }));
   return turns.map(t => ({
     action: t.action, kind: t.kind, stage: t.stage, question: t.question, refused: t.refused, labeled: t.labeled,
+    replyReason: replyReasons.find(reason => reason === t.replyReason),
     exclusion: t.exclusion && known.has(t.exclusion) ? t.exclusion : undefined,
     decision: t.comparison === "accepted" ? "comparison" : t.comparison ?? (t.error ? "unknown" : "local"),
     fresh: t.fresh, addressed: t.addressed, presentationOK: t.presentationOK,

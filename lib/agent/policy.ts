@@ -98,9 +98,9 @@ function measurements(text: string) {
       (_, a, b) => { ratings.push(Number(a ?? b)); return " "; })
     .replace(/\bspice(?: level)?\s*([0-5])\b/g, (_, n) => { spices.push(+n); return " "; })
     .replace(/\bno spice\b/g, () => { spices.push(0); return " "; })
-    .replace(/\b(?:mild|less spicy|(?:not|no) (?:hot|spicy)|kam (?:teekha|tikha)|(?:teekha|tikha|spicy) nahin?)\b/g,
+    .replace(/\b(?:mild(?: spice(?! level| \d))?|less spicy|(?:not|no) (?:hot|spicy)|kam (?:teekha|tikha)|(?:teekha|tikha|spicy) nahin?)\b/g,
       () => { spices.push("mild"); return " "; })
-    .replace(/\b(?:hot|spicy|teekha|tikha)\b/g, () => { spices.push("hot"); return " "; });
+    .replace(/\b(?:hot(?: spice(?! level| \d))?|spicy|teekha|tikha)\b/g, () => { spices.push("hot"); return " "; });
   return { remaining, max_total: caps[0], max_eta_minutes: times[0], spice: spices[0], min_rating: ratings[0],
     conflict: [times, caps, ratings, spices].some(values => new Set<unknown>(values).size > 1) };
 }
@@ -131,6 +131,60 @@ export function requestedAllergen(phrase: string, excluded: string[]) {
 export const cuisines = new Set(["biryani", "chinese", "dessert", "healthy", "north indian",
   "seafood", "south indian", "street"]);
 
+// Culinary vocabulary is only a recognition cue. Eligibility and prices always
+// come from discovery. Require the entire phrase, including every modifier.
+const ingredients = new Set(["aloo", "butter", "chettinad", "chicken", "chilli", "corn", "crab", "curd",
+  "dum", "egg", "fish", "fried", "grilled", "hyderabadi", "jeera", "kadai", "kathi", "lemon", "masala",
+  "medu", "millet", "mutton", "mysore", "paneer", "prawn", "quinoa", "rava", "schezwan", "sprouts", "tikka"]);
+const foods = new Set(["biryani", "bowl", "chaat", "chicken", "curry", "dosa", "fry", "idli", "khichdi",
+  "masala", "noodles", "paneer", "paratha", "rice", "roll", "salad", "sambar", "thali", "upma", "vada"]);
+
+export function recognizedDish(query: string, options: Choice[] = []) {
+  const words = query.split(" ");
+  return (foods.has(words.at(-1)!) && words.slice(0, -1).every(w => ingredients.has(w))) ||
+    options.some(d => ` ${terms(d.name)} `.includes(` ${query} `));
+}
+
+export function relatedDishes(query: string, ranked: Choice[]) {
+  const words = query.split(" ");
+  return ranked.filter(d => {
+    const label = terms(d.name).split(" ");
+    return words.some(w => label.includes(w));
+  });
+}
+
+const venueNoun = /^(?:cafe|kitchen|house|market|corner|junction|hub|point|express|darbar|co|restaurant|grill|garden|plaza|lane|terrace|yard|counter)$/;
+const modifier = /^(?:spice|spicy|hot|mild|light|veg|vegetarian|jain|eggetarian|shakahari|teekha|tikha)$/;
+
+// Keep the name span short. Leave trailing clauses intact for the normal
+// restriction parsers, including exclusions where the cue follows the food.
+function venue(input: string) {
+  const marker = /\b(?:from|at)\s+(?!most\b|least\b|all\b|\d)/.exec(input);
+  if (!marker) return { text: input };
+  const tail = input.slice(marker.index + marker[0].length);
+  const words: string[] = [];
+  let cursor = 0;
+  while (words.length < 4) {
+    const rest = tail.slice(cursor);
+    const word = rest.match(/^\p{L}[\p{L}'’-]*(?![\p{L}\d])/u)?.[0];
+    if (!word) break;
+    if (/^(?:for|in|with|and|or|but|from|at|please|i|we|only|leave|allerg\w*|intoleran\w*|less|up|level|kam|a|an)$/.test(word)) break;
+    if (!modifier.test(word) && unresolved(word, word, "")) break;
+    if (/^(?:tree[ _-]nuts?|\w+)(?:[ -]free| (?:se )?allergy| ke bina| nahin?| mat)\b/.test(rest)) break;
+    words.push(word);
+    if (rest[word.length] !== " " || (words.length > 1 && venueNoun.test(word))) break;
+    cursor += word.length + 1;
+  }
+  // Longer names need a venue noun. A lone “spice” or “spice 3” is ambiguous.
+  if (!venueNoun.test(words.at(-1) ?? "")) words.splice(2);
+  while (modifier.test(words.at(-1) ?? "")) words.pop();
+  if (!words.length) return { text: input, ambiguous: true };
+  const base = words.join(" ");
+  const branch = tail.slice(base.length).match(/^ \d{1,3}\b(?![.:,-]\d| (?:portions?|plates?|bowls?|servings?|people|pieces?|mins?|minutes?|rupees?|rupaye|rs|inr|stars?|ratings?|tak|ke andar|am|pm|to)\b)/)?.[0] ?? "";
+  const name = base + branch;
+  return { text: input.slice(0, marker.index) + " " + tail.slice(name.length), restaurant: terms(name) };
+}
+
 function unresolved(text: string, rest: string, local: string) {
   const id = text.match(/\b(?:d\d{4}|r\d{3})\b/)?.[0];
   if (id && local !== id) return true;
@@ -144,31 +198,30 @@ function unresolved(text: string, rest: string, local: string) {
 
 // No field supplied by the model becomes a limit, a count, an ID or an action.
 export function ground(raw: string, plan?: Plan) {
-  const text = raw.toLowerCase().trim().replace(/\s+/g, " ").replace(/(\d),(?=\d{3}\b)/g, "$1")
+  const input = raw.toLowerCase().trim().replace(/\s+/g, " ").replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(/\bnon[- ]?veg(?:etarian)?\b/g, "nonveg")
     .replace(/\b(?:(?:no|not|avoid|without) nonveg|nonveg nahin?)\b/g, "veg");
+  const { text, restaurant, ambiguous } = venue(input);
   const { remaining, conflict, ...filters } = measurements(text);
   const { tags, remaining: rest } = restrictions(remaining);
   const veg = /\b(veg|vegetarian|shakahari)\b/.test(rest);
   const diet = /\bjain\b/.test(rest) ? "jain" : veg ? "veg" : /\beggetarian\b/.test(rest) ? "eggetarian" : undefined;
   const sort = /\b(?:cheap\w*|sasta|affordable)\b/.test(rest) ? "price"
     : /\b(?:quick\w*|fast\w*|jaldi)\b/.test(rest) ? "speed" : undefined;
-  const name = rest.match(/\b(?:from|at)\s+([^,;.!₹]+?)(?=\s+(?:for|in|with|by)\b|[,;.!₹]|$)/);
-  const food = name ? rest.replace(name[0], "") : rest;
-  const quantity = requestedQuantity(food);
-  const local = keywords(food);
+  const quantity = requestedQuantity(rest);
+  const local = keywords(rest);
   const proposal = searchProposal.safeParse(plan);
   const candidate = proposal.data?.intent === "find" && proposal.data.query ? terms(proposal.data.query) : "";
   const supported = sameFoodWords(local, candidate);
   const preferences: Preferences = { ...filters, diet, exclude_allergens: tags, sort,
-    quantity: quantity ?? undefined, restaurant: name ? terms(name[1]) : undefined,
+    quantity: quantity ?? undefined, restaurant,
     query: supported ? candidate : local || undefined };
-  const uncertain = conflict || unresolved(text, rest, local) ||
-    (quantity === undefined && food.replace(/\bdo (?=you|we|i |they|have|need|want)/g, "").match(countWord));
+  const uncertain = ambiguous || conflict || unresolved(text, rest, local) ||
+    (quantity === undefined && rest.replace(/\bdo (?=you|we|i |they|have|need|want)/g, "").match(countWord));
   const issue: "limits" | "quantity" | undefined = uncertain ? "limits" : quantity === null ? "quantity" : undefined;
   const decision = !plan ? "local" : !proposal.success ? "rejected" : proposal.data.intent === "clarify"
     ? "clarify" : supported || (!local && !proposal.data.query) ? "accepted" : "rejected";
-  return { preferences, issue, decision, literal: local || undefined } as const;
+  return { preferences, issue, conflict, decision, literal: local || undefined } as const;
 }
 
 export function interpret(raw: string, plan?: Plan): Preferences {
@@ -181,12 +234,20 @@ export function matchesSpice(dish: Choice, spice?: Preferences["spice"]) {
 }
 export function rank(choices: Choice[], p: Preferences, budget: number) {
   const query = terms(p.query ?? "");
+  const food = recognizedDish(query);
+  function matchesQuery(d: Choice) {
+    if (!query) return true;
+    if (query === "dessert") return terms(d.cuisine) === query;
+    if (` ${terms(d.name)} `.includes(` ${query} `)) return true;
+    if (food) return false;
+    return d.dish_id.toLowerCase() === query || d.restaurant_id.toLowerCase() === query ||
+      ` ${terms(d.cuisine)} `.includes(` ${query} `) || (!p.restaurant && terms(d.restaurant) === query);
+  }
   const cost = (d: Choice) => paise(d.price) * (p.quantity ?? 1);
   const over = (d: Choice) => Number(cost(d) > paise(budget));
   return choices.filter(d =>
     (!p.restaurant || terms(d.restaurant) === terms(p.restaurant)) &&
-    (!query || [d.name, d.restaurant, d.cuisine, d.dish_id, d.restaurant_id].some(label =>
-      ` ${terms(label)} `.includes(` ${query} `))) &&
+    matchesQuery(d) &&
     matchesSpice(d, p.spice) && d.restaurantRating >= (p.min_rating ?? 0) &&
     (!p.max_total || cost(d) <= paise(p.max_total)) &&
     (!p.max_eta_minutes || d.eta_minutes <= p.max_eta_minutes))

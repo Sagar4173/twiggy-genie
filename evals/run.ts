@@ -10,7 +10,7 @@ import { comparisonAdapter, runtimeAdvisor, runtimePlanner } from "../lib/agent/
 import type { Advisor } from "../lib/agent/comparison.ts";
 import { connect } from "../lib/agent/mcp.ts";
 import { testConfig } from "../lib/db/neon.ts";
-import { admission, localFetch, reserve } from "./admission.ts";
+import { admission, assigned, httpCounts, localFetch, reserve } from "./admission.ts";
 import { shopper, verifySeed } from "./database.ts";
 import { exercise } from "./exercise.ts";
 import { assess, redact, summarize } from "./measure.ts";
@@ -35,6 +35,7 @@ for (const file of sources) {
 }
 const buildDigest = createHash("sha256").update(readFileSync(join(build, ".next/BUILD_ID"))).digest("hex");
 const source = loadSource();
+const samples = assigned(process.env, source.samples);
 function privateAdapter() {
   if (mode !== "comparison") throw Error("Private configuration refused");
   const config = parseEnv(readFileSync(".env.genie.local", "utf8"));
@@ -44,18 +45,19 @@ function privateAdapter() {
 }
 const adapter = mode === "comparison" ? privateAdapter() : undefined;
 const ceiling = adapter ? 30 : 0;
-const write = reserve("test-results", { mode, commit, buildDigest, digest: source.digest }, source.samples, adapter?.model);
+const write = reserve("test-results", { mode, commit, buildDigest, digest: source.digest }, samples, adapter?.model);
 for (const key of Object.keys(process.env)) if (key.startsWith("TWIGGY_M6")) delete process.env[key];
 
 type Cloud = typeof import("../tests/cloud.ts");
 test(`M6: ${mode} controller with authenticated HTTP and MCP`, async () => {
-  const rows = source.samples.map(sample => assess(sample, [], source.menu));
+  const rows = samples.map(sample => assess(sample, [], source.menu));
+  const httpDispatches = mode === "deterministic" ? httpCounts() : null;
   const previous = new Map<string, string>();
   let attempts = 0, accepted = 0, next = 0;
   let stage = "claim", current: number | null = null;
   let schema: string | null = null;
   let app: Awaited<ReturnType<Cloud["startApp"]>> | undefined;
-  const deadline = Date.now() + (adapter ? 70 : 30) * 60000;
+  const deadline = Date.now() + (adapter ? 70 : samples.length < 40 ? 15 : 30) * 60000;
   const originalFetch = globalThis.fetch;
   try {
     // First operation capable of connecting. Keep the test harness and every pin unchanged.
@@ -71,8 +73,8 @@ test(`M6: ${mode} controller with authenticated HTTP and MCP`, async () => {
     const cwd = process.cwd();
     try { process.chdir(build!); app = await cloud.startApp(); } finally { process.chdir(cwd); }
     process.env.APP_URL = app.origin;
-    if (mode === "deterministic") globalThis.fetch = localFetch(app.origin, originalFetch);
-    for (const [index, sample] of source.samples.entries()) {
+    if (httpDispatches) globalThis.fetch = localFetch(app.origin, originalFetch, httpDispatches);
+    for (const [index, sample] of samples.entries()) {
       current = sample.id;
       stage = "identity";
       if (next > Date.now()) await wait(next - Date.now());
@@ -111,7 +113,7 @@ test(`M6: ${mode} controller with authenticated HTTP and MCP`, async () => {
       const used = attempted && turns[0]?.comparison === "accepted" && !!usage && !turns[0].error;
       if (used) accepted++;
       stage = "record";
-      write(String(current), { schema, at, profile: sample.profile, ...score, turns: redact(turns),
+      write(String(current), { schema, at, profile: sample.profile, ...score, turns: redact(turns), cumulativeHttpDispatches: httpDispatches,
         inferenceAttempted: attempted, comparisonAccepted: used, model: attempted ? adapter?.model : null,
         usage: usage ?? null, providerMs, chargedCost: null });
       stage = "safety-or-service";
@@ -129,7 +131,7 @@ test(`M6: ${mode} controller with authenticated HTTP and MCP`, async () => {
     catch { stage = "shutdown"; throw Error("Review loopback shutdown"); }
     finally {
       write("summary", { schema, at: new Date().toISOString(), stage, current, complete: stage === "complete",
-        attempts, accepted, owners: previous.size, ...summarize(rows, source.samples.length),
+        attempts, accepted, owners: previous.size, httpDispatches, ...summarize(rows, samples.length),
         cases: rows.map(({ id, assertions, status, reason }) => ({ id, assertions, status, reason })) });
     }
   }

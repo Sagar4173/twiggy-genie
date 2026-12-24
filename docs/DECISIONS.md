@@ -14,6 +14,14 @@
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
 
+### 23 Dec — Phase 5C corrections, evidence parent `a573754`
+
+**M4/M5, failure 6.** `ground` previously measured the whole string and checked unresolved limits even inside a recognized restaurant. Extract a short `from`/`at` name and optional branch number first. Keep adjacent exclusions, measurements, ambiguous negatives and unconsumed spice cues subject to the ordinary guards. Match the actual venue on eligible city menus. A blanket removal of “spice” would erase legitimate limits; a venue exception would fail unseen names. A missing eligible menu cannot establish closure or global absence. Keep description text out of decisions and approvals.
+
+**Inventory and ambiguity.** Recognize a full food phrase using returned dish labels or a limited culinary vocabulary. Only the search results can supply an offer. Unknown phrases may contain safety instructions, so keep the hold. A recognized miss can show the requested food elsewhere or a related dish sharing a food term, subject to the existing limits and selection. Dessert stays a cuisine proxy; identify non-dessert alternatives explicitly. “Light” has no nutrition oracle. Ask once, and never infer consent. Bounded parsing may still reject unusual names or food phrases. Extend vocabulary only with independent regression evidence.
+
+**M6.** Retain one runner, one reservation per commit and two paired deterministic approvals. A fixed 13-case subset prevents accidental full dispatch during regression; arbitrary selection would complicate review. Count requests inside the guarded runner fetch, with no instrumentation in application routes. Preserve the original independent shopper and scoring. [Offline checks](TEST_PLAN.md#phase-5c-offline-verification) and [future comparison procedure](PHASE5C.md). No live score change.
+
 ### 23 Dec — Phase 5B baseline, `c0b72f9`
 
 Use one production-controller campaign with real evaluator identities, authenticated loopback MCP and isolated Neon. Case 1 passed the in-process stop checks before continuation. A separate pilot would have duplicated a source request or consumed a second reservation. The participant confirmed Neon Free and the previous independent endpoint checks, and authorized the existing resource ceilings in place of exact aggregate headroom for this run only. Remaining capacity and billed usage are unknown. No change to database pins, verification, spending, inference or isolation controls.

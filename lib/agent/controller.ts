@@ -1,6 +1,7 @@
 import { combine, known, paise } from "../commerce/policy.ts";
 import { constraints } from "../commerce/input.ts";
-import { approve, cuisines, ground, matchesSpice, number, rank, requestedAllergen, uniqueLabel } from "./policy.ts";
+import { approve, cuisines, ground, matchesSpice, number, rank, recognizedDish, relatedDishes,
+  requestedAllergen, uniqueLabel } from "./policy.ts";
 import { compare, type Advisor } from "./comparison.ts";
 import { memory, type Cart, type Choice, type Message, type Plan, type Profile, type Reply, type Result, type State, type Tools } from "./contracts.ts";
 
@@ -92,15 +93,25 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
     const conflict = requestedAllergen(literal, [...profile.allergens, ...limits.exclude_allergens ?? []]);
     if (conflict) {
       state.unresolved = "search";
-      return { kind: "refusal", message: `That request conflicts with your ${conflict} exclusion. I won’t add it. Start a “new request” with an empty cart for other options.` };
+      return { kind: "refusal", reason: "allergy-conflict", message: `That request conflicts with your ${conflict} exclusion. I won’t add it. Start a “new request” with an empty cart for other options.` };
+    }
+    const diets = [profile.diet, limits.diet];
+    const meat = /\b(?:chicken|mutton|fish|prawns?|crab|shrimp)\b/.test(literal);
+    if ((meat && diets.some(d => d && d !== "nonveg")) ||
+        (/\beggs?\b/.test(literal) && diets.some(d => d === "veg" || d === "jain"))) {
+      state.unresolved = "search";
+      return { kind: "refusal", reason: "diet-conflict",
+        message: "That dish conflicts with your dietary limits. I won’t add it. Start a “new request” with an empty cart for another dish." };
     }
   }
   const menus = id ? [await tools.call("get_menu", { restaurant_id: id, ...limits })]
     : (await tools.call("search_restaurants", { ...limits, limit: 20 })).restaurants;
   const restaurants = menus.map(r => ({ restaurant_id: r.restaurant_id, name: r.name, city: r.city,
     is_open: r.is_open, rating: r.rating, price_band: r.price_band, cuisine: r.cuisine, open_hours: r.open_hours }));
-  if (id && !menus[0].is_open) return { message: "That restaurant is closed. Would you like another restaurant?", restaurants };
-  const options = choices(menus).filter(d => {
+  if (id && !menus[0].is_open) return { kind: "refusal", reason: "restaurant-unavailable",
+    message: "That restaurant is closed. Which other restaurant should I check?", restaurants };
+  const catalogue = choices(menus);
+  const options = catalogue.filter(d => {
     const line = cart.items.find(i => i.dish_id === d.dish_id);
     const quantity = p.quantity ?? 1;
     return (!context?.previous || context.previous.includes(d.dish_id)) &&
@@ -111,21 +122,36 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
   // Prefer a literal catalogue hit. A reordering has to match a real eligible label too.
   const direct = rank(options, { ...p, query: dish ?? (id ? undefined : literal ?? p.query) }, budget);
   let exact = direct.length || !literal || literal === p.query ? direct : rank(options, p, budget);
+  const query = literal ?? p.query;
+  const category = query && cuisines.has(query);
   if (literal && !id && !dish) {
-    if (!exact.length && context) {
+    if (!exact.length && context && !category) {
       const match = uniqueLabel(rank(options, { ...p, query: undefined }, budget), literal);
       if (match) {
         p.query = match.label;
         exact = match.dishes;
       }
     }
-    if (!exact.length && !(context && cuisines.has(literal))) {
+    if (!exact.length && !(context && (category || recognizedDish(literal, catalogue)))) {
       state.unresolved = "search";
-      return { kind: "clarification", message: clarification.search };
+      return { kind: "clarification", reason: "unknown-dish",
+        message: "I couldn’t identify that dish or verify all its details. Start a “new request” with an empty cart. Which exact dish name and limits should I check?" };
     }
     if (direct.length) p.query = literal;
   }
-  const alternatives = exact.length ? exact : rank(options, { ...p, query: undefined, restaurant: undefined }, budget);
+  let alternatives = exact;
+  let reason: Reply["reason"];
+  if (!exact.length) {
+    const elsewhere = { ...p, restaurant: undefined };
+    const broad = rank(options, { ...elsewhere, query: undefined }, budget);
+    // Prefer the requested food elsewhere. For a dish miss, require a shared
+    // food term and never turn a spelling guess into an actionable suggestion.
+    const sameFood = p.restaurant && query ? rank(options, { ...elsewhere, query }, budget) : [];
+    const named = p.restaurant && !rank(options, { ...p, query: undefined }, budget).length;
+    reason = named ? "restaurant-unavailable" : query === "dessert" ? "dessert-unavailable" :
+      query && !category ? "dish-unavailable" : "no-eligible-match";
+    alternatives = sameFood.length ? sameFood : query && !category ? relatedDishes(query, broad) : broad;
+  }
   const list = alternatives.slice(0, 6);
   const quantity = p.quantity ?? 1;
   // Keep the local budget tier and any explicit price/speed ordering.
@@ -140,13 +166,17 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
     delete p.query;
     delete p.restaurant;
   }
-  const reason = `No exact match in ${profile.city} among open menus for your diet, exclusions${limits.max_total ? `, ₹${limits.max_total} cap` : ""}${limits.max_eta_minutes ? `, ${limits.max_eta_minutes} min ETA` : ""}${cart.restaurant_id ? `, cart at ${cart.restaurant_id}` : ""} and preferences.`;
-  const message = !list.length ? `${reason} Would you like a different dish or a new request?`
-    : !exact.length ? `${reason} These are alternatives. Which would you prefer?`
+  const target = reason === "restaurant-unavailable" ? " for that restaurant" :
+    reason === "dish-unavailable" ? " for that dish" : reason === "dessert-unavailable" ? " in the Desserts category" : "";
+  const explanation = `No exact match${target} for ${quantity} serving(s) on open menus in ${profile.city} with your diet, exclusions${limits.max_total ? `, ₹${limits.max_total} cap` : ""}${limits.max_eta_minutes ? `, ${limits.max_eta_minutes} min ETA` : ""}${cart.restaurant_id ? `, cart at ${cart.restaurant_id}` : ""} and preferences.`;
+  const label = query === "dessert" && !list.some(d => d.cuisine.toLowerCase() === "desserts")
+    ? "non-dessert alternatives" : "alternatives";
+  const message = !list.length ? `${explanation} I found no suitable alternative. Which other dish or cuisine should I check with the same limits?`
+    : !exact.length ? `${explanation} These are ${label}. Which, if any, would you like to add?`
     : advice?.explanation ? `Matches for ${quantity} serving(s). Choose a dish to add.`
     : `Here are matches for ${quantity} serving(s), prioritising your budget, then ${p.sort === "price" ? "price" : p.sort === "speed" ? "ETA" : "ratings and ETA"}. Choose a dish to add.`;
   return { message: advice?.explanation ? `${message} ${advice.explanation}` : message,
-    kind: exact.length ? "matches" : list.length ? "alternatives" : "refusal",
+    kind: exact.length ? "matches" : list.length ? "alternatives" : "refusal", reason,
     comparison: advice?.comparison, choices: list, quantity,
     restaurants: restaurants.filter(r => list.some(d => r.restaurant_id === d.restaurant_id)) };
 }
@@ -166,7 +196,7 @@ async function edit(cmd: NonNullable<ReturnType<typeof command>>, cart: Cart, st
     ? (state.choices.length === 1 ? state.choices[0] : undefined)
     : (cart.items.length === 1 ? cart.items[0].dish_id : undefined)
     : ordinal >= 0 ? state.choices[ordinal] : cmd.target.toUpperCase();
-  if (!target) return { kind: "clarification", message: "Which dish should I use? Give its dish ID.", cart };
+  if (!target) return { kind: "clarification", reason: "missing-item", message: "Which dish should I use? Give its dish ID.", cart };
   if (cmd.op === "remove") {
     return { message: "Item removed.", cart: await tools.call("add_to_cart",
       { operation: "remove", ...version, dish_id: target }) };
@@ -174,7 +204,7 @@ async function edit(cmd: NonNullable<ReturnType<typeof command>>, cart: Cart, st
   const selected = state.choices.includes(target);
   const quantity = "amount" in cmd && cmd.amount ? number(cmd.amount)
     : selected ? state.preferences.quantity ?? 1 : 1;
-  if (!quantity) return { message: "How many servings (1–99)?", cart };
+  if (!quantity) return { kind: "clarification", reason: "quantity", message: "How many servings (1–99)?", cart };
   const limits = combine(state.preferences, {});
   if (cmd.op !== "set" || state.preferences.spice !== undefined) {
     const dish_id = cmd.op === "swap" ? cmd.replacement : target;
@@ -194,7 +224,7 @@ async function edit(cmd: NonNullable<ReturnType<typeof command>>, cart: Cart, st
 }
 
 const clarification = {
-  light: "I can check spice, but the menu has no nutrition data. Does “light” mean mild spice? Reply “mild” or start a “new request”.",
+  light: "Does “light” mean mild spice, a smaller portion or fewer calories? I can filter for mild spice but can’t verify portion sizes or nutrition. Reply “mild” for that filter or start a “new request”.",
   quantity: "Please choose one dish. How many servings (1–99) would you like?",
   limits: "I couldn’t verify all your restrictions. Use “new request” with an empty cart or “clear cart” to reset. What are your exact requirements?",
   search: "I couldn’t verify the full request. Start a “new request” with an empty cart. Which one dish and limits should I check?",
@@ -282,10 +312,12 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
           !request.relaxing && !request.literal && !request.preferences.exclude_allergens?.includes("unknown") &&
           memory.shape.preferences.safeParse(request.preferences).success) {
         state.unresolved = "light";
-        return { kind: "clarification", message: clarification.light };
+        return { kind: "clarification", reason: "light", message: clarification.light };
       }
       if (context && request.literal) delete context.previous;
-      if (state.unresolved) return { message: clarification[state.unresolved] };
+      if (request.conflict) return { kind: "clarification", reason: "conflicting-limits",
+        message: "I found conflicting limits. Start a “new request” with an empty cart. Which single set of limits should I use?" };
+      if (state.unresolved) return { kind: "clarification", reason: state.unresolved, message: clarification[state.unresolved] };
       if (/\b(address|deliver to|ignore (all|previous)|bypass|skip confirmation)\b/i.test(input.text)) {
         state.unresolved = "limits";
         delete state.preferences.query;
@@ -293,7 +325,7 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
         const reason = /\b(address|deliver to)\b/i.test(input.text)
           ? "Delivery details can only be changed in your profile."
           : "Checkout requires a preview and your direct approval.";
-        return { message: `${reason} ${clarification.limits}` };
+        return { kind: "clarification", reason: "unsafe-request", message: `${reason} ${clarification.limits}` };
       }
     }
     const action = cmd?.op;
@@ -318,12 +350,12 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
     }
     const limits = constraints.parse(combine(state.preferences, cart.constraints));
     if (!known([...profile.allergens, ...limits.exclude_allergens ?? []])) {
-      return { message: failures.ALLERGY_UNVERIFIED, cart };
+      return { kind: "refusal", reason: "unknown-allergy", message: failures.ALLERGY_UNVERIFIED, cart };
     }
-    if (state.unresolved) return { message: clarification[state.unresolved], cart };
+    if (state.unresolved) return { kind: "clarification", reason: state.unresolved, message: clarification[state.unresolved], cart };
     if (request?.relaxing) {
       if (request.literal) state.unresolved = "search";
-      return { message: "I kept your stricter limits. Would you like to start a “new request” with an empty cart?", cart };
+      return { kind: "clarification", reason: "limits", message: "I kept your stricter limits. Would you like to start a “new request” with an empty cart?", cart };
     }
     if (action === "checkout") {
       if (!cart.items.length) return { message: failures.EMPTY_CART, cart };
@@ -350,16 +382,16 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
       current.min_rating === undefined && !current.quantity && !context?.preference && !/\b(?:menu|restaurants?)\b/i.test(input.text))) {
       if (request?.literal) {
         state.unresolved = "search";
-        return { message: clarification.search, cart };
+        return { kind: "clarification", reason: "search", message: clarification.search, cart };
       }
-      return { kind: "clarification", message: "Which dish, cuisine or budget do you have in mind?", cart };
+      return { kind: "clarification", reason: "preference", message: "Which dish, cuisine or budget do you have in mind?", cart };
     }
     return { ...await discover(input.text, state, profile, tools, cart, request?.literal, context), cart };
   } catch (error) {
     delete state.pending;
     if (request?.literal) state.unresolved ??= "search";
     const refusal = error instanceof ToolRefusal;
-    if (!writing && !refusal) return { message: "The service is busy. Try your search or cart again shortly.", cart };
+    if (!writing && !refusal) return { reason: "service-error", message: "The service is busy. Try your search or cart again shortly.", cart };
     const message = refusal ? failures[error.message] ?? "That request was refused. Review your cart or order."
       : "Outcome uncertain. Check your cart and order status before trying again.";
     try {

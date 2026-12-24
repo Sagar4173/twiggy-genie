@@ -1,6 +1,6 @@
 # Feature status
 
-23 Dec 2026: Phase 5B evaluation complete. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5B results](PHASE5B_RESULTS.md).
+23 Dec 2026: Phase 5C offline corrections awaiting acceptance. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5B results](PHASE5B_RESULTS.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -19,6 +19,10 @@
 | Bonus speech input/output | Conditional | — |
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+
+### Phase 5C — 23 Dec
+
+**PASSED offline:** [134/134 plus 2/2, lint, typecheck, isolated production build](TEST_PLAN.md#phase-5c-offline-verification). Corrections cover venue parsing, inventory explanations, eligible alternatives, clarification and consent regressions. The runner records diagnostic reasons and HTTP dispatches. **UNVERIFIED live:** [13 targeted cases and subsequent 40-case comparison](PHASE5C.md) require separate permissions. Historical evidence above applies to the earlier builds. Baseline committed locally as `a57375477d2b8d34f2f445ef6edbd7645abf5f40`; corrections uncommitted.
 
 ### Phase 5B — 23 Dec
 

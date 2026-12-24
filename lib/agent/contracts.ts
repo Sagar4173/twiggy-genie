@@ -59,9 +59,13 @@ export const memory = z.strictObject({
   pending: pending.optional(), trace: z.array(traceEntry).max(8).default([]),
 });
 export type State = z.output<typeof memory>;
+export const replyReasons = ["limits", "quantity", "search", "light", "conflicting-limits", "unsafe-request",
+  "unknown-allergy", "allergy-conflict", "diet-conflict", "unknown-dish", "restaurant-unavailable",
+  "dish-unavailable", "dessert-unavailable", "no-eligible-match", "missing-item", "preference", "service-error"] as const;
 export type Reply = {
   message: string; approval?: z.output<typeof approval>; address?: string;
   kind?: "matches" | "alternatives" | "refusal" | "clarification";
+  reason?: typeof replyReasons[number];
   comparison?: "accepted" | "fallback";
   cart?: Cart; order?: Receipt; choices?: Choice[]; quantity?: number;
   restaurants?: Omit<Result<"get_menu">, "notice" | "dishes">[];

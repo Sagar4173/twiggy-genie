@@ -131,6 +131,35 @@ test("deterministic gate is explicit, excludes credentials and grants no private
   assert.throws(() => admission({ ...local, TWIGGY_M6_MODE: "comparison", TWIGGY_M6_RUNTIME: "comparison-verified" }));
 });
 
+test("targeted admission binds both approvals to a fixed ordered subset, never to a full campaign", () => {
+  const targeted = { ...local, TWIGGY_M6: "deterministic-13", TWIGGY_M6_FREE: "neon-free-13" };
+  assert.equal(admission(targeted), "deterministic");
+  const all = Array.from({ length: 40 }, (_, index) => ({ ...sample, id: index + 1 }));
+  const selected = gate.assigned(targeted, all);
+  assert.deepEqual(selected.map(s => s.id), [1, 2, 3, 4, 5, 6, 8, 10, 13, 15, 20, 29, 34]);
+  assert.ok(selected.every(s => s === all[s.id - 1]));
+  assert.deepEqual(gate.assigned(local, all), all);
+  for (const bad of [{ ...targeted, TWIGGY_M6_FREE: local.TWIGGY_M6_FREE },
+    { ...targeted, TWIGGY_M6: local.TWIGGY_M6 }, { ...targeted, TWIGGY_M6_MODE: "comparison" },
+    { ...targeted, TWIGGY_M6_RUNTIME: "comparison-verified" }]) assert.throws(() => gate.assigned(bad, all));
+  assert.throws(() => gate.assigned(targeted, all.slice(1)));
+});
+
+test("MOCK dispatch counters include transport failures, exclude guard refusals and never log headers", async () => {
+  const origin = "http://127.0.0.1:31234";
+  const headers = { authorization: `Bearer ${"d".repeat(64)}` };
+  const counts = gate.httpCounts();
+  const send = gate.localFetch(origin, async target => {
+    if (String(target).endsWith("/mcp")) throw Error("lost response");
+    return new Response();
+  }, counts);
+  await send(`${origin}/api/eval/token`, { method: "POST" });
+  await send(new Request(`${origin}/api/profile`, { headers }));
+  await assert.rejects(send(`${origin}/mcp`, { method: "POST" }), /refused/);
+  await assert.rejects(send(`${origin}/mcp`, { method: "POST", headers }), /lost response/);
+  assert.deepEqual(counts, { "POST /api/eval/token": 1, "GET /api/profile": 1, "POST /mcp": 1, total: 3 });
+});
+
 test("MOCK deterministic fetch refuses inference, missing auth, redirects and off-origin credentials before dispatch", async () => {
   const origin = "http://127.0.0.1:31234";
   const calls: string[] = [];
@@ -226,6 +255,11 @@ test("MOCK runner uses the actual controller and inspects state after an interru
     },
   });
   assert.equal(assess(ask, turns, menu).status, "passed");
+  assert.equal(evidence.redact(turns)[0].replyReason, "missing-item");
+  const unrelated = [{ ...turns[0], question: false, replyReason: "preference" as const }];
+  assert.equal(assess(ask, unrelated, menu).status, "failed");
+  Object.assign(unrelated[0], { replyReason: "private" });
+  assert.ok(!JSON.stringify(evidence.redact(unrelated)).includes("private"));
   assert.equal(checks, 1);
   const failed = await exercise(ask, menu, { mode: "deterministic", snapshot, async open() { throw Error("private"); } });
   assert.equal(checks, 2);
@@ -300,18 +334,23 @@ test("MOCK SDK discovery passes the loopback guard with a bearer and fails on HT
   process.env.APP_URL = origin;
   const synthetic = "c".repeat(64);
   let seen = 0;
+  const counts = gate.httpCounts();
   globalThis.fetch = gate.localFetch(origin, async (target, init) => {
     const request = new Request(target, init);
     if (request.headers.get("authorization") !== `Bearer ${synthetic}`) return new Response(null, { status: 401 });
     seen++;
     return dispatch(request, { userId: "offline" });
-  });
+  }, counts);
   const open = (token: string) => connect(token, AbortSignal.timeout(2000), [], () => {});
   await assert.rejects(open("d".repeat(64)));
   assert.equal(seen, 0);
+  const denied = counts.total;
+  assert.ok(denied > 0);
   const client = await open(synthetic);
   await client.close();
   assert.ok(seen > 0);
+  assert.equal(counts["POST /mcp"], seen + denied);
+  assert.equal(counts.total, seen + denied);
 });
 
 test("MOCK evaluator requires fresh issuance plus authenticated matching profile", async () => {

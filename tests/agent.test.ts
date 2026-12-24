@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { approve, interpret, rank, type Choice } from "../lib/agent/policy.ts";
+import { approve, ground, interpret, rank, type Choice } from "../lib/agent/policy.ts";
 import { candidates, decode, infer, legacyPlanner, mockPlanner, runtimePlanner } from "../lib/agent/inference.ts";
 import { runTurn, rememberLimits } from "../lib/agent/controller.ts";
 import { memory, type Tools } from "../lib/agent/contracts.ts";
@@ -57,6 +57,47 @@ test("separate restaurant names, ratings, quantities, prices, spice and time", (
   assert.equal(interpret("dosa rated 4.5").query, "dosa");
   assert.equal(interpret("under 25 minutes, ₹450 max").max_total, 450);
   assert.equal(interpret("I am allergic to tree nuts").query, undefined);
+});
+
+test("restaurant words and branch numbers are separate from limits on either side", () => {
+  for (const name of ["Spice Market 9", "Hot Jain Cafe 3", "Mild Spice Junction", "Light Veg Kitchen", "Spice Atlas"]) {
+    const { issue, preferences: p } = ground(`two dosas at ${name}, no dairy`);
+    assert.equal(issue, undefined, name);
+    assert.deepEqual([p.restaurant, p.quantity, p.query, p.diet, p.spice, p.exclude_allergens],
+      [name.toLowerCase(), 2, "dosa", undefined, undefined, ["dairy"]], name);
+  }
+  const { issue, preferences: p } = ground("Jain dosa from Hot Spice Cafe 4 no spice without peanuts under 380");
+  assert.equal(issue, undefined);
+  assert.deepEqual([p.restaurant, p.diet, p.spice, p.max_total, p.exclude_allergens],
+    ["hot spice cafe 4", "jain", 0, 380, ["peanut"]]);
+  assert.equal(interpret("from Spice Corner 3 spice level 5").spice, 5);
+  for (const [text, spice] of [["mild spice", "mild"], ["hot spice", "hot"], ["spice level 0", 0]] as const) {
+    const parsed = ground(`dosa from Spice Street 19, ${text}`);
+    assert.equal(parsed.issue, undefined, text);
+    assert.equal(parsed.preferences.spice, spice);
+  }
+  assert.equal(interpret("not spicy from Spice Plaza").spice, "mild");
+  assert.equal(interpret("from Spice Corner veg only").diet, "veg");
+  assert.equal(interpret("from Basil Jain food").diet, "jain");
+  const stacked = interpret("from Mango veg mild");
+  assert.deepEqual([stacked.restaurant, stacked.diet, stacked.spice], ["mango", "veg", "mild"]);
+  assert.equal(interpret("from Spice Kitchen 28 minutes").max_eta_minutes, 28);
+  assert.equal(interpret("from Spice Kitchen 3 portions").quantity, 3);
+  assert.deepEqual(interpret("from Basil tree nut allergy").exclude_allergens, ["tree_nut"]);
+  assert.deepEqual(interpret("from Basil no peanuts and dairy").exclude_allergens, ["peanut", "dairy"]);
+});
+
+test("restaurant parsing cannot mask ambiguous negatives or unverified exclusions", () => {
+  for (const text of ["from Spice", "from Basil Kitchen spice", "from Spice Corner not Jain",
+    "from Spice Counter 8 no", "from Spice Hub under", "from Spice Corner hot and mild",
+    "from Basil Market low salt", "from Spice Plaza at 7 pm", "from No Spice Cafe"]) {
+    const parsed = ground(text);
+    assert.ok(parsed.issue || parsed.preferences.exclude_allergens?.includes("unknown"), text);
+  }
+  for (const text of ["from Spice Plaza without mustard", "from Spice Kitchen sesame-free",
+    "from Spice Yard I can't eat fish", "from Spice Garden sesame allergy"]) {
+    assert.ok(interpret(text).exclude_allergens?.includes("unknown"), text);
+  }
 });
 
 test("rank uses quantity, ETA, spice and original IDs; a missing name has no exact match", () => {

@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 5B, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+India AI Open Round 2, AI Engineer – Build. **Phase 5C, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+
+**Phase 5C · offline only.** Restaurant-name parsing, unavailable inventory and clarification changes passed [134 offline tests and two separate harness checks](docs/TEST_PLAN.md#phase-5c-offline-verification). [Targeted and full regression plans](docs/PHASE5C.md) await authorization. All competition metrics below remain the original Phase 5B observations.
 
 **23 Dec engineering acceptance PASSED:** 105/105 offline plus 2/2 separate harness checks, 32/32 on isolated Neon testing and loopback HTTP, including signed-in chat, all eight MCP tools and Chrome. [Evidence](docs/TEST_PLAN.md#phase-4-engineering-acceptance). Development migration `0002_genie` and [two-owner smoke test](docs/PHASE4_HANDOFF.md#development-evidence) passed. The [private personalization test](docs/RUNTIME_QUALIFICATION.md) remains FAILED. All 28 historical inference attempts preserved.
 

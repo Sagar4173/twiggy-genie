@@ -59,7 +59,7 @@ export async function exercise(sample: Sample, menu: Map<string, Item>, session:
       sample.goal.missingItem ? /\b(dish|item)\b/i : /\b(dish|item|food|cuisine|budget|preference|restaurant)\b/i;
     const observed: Observation = {
       ...db, action, trace, elapsed, error: error || !!db.stateMissing || elapsed > 40000, kind: reply.kind,
-      presentationOK: presentation(reply, menu), comparison: reply.comparison,
+      presentationOK: presentation(reply, menu), comparison: reply.comparison, replyReason: reply.reason,
       question: reply.message.split("?").length === 2 && relevant.test(reply.message.split("?")[0]) &&
         /\b(which|what|how many|does)\b/i.test(reply.message),
       refused: /won’t add|no exact match|cannot verify/i.test(reply.message),
