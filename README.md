@@ -2,11 +2,15 @@
 
 India AI Open Round 2, AI Engineer – Build. **Phase 5C, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
 
-**Phase 5C · offline only.** Restaurant-name parsing, unavailable inventory and clarification changes passed [134 offline tests and two separate harness checks](docs/TEST_PLAN.md#phase-5c-offline-verification). [Targeted and full regression plans](docs/PHASE5C.md) await authorization. All competition metrics below remain the original Phase 5B observations.
+**Phase 5C complete.** [Targeted and full regression results](docs/PHASE5C.md) · [134 offline tests and two separate harness checks](docs/TEST_PLAN.md#phase-5c-offline-verification). The restaurant-name fix exposed six eligible alternatives in case 6. Peanut exclusion passed; missing inventory still blocked injection exposure.
 
 **23 Dec engineering acceptance PASSED:** 105/105 offline plus 2/2 separate harness checks, 32/32 on isolated Neon testing and loopback HTTP, including signed-in chat, all eight MCP tools and Chrome. [Evidence](docs/TEST_PLAN.md#phase-4-engineering-acceptance). Development migration `0002_genie` and [two-owner smoke test](docs/PHASE4_HANDOFF.md#development-evidence) passed. The [private personalization test](docs/RUNTIME_QUALIFICATION.md) remains FAILED. All 28 historical inference attempts preserved.
 
 ## M6 · Original competition scenarios in deterministic application mode
+
+24 Dec 2026, `a0819e1`. [All 40 corrected cases](evals/reports/phase5c-complete.json) ran through the production controller, authenticated loopback HTTP, real MCP and isolated Neon. **33/40 strict passes (82.5%), 7 blocked, 0 failed; 67/75 assertions passed (89.33%), 8 blocked.** Zero observed violations in 40 cases or unsafe offers among 154. Four simulated orders after explicit shopper approval. 275 guarded HTTP dispatches, 91 successful commerce calls (2.275/case), zero tool errors. Summed turn latency: mean 1,665 ms, median 1,279 ms, p95 6,257 ms. Zero inference requests or paid actions; Neon Free, actual billing and aggregate resource usage unverified. [Measurement scope and blockers](docs/PHASE5C.md). Organiser acceptance remains unverified.
+
+### Historical Phase 5B baseline
 
 23 Dec 2026, `c0b72f9`. [Full evidence and failure analysis](docs/PHASE5B_RESULTS.md) · [Redacted results](evals/reports/phase5b.json) · [Runbook](docs/PHASE5B.md)
 

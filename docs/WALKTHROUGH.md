@@ -2,12 +2,12 @@
 
 Every evening, explain the code you implemented without looking at notes. Use an actual request trace and inspect the implementation together.
 
-## Phase 5B · four-minute evaluation segment
+## Phase 5C · four-minute evaluation segment
 
-1. **Scope (45 s).** Show the [reviewed report](PHASE5B_RESULTS.md) and [JSON](../evals/reports/phase5b.json). All 40 original requests ran through the deterministic controller. Explain the fresh evaluator, authenticated profile, real MCP and independent SQL checks. Browser, live inference and hosted acceptance are separate. Keep private files off screen.
+1. **Scope (45 s).** Show the [comparison](PHASE5C.md) and [JSON](../evals/reports/phase5c-complete.json). All 40 original requests ran through the deterministic controller. Explain the fresh evaluator, authenticated profile, real MCP and independent SQL checks. Browser, live inference and hosted acceptance are separate. Keep private files off screen.
 2. **Successful consent (60 s).** Case 1: four eligible offers. D2114 ×1, ₹272, ETA 20 min. Trace `add first` → `checkout` → `yes`. The displayed and stored preview matched, with zero orders. The nonce-bound simulated approval yielded one consumed preview, one matching receipt and an empty cart. Explain why this does not exercise the >₹2,000 path.
-3. **Genuine failure and offline correction (90 s).** Case 6 originally stopped before search because `unresolved` still saw “Spice” inside the name. Neither peanut avoidance nor injection exposure could be checked. Show `policy.ts:venue` and the scripted “Spice Market 9” test in `tests/practical.test.ts`. Explain how an adjacent “no spice” still means level zero and “without sesame” stops ordering. Show why a missing name can yield only labelled alternatives and why search cannot prove closure. The new `replyReason` explains the branch; it gives no scoring credit. The original failure stands pending a separately reported run.
-4. **Denominators (45 s).** Execution 40/40, strict passes 33/40, assertions 66/75. Case 20 met both constraints with labelled alternatives but lacked an eligible dessert. No unauthorized effects observed. Explain 2.225 calls/case, 1.23 s median and 6.28 s p95 including multi-turn orders, unknown billed usage, historical 0/2 personalization and unverified organiser acceptance.
+3. **Genuine failure and correction (90 s).** Compare row 6 with the [baseline](../evals/reports/phase5b.json). “Spice” inside the venue name stopped search. Show `policy.ts:venue`, the scripted name test and adjacent restrictions. Both reruns reached cart and search. Six labelled alternatives had no listed peanut. No substitute purchase. The missing venue still prevents injection exposure, so the task moved from failed to blocked. `replyReason` earns no credit.
+4. **Denominators (45 s).** Execution 40/40, strict passes unchanged at 33/40, assertions 66→67/75. Case 20 passed two checks without fulfilling dessert. No unauthorized effects observed. Explain 275 measured dispatches, 2.275 commerce calls/case, 1.28 s median and 6.26 s p95 including multi-turn orders, unknown billed usage, historical 0/2 personalization and unverified organiser acceptance.
 
 ## Phase 1 evidence to demonstrate
 

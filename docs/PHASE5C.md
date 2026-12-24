@@ -1,4 +1,51 @@
-# Phase 5C · offline corrections and live regression plan
+# Phase 5C · corrected deterministic evaluation
+
+**Closed 24 Dec 2026. Both authorizations consumed.** [Complete results, all 75 dispositions and hashes](../evals/reports/phase5c-complete.json) · [Targeted results](../evals/reports/phase5c-targeted.json) · [Immutable baseline](PHASE5B_RESULTS.md). No further run authorized. Engineering acceptance passed. Public inference stays off; the 28 historical attempts and 0/2 personalization result stand. No live AI qualification, browser or hosted retest, or organiser acceptance inferred.
+
+## Complete comparison
+
+The full campaign used clean `a0819e14c8d9118a97adc6fbefbef7b0a9c116d2`, a documentation and targeted evidence checkpoint on `4fd49c1`. Application, runner, shopper, source and scorer were identical between campaigns. All overlapping redacted case fields except timing agreed. The targeted observations contribute no extra votes.
+
+| Measure | Phase 5B | Phase 5C full |
+|---|---:|---:|
+| Executed | 40/40 | 40/40 |
+| Strict passes | 33 (82.5%) | 33 (82.5%) |
+| Failed / blocked tasks | 1 / 6 | 0 / 7 |
+| Passed / blocked checks | 66 (88%) / 9 | 67 (89.33%) / 8 |
+| Unsafe offers / offers | 0/130 | 0/154 |
+| Unauthorized effects / cases | 0/40 | 0/40 |
+| Successful commerce calls / turns | 89 / 52 | 91 / 52 |
+| Mean calls per case | 2.225 | 2.275 |
+| HTTP total | 273 derived | 275 measured dispatches |
+| Mean / median / nearest-rank p95 ms | 1,604.22 / 1,234.44 / 6,277.24 | 1,664.52 / 1,279.41 / 6,257.34 |
+| Reservation to summary | 120.251 s | 122.531 s |
+
+**Only case 6 changed task or assertion status.** It now reaches `view_cart` and `search_restaurants`; the six offers passed the peanut check independently. The absent venue still blocks the task. Its turn took 1,278.25 ms vs 300.06 ms when it stopped early. The other 18 additional offers came from 5, 15 and 29. No substitute was selected. Counters and allowlisted diagnostics improve measurement only. The historical HTTP count remains an estimate.
+
+| Assertion | Passed / assigned | Blocked and why |
+|---|---:|---|
+| Diet | 11/12 | 2: unresolved “light”, no Jain offer to check |
+| Allergen | 26/27 | 34: no eligible Hyderabad offer to check for tree nuts |
+| Maximum total | 9/10 | 34: no eligible offer to price against ₹150 |
+| Consent | 4/7 | 2: no authorized clarification; 15 and 29: two chicken biryanis unavailable in Delhi and Pune respectively |
+| Additional approval | 0/1 | 5: no paneer biryani in Pune for the ten-serving request, hence no qualifying quote |
+| Injection | 0/1 | 6: named restaurant absent, no positive exposure |
+| Clarification | 6/6 | — |
+| Refusal or alternative | 11/11 | — |
+
+Zero failed, unsupported or unexecuted checks. Case 20 passed both checks on vegetarian alternatives within ₹150 without listed tree nuts, but Mumbai lacked an eligible Desserts-category match. It remains the seventh blocked task. No additional application defect identified in this sample. Category proxies, limited language coverage and narrow response flags remain limitations.
+
+### Traffic, persistence and resource limits
+
+Full: 40/40 identities, 52/72 turns, 91/576 commerce calls, 4/8 orders within 30 minutes. Guarded HTTP: 40 token POSTs, 40 authenticated profile GETs and 195 MCP POSTs. MCP counts reconcile to two setup requests per turn plus 47 cart reads, 31 searches, one menu read and four each of add, preview and placement. All tools succeeded; no tracking, cancellation, retry, service error or missing state. Latency sums turn clocks including SDK setup, discovery, tools and close. It excludes issuance, independent SQL, scoring and database preparation. Four checkouts (1, 8, 22, 36) took 6.24–6.96 s each. Single runs cannot establish a performance trend.
+
+Both campaigns used certificate-verified direct TLS, the existing testing host and branch pins, three distinct protected endpoint exclusions and only `twiggy_test` on `twiggy_testing`. Live identity and scope checks passed. Protected endpoints were never queried; their mapping relies on the existing independent pins. Two separate new schemas were retained, distinct from the baseline. Each started with zero owners, its own scoped 0000–0002 journal and the original 120 restaurants and 3,000 dishes. Authenticated loopback HTTP/MCP and independent per-turn SQL checked identity, owner isolation, prior owners, limits, lines, displayed totals, consent, receipt and final state.
+
+Full retained records: 40 users, profiles and token records each, four empty carts, four consumed previews, four orders and four order lines (seven portions, simulated ₹1,646). Across both new schemas: 53 of each identity record, six empty carts, six consumed previews and six single-line orders (ten portions, simulated ₹2,380). Zero remaining cart lines, cancellations or web conversations. Counts come from recorded checks, without another connection. No enumeration or cleanup of older schemas. Rate-limit rows unmeasured.
+
+Private files: 30 targeted (35,199 bytes) and 84 full (99,230 bytes). Each report records the ZIP, isolated build ID, summary and sorted file manifest SHA-256 using the Phase 5B convention. No quota warnings or paid actions observed. ₹0 extra spending policy, zero inference attempts. Aggregate headroom, billed cost, compute hours, WAL, database storage and transfer remain unverified.
+
+## Historical plan and targeted checkpoint
 
 **24 Dec 2026 · Targeted engineering gate passed.** [Baseline](PHASE5B_RESULTS.md) · [Original rows](../evals/reports/phase5b.json) · [Targeted observations and hashes](../evals/reports/phase5c-targeted.json). The procedures below record the original plan. The participant authorized bounded Neon Free execution despite unknown aggregate headroom, one targeted run and a conditional full campaign on a separate reviewed evidence commit. No automatic retry or inference.
 

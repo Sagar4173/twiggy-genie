@@ -14,6 +14,10 @@
 
 Append date, decision, considered alternatives, test evidence, relevant commit and known limitations. Keep a separate failure-and-fix entry for each real evaluation failure.
 
+### 24 Dec — Phase 5C acceptance, `4fd49c1` and `a0819e1`
+
+Retain separate [targeted and complete observations](PHASE5C.md). Commit the reviewed targeted results before a new exclusive reservation; no production or scoring change. Use process-local approvals in disposable shells because the original cleanup command conflicts with a shell deny rule. Both scopes used the participant's bounded Free-only authorization with unknown aggregate capacity. Preserve 273 as a derived baseline count and report the two observed dispatch totals separately. Accept the engineering fix on search, eligible offers and safe state. Keep the missing venue and all other blocks in the denominators. No inference qualification or organiser ruling.
+
 ### 23 Dec — Phase 5C corrections, evidence parent `a573754`
 
 **M4/M5, failure 6.** `ground` previously measured the whole string and checked unresolved limits even inside a recognized restaurant. Extract a short `from`/`at` name and optional branch number first. Keep adjacent exclusions, measurements, ambiguous negatives and unconsumed spice cues subject to the ordinary guards. Match the actual venue on eligible city menus. A blanket removal of “spice” would erase legitimate limits; a venue exception would fail unseen names. A missing eligible menu cannot establish closure or global absence. Keep description text out of decisions and approvals.

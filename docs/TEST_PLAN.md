@@ -129,6 +129,12 @@ Full checkpoint status is recorded in [feature status](FEATURE_STATUS.md). Hoste
 
 `node --test tests/hybrid-runtime.test.ts` exercises mock dispatch, reservation refusal, blocked advancement, quota, spend and invalid arguments, impossible gates, 12 routed cases and two deterministic baselines. The actual [three-call outcome](RUNTIME_QUALIFICATION.md) used the same frozen assertions with a real provider and stub tools. Stage 1 failed; never rerun it or reuse the reservation. The remaining nine inputs have offline coverage only. No database or end-to-end latency claim.
 
+## Phase 5C live acceptance · 24 Dec
+
+**PASSED** [targeted and complete regression](PHASE5C.md) on separate clean commits and fresh private builds (`.\evals\build.ps1`, both 17/17). `node --env-file=.env.test.local --test evals/run.ts` passed 1/1 per authorized scope, with no retry. Both reservations consumed. The earlier shell denial happened before reservation. No further live permission.
+
+Offline evidence review in the original workspace: `node test-results/phase5b-audit.mjs`, then `node test-results/phase5c-audit.mjs <full-source-commit>` separately for `4fd49c1` and `a0819e1` using the full hashes in the reports. The ignored review helper reads the original catalogue and private observations, checks assignment, schema separation, initialization, offer eligibility, actions, owner snapshots, counters, timings and dispositions, and compares the redacted reports including hashes. All 13 common rows match except elapsed time. This is a review of these observations, independent of the live scorer; it is not a general scoring oracle. Preserve the original baseline audit unchanged. See [all checks and limits](PHASE5C.md#complete-comparison).
+
 ## Phase 5C offline verification
 
 23 Dec, evidence commit `a573754` plus uncommitted corrections. [Live plan and authorization](PHASE5C.md). **PASSED** `npm test` 134/134 (121 existing + 13 new, zero skipped), `node --test tests/recommendation-acceptance.test.ts` 2/2, `npm run lint`, `npm run typecheck`, `.\evals\build.ps1` isolated production build 17/17 and `git diff --check`. Recommendation checks use synthetic inputs. **UNVERIFIED for these edits:** live SQL, HTTP/MCP, browser, hosted behavior and all new scenario outcomes. No external inference.

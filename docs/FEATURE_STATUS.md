@@ -1,6 +1,6 @@
 # Feature status
 
-23 Dec 2026: Phase 5C offline corrections awaiting acceptance. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5B results](PHASE5B_RESULTS.md).
+24 Dec 2026: Phase 5C engineering acceptance passed. Ready for Phase 5D planning. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [comparison](PHASE5C.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -10,7 +10,7 @@
 | M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0, all eight tools with fresh bearers, official Inspector CLI 2.20.0 discovery and menu |
 | M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
-| M6 Evals | Deterministic execution complete; organiser acceptance UNVERIFIED | [40/40 executed](PHASE5B_RESULTS.md), 33/40 strict passes, 66/75 assertion passes. No live AI claim. |
+| M6 Evals | Deterministic execution complete; organiser acceptance UNVERIFIED | [40/40 executed](PHASE5C.md), 33/40 strict passes, 67/75 assertion passes. No live AI claim. |
 | G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
 | G2 Preference memory | Planned | — |
 | G3 Live tracking | Planned | — |
@@ -20,9 +20,9 @@
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
 
-### Phase 5C — 23 Dec
+### Phase 5C — 24 Dec
 
-**PASSED offline:** [134/134 plus 2/2, lint, typecheck, isolated production build](TEST_PLAN.md#phase-5c-offline-verification). Corrections cover venue parsing, inventory explanations, eligible alternatives, clarification and consent regressions. The runner records diagnostic reasons and HTTP dispatches. **UNVERIFIED live:** [13 targeted cases and subsequent 40-case comparison](PHASE5C.md) require separate permissions. Historical evidence above applies to the earlier builds. Baseline committed locally as `a57375477d2b8d34f2f445ef6edbd7645abf5f40`; corrections uncommitted.
+**PASSED** [offline](TEST_PLAN.md#phase-5c-offline-verification) and [both live engineering gates](PHASE5C.md). Targeted 13/13, full 40/40. Case 6 now searches and offers verified alternatives. Seven task blocks and eight blocked assertions remain. Zero observed unauthorized effects. No browser, hosted or AI retest.
 
 ### Phase 5B — 23 Dec
 
