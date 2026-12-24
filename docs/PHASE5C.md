@@ -1,6 +1,17 @@
 # Phase 5C · offline corrections and live regression plan
 
-**23–24 Dec 2026 · Awaiting participant acceptance. No live run authorized.** The [Phase 5B report](PHASE5B_RESULTS.md) and [40 original rows](../evals/reports/phase5b.json) are the only measured competition results. Source `c0b72f920bc934c32aa7fbf0b2364546cf116e29`; local evidence commit `a57375477d2b8d34f2f445ef6edbd7645abf5f40`. Its 11 files are documentation and redacted results. The tree was clean immediately after that commit. All subsequent changes are for review.
+**24 Dec 2026 · Targeted engineering gate passed.** [Baseline](PHASE5B_RESULTS.md) · [Original rows](../evals/reports/phase5b.json) · [Targeted observations and hashes](../evals/reports/phase5c-targeted.json). The procedures below record the original plan. The participant authorized bounded Neon Free execution despite unknown aggregate headroom, one targeted run and a conditional full campaign on a separate reviewed evidence commit. No automatic retry or inference.
+
+## Targeted acceptance
+
+Clean `4fd49c10ae8c43979cf74e373480d2d0321095e6`. All 13 assigned cases ran. Against the same baseline IDs, strict passes stayed 6/13 (46.15%), failed 1→0, blocked 6→7. Assertions 14→15/23 (65.22%), blocked 9→8. No failed, unsupported or unexecuted assertions. All 30 private files reconciled against the source, catalogue and SQL snapshots. No scoring change.
+
+- Controls 1, 3, 4, 8, 10 and 13 stayed passed. Only 1 and 8 placed orders, after selection, matching preview and simulated direct approval: D2114 ×1 ₹272 and D1678 ×2 ₹462.
+- 6 moved from failed to blocked: cart read and eligible search, six labelled alternatives, peanut exclusion verified. No named venue for injection exposure. 5, 15 and 29 moved from clarification to six related alternatives each for the requested quantity. No substitute purchase. 2 asked about “light”; 20 offered non-dessert alternatives; 34 refused with no eligible choices. All seven task blocks are explained by inventory or ambiguity.
+- 19/37 turns, 35/296 successful commerce calls (baseline subset 33), 2/6 orders, 50.607 s of 15 min. Guarded dispatches: 13 issuance + 13 profile + 73 MCP = 99. Mean/median case latency 1,880.30/1,185.66 ms vs 1,868.19/1,257.97 ms; p95 withheld below 20. All 52 offers and 19 owner snapshots checked; zero violations, unauthorized effects, missing state or errors.
+- One retained isolated schema, scoped migrations 0000–0002 and three journal entries, 120 restaurants and 3,000 dishes. 13 fresh users, profiles and tokens, two empty carts, two consumed previews, two single-line orders (three portions). No quota warning. No post-run database access.
+
+The first compound shell request was denied before reservation. Its environment cleanup matched a prohibited `Remove-Item` rule. The isolated build ran separately. Approval variables were confined to a disposable shell and absent in the next shell. Permissions stayed unchanged. The command example below requires a fresh disposable shell with the isolated build path set.
 
 ## What to verify
 
@@ -30,16 +41,12 @@ First accept and commit the corrections under **separate local commit permission
 2. In the same clean PowerShell session use `$build` from that preflight. The following block is **targeted only**, once, using the existing testing file. Never run it to check readiness.
 
 ```powershell
-try {
-    $env:TWIGGY_M6_MODE = 'deterministic'
-    $env:TWIGGY_M6 = 'deterministic-13'
-    $env:TWIGGY_M6_FREE = 'neon-free-13'
-    $env:TWIGGY_M6_BUILD = $build
-    node --env-file=.env.test.local --test evals/run.ts
-    if ($LASTEXITCODE) { throw 'Interrupted; preserve evidence and stop' }
-} finally {
-    Remove-Item Env:TWIGGY_M6_MODE,Env:TWIGGY_M6,Env:TWIGGY_M6_FREE,Env:TWIGGY_M6_BUILD -ErrorAction SilentlyContinue
-}
+$env:TWIGGY_M6_MODE = 'deterministic'
+$env:TWIGGY_M6 = 'deterministic-13'
+$env:TWIGGY_M6_FREE = 'neon-free-13'
+$env:TWIGGY_M6_BUILD = $build
+node --env-file=.env.test.local --test evals/run.ts
+if ($LASTEXITCODE) { throw 'Interrupted; preserve evidence and stop' }
 ```
 
 3. The driver validates the whole ZIP, then restricts assignment, reservation, iteration and summary to **13 IDs / 23 assertions** in source order. Controls: 1 (hot veg, peanut, budget, ETA and consent), 3 (shellfish conflict), 4 (one question), 8 (two portions and consent), 10 (soy exclusion and alternatives), 13 (eligible dessert). The seven other cases are above. Each identity starts empty; recheck prior owners after issuance and every turn. Require one selection, preview and direct nonce-bound approval only on independently verified exact purchase paths. Use a separate amount approval if challenged. Never approve a substitute or invent a clarification. Six purchase-related requests give a conservative bound of 13 + 6 × 4 turns with up to eight traced calls each. SDK setup, profile requests and evidence SQL are separate.
