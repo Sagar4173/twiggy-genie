@@ -2,6 +2,10 @@
 
 **Engineering and safety gates PASSED. Publication and hosting remain on hold.** The single authorization for `1f3a930e14d8a3a36a2b8507e45c80f1654601a9` is consumed. [Redacted case ledger](../evals/reports/release.json) · [Phase 5C full baseline](../evals/reports/phase5c-complete.json) · [Participant launch checklist](LAUNCH.md).
 
+**Signed-in AI release hold · 25 Dec:** [Original preflight stopped before reservation](RUNTIME_QUALIFICATION.md#original-signed-in-integration-preflight--25-dec-2026). The frozen runner required incompatible first dishes after the Hinglish decision. [Correction and conditional authorization](RUNTIME_QUALIFICATION.md#corrected-signed-in-integration-authorization) cover the private runner only. Deterministic results below are unchanged. Keep public inference disabled.
+
+Before any hosted activation, require a separately reviewed and qualified signed-in path. Confirm processing rights, disclose Groq processing and obtain opt-in before sending only the bounded excerpt and axes. Verify Free-only limits, ZDR, retention and log redaction; isolate the scoped key on the server. Test shared SQL admission under concurrency and failure (2 per owner and 6 global per 86,400 s window, one global slot per 70 s, 5,632 tokens reserved per attempt, no refunds). Check actual dispatch spacing, HTTPS, cookies, streaming, ingress limits, remote MCP and rollback. Enable only through a separately approved server change; retain local decisions or clarification on refusal, quota exhaustion or provider failure, with no paid fallback.
+
 ## Comparison
 
 | Measure | Phase 5C `a0819e1` | Release `1f3a930` |
