@@ -1,6 +1,6 @@
 # Feature status
 
-25 Dec 2026: [Phase 5F consolidated acceptance](PHASE5F.md) **PASSED** offline and on one isolated Neon Free loopback run (32/32). Live product coverage, unverified device/accessibility items, retained schema and deployment preparation are recorded there. Release candidate prepared locally; not published or deployed. Public inference remains disabled. See [Phase 5E handoff](PHASE5E.md), [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5C comparison](PHASE5C.md).
+25 Dec 2026: **[Private trade-off qualification](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026) PASSED for synthetic preference interpretation only (6/6, 3/3 opposing pairs, 3 improvements over stronger local rules).** Authorization consumed; zero database connections or retries. Public inference remains disabled and all 28 historical attempts plus the failed 0/2 personalization remain preserved. Signed-in integration and hosted use are unverified. Also: [Phase 5F consolidated acceptance](PHASE5F.md) **PASSED** offline and on one isolated Neon Free loopback run (32/32). Release candidate prepared locally; not published or deployed. See [Phase 5E handoff](PHASE5E.md), [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5C comparison](PHASE5C.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -8,7 +8,7 @@
 | Catalogue foundation | PASSED | Development import rechecked; testing schemas verified repeat seed, source equality, invalid FK and price rejection. |
 | M2 Commerce API and simulator | PASSED in testing | Authenticated REST discovery, edits, ETA, placement, tracking and cancellation on Neon |
 | M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0 both protocol modes, all eight tools with fresh bearers in 32/32 Phase 5F run; historical Inspector CLI 2.20.0 discovery and menu |
-| M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
+| M4 Genie agent | Engineering PASSED; historical personalization FAILED (0/2); private synthetic trade-off PASSED (6/6) | [Two valid occasion comparisons, zero improved picks](RUNTIME_QUALIFICATION.md#bounded-recommendation-acceptance--23-dec-2026); [six synthetic priority decisions, three improvements over stronger local rules](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off; signed-in model integration unverified. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
 | M6 Evals | Deterministic release regression complete; organiser acceptance UNVERIFIED | [40/40 executed](RELEASE.md), 33/40 strict passes, 67/75 assertion passes. Same outcomes as Phase 5C. No live AI claim. |
 | G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
@@ -20,9 +20,13 @@
 | Bonus group ordering | Conditional | — |
 | Public repo and deployment | UNVERIFIED | Release candidate committed locally; no publication, account change or deployment performed. Procedure in [deployment](DEPLOYMENT.md). |
 
+### Private trade-off qualification — 25 Dec
+
+**PASSED for synthetic preference interpretation only; authorization consumed.** Six Groq `openai/gpt-oss-120b` requests completed (6/6 HTTP 200, model matched), six accepted decisions correct, all three opposing pairs reversed and cases 2, 4 and 6 improved on the stronger deterministic baseline. 1,398 input + 426 output = 1,824 tokens, mean 642.06 ms. All 12 projected catalogue rows and rendered comparisons independently audited; zero hard-constraint losses and zero observed unauthorized actions. Source freeze `68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c` and 26-file evidence hash `2cab63e6…` matched. No database, retries, probes, fallback, public activation, commit, push or deployment; ₹0 additional spending under confirmed Free controls. Exact remaining capacity and post-run billing unverified. **UNVERIFIED:** signed-in model integration, real filtering/allergy/order enforcement with inference, generalization beyond six prompts and hosted operation. [Full evidence and separate integration proposal](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026).
+
 ### Phase 5F consolidated acceptance — 25 Dec
 
-**PASSED offline:** 158/158 tests, separate recommendation harness 2/2, 840/840 restaurant-name variants, dataset audit and ZIP SHA-256 unchanged, lint, typecheck, `git diff --check`, credential-free isolated production build (17/17), project-root build (17/17) and mocked Chrome shell with 26 reviewed captures. Frozen private trade-off digest `68078f1e…` unchanged; zero provider requests.
+**PASSED offline:** 158/158 tests, separate recommendation harness 2/2, 840/840 restaurant-name variants, dataset audit and ZIP SHA-256 unchanged, lint, typecheck, `git diff --check`, credential-free isolated production build (17/17), project-root build (17/17) and mocked Chrome shell with 26 reviewed captures. Frozen private trade-off digest `68078f1e…` unchanged; zero provider requests at that checkpoint (the separate run recorded above occurred afterward).
 
 **PASSED live once on loopback Neon testing:** `npm run test:cloud` 32/32 in 325.246 s (7 foundation, 10 REST commerce, 8 authenticated external MCP, 6 signed-in Genie chat, 1 Chrome), zero skipped or failed. Schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, reuse or cleanup. Two seed passes (120/3,000) and five-token checker passed. Reviewed four private captures and sanitized `turns.jsonl` (52 local turns, 86 tool calls across all eight tools; no confirmation IDs or raw shopper data). Verified authenticated signup/profile persistence, evaluator token issuance, external SDK 2.6.0 initialization in both protocol modes, all eight tools, missing/foreign/expired bearer denial, owner isolation, stale/duplicate approvals, transactional placement, tracking and cancellation.
 

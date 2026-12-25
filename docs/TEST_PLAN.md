@@ -4,6 +4,10 @@
 
 25 Dec 2026 · [Release review and offline audit](RELEASE.md) · [40-case ledger](../evals/reports/release.json). Clean `1f3a930`, 1/1 deterministic driver passed, 33 passed tasks, 7 blocked, zero failed; 67/75 assertions passed, 8 blocked. All 84 private records reconciled. No further run authorized.
 
+## Private trade-off qualification
+
+25 Dec 2026 · [evidence, guard review and separate integration proposal](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026) · authorization consumed. Six private Groq `openai/gpt-oss-120b` requests completed and all six were accepted on supported synthetic priorities; 3/3 opposing pairs reversed and 3 cases (2, 4, 6) improved on stronger deterministic rules. 1,824 tokens; all 12 catalogue rows and comparisons independently verified; zero constraint losses or observed unauthorized actions. 26-file evidence hash retained; zero DB, retries, probes, fallback or public inference. All 28 historical attempts preserved.
+
 ## Phase 5F consolidated acceptance
 
 25 Dec 2026. Offline gates from the reviewed tree (`5719a9c` plus 43 Phase 5E entries): `npm test` 158/158, `node --test tests/recommendation-acceptance.test.ts` 2/2, 840/840 restaurant-name variants, `python scripts/audit_dataset.py` matching the original ZIP SHA-256 `c05d33d4…`, `npm run lint`, `npm run typecheck`, `git -c core.safecrlf=false diff --check`, `.\evals\build.ps1` (isolated credential-free build 17/17), `node tests/shell.browser.ts "<isolated-dir>"` (mock Chrome passed; 26 captures reviewed) and project-root `npm run build` (17/17). Frozen trade-off digest unchanged; no provider call.
@@ -20,7 +24,7 @@ One authorized `npm run test:cloud` ran once from the project root using the pin
 
 Use a credential-free project shell. Run `npm test`, `node --test tests/recommendation-acceptance.test.ts`, `npm run lint`, `npm run typecheck`, then `.\evals\build.ps1`. Pass its output directory to `node tests/shell.browser.ts "<build-directory>"`. This test runs Chrome on loopback, supplies synthetic responses for the profile, cart and chat APIs, blocks other API requests, and writes private captures to `test-results/phase5e-shell/`. Inspect the rendered files at all breakpoints. This does not exercise authentication, SQL or external inference.
 
-The [six-case private gate](PHASE5E.md#frozen-private-acceptance--not-run) requires separate approval. Its standalone runner is excluded from all ordinary checks. Retain the reservation after any attempt, including failures. The official evaluation and historical recommendation evidence are independent. The frozen digest was rechecked during Phase 5F (`68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c`) and remains unscored with zero model attempts.
+The [six-case private gate](PHASE5E.md#frozen-private-acceptance--passed-25-dec-authorization-consumed) required separate approval. Its standalone runner is excluded from all ordinary checks. Retain the reservation after any attempt, including failures. The official evaluation and historical recommendation evidence are independent. At the Phase 5F checkpoint the frozen digest `68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c` matched and the campaign was unscored with zero attempts. The separately authorized run on 25 Dec afterward completed 6/6 and consumed the authorization; do not rerun or clear the retained reservation ([qualification evidence](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026)).
 
 ## Testing layers
 

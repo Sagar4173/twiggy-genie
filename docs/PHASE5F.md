@@ -1,6 +1,6 @@
 # Phase 5F · Consolidated acceptance and release preparation
 
-**Status: consolidated acceptance PASSED on 25 Dec 2026. Release candidate prepared locally; nothing published or deployed.** Public inference stayed off in code and in every command (`GENIE_INFERENCE=off` forced by the live harness). Zero provider requests, paid actions, pushes, deployments, database resets or external account changes. ₹0 additional spending preserved.
+**Status: consolidated acceptance PASSED on 25 Dec 2026. Release candidate prepared locally; nothing published or deployed.** Public inference stayed off in code and in every command (`GENIE_INFERENCE=off` forced by the live harness). Zero provider requests, paid actions, pushes, deployments, database resets or external account changes at this checkpoint. ₹0 additional spending preserved. **Follow-up 25 Dec:** the separate private six-case trade-off qualification later passed 6/6 for synthetic preference interpretation, consuming that authorization; see [evidence](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026). Public inference remains disabled; signed-in model integration and hosting remain unverified.
 
 Reviewed tree: HEAD `5719a9c` plus the 43 uncommitted entries from Phase 5E A–E (23 modified, 20 untracked), subsequently committed locally as the Phase 5F release candidate. Environment: Windows, Node v26.14.0, Python 3.12.10, Next.js 16.5.3, installed Chrome, PostgreSQL 19.0 on the pinned Neon Free testing branch. Commands ran in a clean PowerShell shell without inherited `TWIGGY_ENV`, `VERCEL_*`, `TWIGGY_TEST_RUN`, `PGOPTIONS`, `DB_WRITE_CONFIRM`, `DATABASE_URL` or `TEST_DATABASE_URL`.
 
@@ -92,7 +92,7 @@ Consolidated offline and loopback-Neon engineering acceptance passed. No release
 - Free-tier eligibility and capacity (Vercel Hobby and Neon Free) must be independently checked in the participant's dashboards before deployment; aggregate usage of retained schemas is unmeasured here.
 - Authenticated external MCP and product smoke checks on the public host have not run.
 - Real speech/device/screen-reader acceptance remains unverified; full accessibility audit remains incomplete.
-- Public inference remains disabled and the historical M4 personalization gate remains FAILED (0/2 improved choices). The frozen private trade-off campaign remains unscored; no provider call is authorized.
+- Public inference remains disabled and the historical M4 personalization gate remains FAILED (0/2 improved choices). At this checkpoint the frozen private trade-off campaign was unscored; its separately authorized 25 Dec run later passed 6/6 for synthetic preference interpretation only and consumed that authorization ([results](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026)). No public provider call or signed-in model integration is authorized.
 - Organiser acceptance of the deterministic 40-scenario evidence remains unverified. `npm run test:cloud` must never be run against a deployed target.
 
 ## 5. Deployment preparation (not authorized, not executed)

@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md), Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md) · [Phase 5F acceptance](docs/PHASE5F.md).
+India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md), Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled. A separate private six-case synthetic preference gate passed 6/6; signed-in integration and public activation remain unauthorized. All 28 historical attempts and the failed 0/2 personalization result are preserved. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md) · [Phase 5F acceptance](docs/PHASE5F.md) · [Trade-off qualification](docs/RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026).
 
 Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
 
@@ -48,11 +48,11 @@ Common Hinglish phrases such as “teekha veg khana ₹300 ke andar, bina moongp
 
 ### Optional inference and comparison
 
-No external inference is required for the local workflow or tests. **All synthetic campaigns are closed; no primary or backup qualified.** See [runtime evidence](docs/RUNTIME_QUALIFICATION.md#primary-requalification). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
+No external inference is required for the local workflow or tests. **The separate private six-case synthetic preference screen passed 6/6 (3/3 opposing pairs, 3 improvements over the stronger local rules); public inference remains off and signed-in integration is not authorized.** The historical comparison/occasion gate remains **FAILED (0/2 improved picks)**; all 28 prior attempts are preserved. See [runtime evidence](docs/RUNTIME_QUALIFICATION.md). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
 
 Literal searches now fall back to a unique eligible dish label with reordered words or changed spacing. Ask for “something light” to clarify spice; the catalogue has no nutrition data. Known unavailable cuisines can return explicitly labeled alternatives.
 
-`node --test tests/practical.test.ts tests/evaluation.test.ts` demonstrates comparison and scoring with **mocks**. Code checks the claimed advantage, then retains the displayed ID order for the user's selection. The [two genuine private comparisons](docs/RUNTIME_QUALIFICATION.md) produced true numeric explanations and kept the local leaders. Both failed the original usefulness criteria. Travel and sharing personalization remain unproven. [Architecture](ARCHITECTURE.md#what-an-occasion-can-change) · [Rubric and internal choices](docs/COMPETITION.md#engineering-review-23-dec). Public chat stays local, including under legacy OpenRouter settings. Never expose credentials to the browser, logs, source control or chat.
+`node --test tests/practical.test.ts tests/evaluation.test.ts` demonstrates comparison and scoring with **mocks**. Code checks the claimed advantage, then retains the displayed ID order for the user's selection. The [two genuine private occasion comparisons](docs/RUNTIME_QUALIFICATION.md) produced true numeric explanations and kept the local leaders; both failed those original usefulness criteria. Travel and sharing personalization remain unproven. The separate private trade-off screen passed six synthetic priority labels and is not signed-in integration. [Architecture](ARCHITECTURE.md#what-an-occasion-can-change) · [Rubric and internal choices](docs/COMPETITION.md#engineering-review-23-dec). Public chat stays local, including under legacy OpenRouter settings. Never expose credentials to the browser, logs, source control or chat.
 
 ## Offline checks (no database)
 
