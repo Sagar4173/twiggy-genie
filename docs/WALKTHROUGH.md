@@ -1,5 +1,7 @@
 # 20-minute walkthrough preparation
 
+Use the [final ledger](../evals/reports/release.json) for current results in the four-minute segment below. [Release comparison](RELEASE.md): unchanged 33/40 strict passes and 67/75 checks, 1.26 s median and 6.45 s p95. Explain that all four purchases took longer and seven safe responses still left tasks blocked. Keep Phase 5B's case 6 failure and the private 0/2 personalization result visible.
+
 Every evening, explain the code you implemented without looking at notes. Use an actual request trace and inspect the implementation together.
 
 ## Phase 5E · Two-minute bonus demonstration

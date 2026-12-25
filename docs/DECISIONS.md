@@ -1,5 +1,9 @@
 # Engineering decision log
 
+### 25 Dec — Release checkpoint
+
+Accept the [deterministic regression](RELEASE.md) for the unchanged candidate. Preserve the seven blocked tasks and report the slower checkouts. The participant's bounded Free-only permission covered one testing run with unmeasured aggregate capacity. Public traffic needs independent eligibility, capacity, ingress and hosted verification. Keep inference disabled and preserve the failed personalization result. [Participant actions](LAUNCH.md).
+
 ### 25 Dec — Phase 5E Stage E
 
 Keep Hinglish phrase handling separate from direct approvals. Reuse profile edits and the owner’s last delivered receipt with a fresh item check. Avoid inferred safety preferences or a new history store. Gate the microphone on explicit activation and browser-reported local support; keep text available if the pack is missing. Restrict playback to derived summaries. This sacrifices device coverage and unrestricted wording to avoid remote speech, recording storage and accidental checkout. No new migrations or configuration. [Release gates](PHASE5F.md).

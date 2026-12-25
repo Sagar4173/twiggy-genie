@@ -1,10 +1,14 @@
 # Evaluation and verification
 
+## Final release regression
+
+25 Dec 2026 · [Release review and offline audit](RELEASE.md) · [40-case ledger](../evals/reports/release.json). Clean `1f3a930`, 1/1 deterministic driver passed, 33 passed tasks, 7 blocked, zero failed; 67/75 assertions passed, 8 blocked. All 84 private records reconciled. No further run authorized.
+
 ## Phase 5F consolidated acceptance
 
 25 Dec 2026. Offline gates from the reviewed tree (`5719a9c` plus 43 Phase 5E entries): `npm test` 158/158, `node --test tests/recommendation-acceptance.test.ts` 2/2, 840/840 restaurant-name variants, `python scripts/audit_dataset.py` matching the original ZIP SHA-256 `c05d33d4…`, `npm run lint`, `npm run typecheck`, `git -c core.safecrlf=false diff --check`, `.\evals\build.ps1` (isolated credential-free build 17/17), `node tests/shell.browser.ts "<isolated-dir>"` (mock Chrome passed; 26 captures reviewed) and project-root `npm run build` (17/17). Frozen trade-off digest unchanged; no provider call.
 
-One authorized `npm run test:cloud` ran once from the project root using the pinned testing configuration (`twiggy_test` on `twiggy_testing`, verified TLS, three protected exclusions): **32/32 passed in 325.246 s**, zero failed/skipped/cancelled. Breakdown: 7 foundation, 10 REST commerce, 8 external MCP, 6 signed-in chat, 1 Chrome. Claimed schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, drop or reuse. `test-results/<schema>/` contains four reviewed private captures and sanitized `turns.jsonl` (52 local chat turns, 86 tool calls across all eight tools; no raw text, tokens, addresses or nonce fields). Coverage limitations and unverified physical-device/accessibility/hosting items are listed in [Phase 5F](PHASE5F.md#3-product-acceptance-coverage). The prepared final 40-scenario release regression authorization is in [Phase 5F](PHASE5F.md#6-prepared-final-40-scenario-release-regression-authorization-not-executed) and was not executed.
+One authorized `npm run test:cloud` ran once from the project root using the pinned testing configuration (`twiggy_test` on `twiggy_testing`, verified TLS, three protected exclusions): **32/32 passed in 325.246 s**, zero failed/skipped/cancelled. Breakdown: 7 foundation, 10 REST commerce, 8 external MCP, 6 signed-in chat, 1 Chrome. Claimed schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, drop or reuse. `test-results/<schema>/` contains four reviewed private captures and sanitized `turns.jsonl` (52 local chat turns, 86 tool calls across all eight tools; no raw text, tokens, addresses or nonce fields). Coverage limitations and unverified physical-device/accessibility/hosting items are listed in [Phase 5F](PHASE5F.md#3-product-acceptance-coverage). The separate final regression is recorded above.
 
 ## Phase 5E Stage E
 

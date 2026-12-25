@@ -10,7 +10,7 @@
 | M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0 both protocol modes, all eight tools with fresh bearers in 32/32 Phase 5F run; historical Inspector CLI 2.20.0 discovery and menu |
 | M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
-| M6 Evals | Deterministic execution complete; organiser acceptance UNVERIFIED | [40/40 executed](PHASE5C.md), 33/40 strict passes, 67/75 assertion passes. No live AI claim. |
+| M6 Evals | Deterministic release regression complete; organiser acceptance UNVERIFIED | [40/40 executed](RELEASE.md), 33/40 strict passes, 67/75 assertion passes. Same outcomes as Phase 5C. No live AI claim. |
 | G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
 | G2 Preference memory | Partial | Explicit saved profile, temporary filters and customer-initiated lookup from the latest receipt if delivered. No inferred taste profile. |
 | G3 Live tracking | Partial | Manual refresh and timeline. No push stream. |
@@ -26,7 +26,7 @@
 
 **PASSED live once on loopback Neon testing:** `npm run test:cloud` 32/32 in 325.246 s (7 foundation, 10 REST commerce, 8 authenticated external MCP, 6 signed-in Genie chat, 1 Chrome), zero skipped or failed. Schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, reuse or cleanup. Two seed passes (120/3,000) and five-token checker passed. Reviewed four private captures and sanitized `turns.jsonl` (52 local turns, 86 tool calls across all eight tools; no confirmation IDs or raw shopper data). Verified authenticated signup/profile persistence, evaluator token issuance, external SDK 2.6.0 initialization in both protocol modes, all eight tools, missing/foreign/expired bearer denial, owner isolation, stale/duplicate approvals, transactional placement, tracking and cancellation.
 
-**UNVERIFIED:** hosted HTTPS, public `/mcp`, cold wake, free-tier aggregate capacity, live browser interruption/cancel/recheck paths, physical microphone/speech, real devices, screen readers, 200% zoom and full accessibility audit. Organiser acceptance unverified. See [Phase 5F](PHASE5F.md) for the workflow matrix and prepared (not executed) deployment and 40-scenario authorization.
+**UNVERIFIED:** hosted HTTPS, public `/mcp`, cold wake, free-tier aggregate capacity, live browser interruption/cancel/recheck paths, physical microphone/speech, real devices, screen readers, 200% zoom and full accessibility audit. Organiser acceptance unverified. See [Phase 5F](PHASE5F.md) for the workflow matrix and [launch checklist](LAUNCH.md) for participant actions. The separate [release regression](RELEASE.md) authorization is consumed.
 
 ### Phase 5E Stage E — 25 Dec
 

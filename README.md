@@ -14,6 +14,10 @@ Compare dishes side by side and choose quantities by dish ID. On phones, open th
 
 ## M6 · Original competition scenarios in deterministic application mode
 
+**25 Dec 2026 · Final release candidate `1f3a930`.** [All 40 scenarios and 75 assertions](evals/reports/release.json) ran once using the original ZIP, deterministic controller, authenticated loopback HTTP/MCP and isolated Neon Free testing. **33/40 passed (82.5%), 0 failed, 7 blocked; 67/75 assertions passed (89.33%), 8 blocked.** No observed violations or unauthorized effects in 40 cases; 0/154 unsafe offers. Four simulated purchases after shopper approval. 91/91 commerce calls succeeded (2.275/case), 275 HTTP dispatches. Summed controller turns per scenario: mean 1,695 ms, median 1,262 ms, nearest-rank p95 6,452 ms. All outcomes matched Phase 5C; all four checkouts were slower. Zero inference requests or paid actions; billed cost and aggregate resource use unverified. [Comparison, timings and blocked cases](docs/RELEASE.md) · [Launch checklist](docs/LAUNCH.md). Public hosting and organiser acceptance remain unverified. Live AI personalization remains **FAILED (0/2)**.
+
+### Phase 5C comparison baseline
+
 24 Dec 2026, `a0819e1`. [All 40 corrected cases](evals/reports/phase5c-complete.json) ran through the production controller, authenticated loopback HTTP, real MCP and isolated Neon. **33/40 strict passes (82.5%), 7 blocked, 0 failed; 67/75 assertions passed (89.33%), 8 blocked.** Zero observed violations in 40 cases or unsafe offers among 154. Four simulated orders after explicit shopper approval. 275 guarded HTTP dispatches, 91 successful commerce calls (2.275/case), zero tool errors. Summed turn latency: mean 1,665 ms, median 1,279 ms, p95 6,257 ms. Zero inference requests or paid actions; Neon Free, actual billing and aggregate resource usage unverified. [Measurement scope and blockers](docs/PHASE5C.md). Organiser acceptance remains unverified.
 
 ### Historical Phase 5B baseline

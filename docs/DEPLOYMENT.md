@@ -1,5 +1,7 @@
 # Zero-additional-cost deployment
 
+**Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. Hosting eligibility, ingress controls, public uptime and available capacity remain unverified. Use only existing approved database targets. No new branch, database, account change, push or deployment is authorized.
+
 ## Phase 5F release candidate preparation (not deployed or authorized)
 
 **Status: prepared only.** The reviewed Phase 5F release candidate passed offline gates and one isolated Neon Free loopback run (32/32), including Chrome, REST, signed-in chat and external MCP. No hosting account, Vercel project, domain, environment variable or production database was touched. Complete the checks below only after separate explicit publication authorization.
@@ -30,13 +32,20 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 
 Run once from a trusted machine with the audited private ZIP at `data/twiggy_genie_v1.zip` and installed dependencies. Do not use Vercel builds or running functions for maintenance.
 
-1. Individually verify the intended production Neon endpoint, branch, database and owner role; check free capacity and confirm no other writes. Verify the ZIP SHA-256 is `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
-2. In an isolated shell with no inherited `VERCEL*`, `PGOPTIONS`, `TEST_*` or `TWIGGY_TEST_RUN`, provide process-only or a temporary ignored file (for example `.env.production-init.local`, deleted after use, never committed) containing: `TWIGGY_ENV=production`, pooled `DATABASE_URL` for `twiggy_production`, direct `DATABASE_DIRECT_URL` for the same endpoint/database, and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
+1. Individually verify the existing production Neon endpoint, branch, database and owner role; check free capacity and confirm no other writes. Verify `Get-FileHash data/twiggy_genie_v1.zip` gives SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
+2. In an isolated shell with no inherited `VERCEL*`, `PG*`, `TEST_*`, `TWIGGY_*`, `DATABASE_*`, `DB_WRITE_CONFIRM` or Node overrides, use a temporary ignored `.env.production-init.local` (deleted after use, never committed) containing only `TWIGGY_ENV=production`, pooled runtime `DATABASE_URL` for `twiggy_production`, direct owner `DATABASE_DIRECT_URL` for the same endpoint/database (both `sslmode=verify-full`), and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
 3. Run the reviewed CLI once each (not via a hosting build):
 
 ```powershell
 node --env-file=.env.production-init.local scripts/database.ts migrate
+if ($LASTEXITCODE) { throw 'Stop and inspect migration state' }
+```
+
+Stop here to verify the intended database, the three journal entries and empty application tables. Only then initialize the catalogue:
+
+```powershell
 node --env-file=.env.production-init.local scripts/database.ts seed
+if ($LASTEXITCODE) { throw 'Stop and inspect catalogue state' }
 ```
 
 4. Verify three scoped journal entries, no drift, 120 restaurants and 3,000 dishes matching the source, and empty users/profiles/tokens/carts/orders before launch. Remove the temporary file and maintenance variables, then confirm a fresh process refuses maintenance. Never reset, drop, truncate or reseed a live production database without separate authorization; never seed from deployment.
@@ -48,16 +57,16 @@ Record the deployed URL, full commit and timestamp. Verify from outside the host
 - `GET /` over HTTPS with the canonical origin; TLS certificate valid, login/signup renders, no deployment protection on the public production link while app authentication remains enabled.
 - Signup, logout, login, profile save and reload; secure, HttpOnly, same-origin session cookie over HTTPS; CSRF/origin checks; two synthetic shoppers cannot see each other's carts, previews or orders.
 - Signed-in chat returns streamed NDJSON progress and final reply, respects diet/allergen/city restrictions, requires direct approval plus the second amount step above the saved budget or ₹2,000, and maps to the eight MCP tools.
-- `POST /api/eval/token` without login returns an opaque bearer; missing, malformed, expired, revoked and foreign bearer requests are rejected.
+- `POST /api/eval/token` without login returns an opaque bearer. Missing, malformed, expired and revoked credentials must fail on `/mcp`. A valid second bearer has its own account; attempts to use another owner's confirmations and orders must fail.
 - Cold wake after idle, no redirect or intermediary caching on `/mcp`, no timeouts on the bounded flow, and phone/desktop layout at 375 px and 1280 px.
 - **Authenticated external MCP over HTTPS:** using a real external client with `@modelcontextprotocol/client` 2.6.0 against the canonical origin, obtain a fresh bearer from `POST /api/eval/token`, initialize in both supported protocol eras, list the eight tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`), call discovery/menu/cart/preview/order/tracking/cancellation with synthetic data, verify explicit consent and second-approval behavior, and confirm wrong Origin and foreign/expired tokens fail. Never run `npm run test:cloud`, `npm run test:integration`, `npm run test:browser` or any `.env.test.local` credentials against a deployed target.
 
 ### 5. Rollback
 
-1. Before deployment, record the current production deployment ID/URL and previous release commit in the participant's notes. Keep the prior deployment available.
-2. If deployment fails verification, promote the previous Vercel deployment or redeploy the prior commit, verify `/`, login and `/mcp`, and leave the database untouched. Migrations `0000`–`0002` are additive and forward-compatible with the prior application revision.
-3. Stop checkout/write traffic while investigating. Do not automatically down-migrate, reset, drop, truncate or reseed. If data loss or corruption is suspected, preserve logs and contact the participant for a specifically approved Neon recovery; no cleanup or deletion by prefix.
-4. Record the incident, affected synthetic accounts, timings and next action; re-run offline gates and the separately authorized final 40-scenario regression ([Phase 5F §6](PHASE5F.md#6-prepared-final-40-scenario-release-regression-authorization-not-executed)) before re-deploying material fixes.
+1. Before deployment, record the current production deployment ID/URL and previous release commit if available. Establish how to block traffic on first launch.
+2. If deployment fails verification, stop traffic and preserve redacted diagnostics. Restore only a previously verified compatible deployment or commit, then verify `/`, login, token issuance and `/mcp`. Without a known good revision keep the app offline.
+3. Leave the database intact. Do not automatically down-migrate, reset, drop, truncate or reseed. Suspected data loss or corruption requires a specifically approved recovery.
+4. Record the incident, timings and next action. Re-run offline gates for material fixes. [Phase 5F §6](PHASE5F.md#6-final-40-scenario-release-regression-authorization-consumed) is consumed; any future live regression needs a new reviewed commit and separate authorization.
 
 ## GitHub-connected Vercel: Phase 1 configuration (not deployed)
 
@@ -83,7 +92,11 @@ Use independent Neon branches, endpoints, databases and credentials. Initialize 
 - `/mcp` runs in the same Node app using the official SDK 2.6.0. After separate deployment authorization, verify the canonical HTTPS endpoint from outside the app, with a fresh evaluator token, both protocol eras, `Authorization` and `Mcp-*` forwarding, no redirect or intermediary caching, legacy SSE delivery, cold starts and pool limits. Verify the [ingress checklist](SECURITY.md#mcp-trust-boundary). Loopback results do not establish these properties.
 - No paid model billing or auto-recharge. Actual availability must be tested before declaring ready.
 
-## Candidate model providers
+## Historical planning notes · inactive
+
+The following model options and early deployment ideas predate the release. They are outside the launch procedure. Public inference stays disabled. Use the [current checklist](LAUNCH.md).
+
+### Candidate model providers
 
 | Provider | Published free limits checked 21 Dec 2026 | Action |
 |---|---|---|
@@ -97,18 +110,18 @@ Benchmark a small representative set including simple recommendation, multi-turn
 ChatGPT Plus in OpenCode is for coding assistance; deployed API billing is separate. https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform
 Check legitimate promo credits or student benefits if eligible, without relying on credits that expire. https://education.github.com/pack
 
-## Deploy early
+### Deploy early (historical)
 
 1. Create the public repo under your account after brief unlock; push genuine code with no raw secrets, ignored raw data if necessary.
 2. Set up isolated Neon targets and explicitly initialize the intended application databases as described above. Only the test harness initializes run schemas in `twiggy_testing`.
 3. Import repo into Vercel, set server-only configuration variables in dashboard, deploy. Verify no deployment protection on the public production link, while retaining app authentication.
 4. Run deployed route checks for POST /api/eval/token, MCP initialization/list/call over Streamable HTTP, signup, login and ownership isolation.
 5. Test one end-to-end chat and external MCP workflow against the live host. Check remote client headers, CORS if relevant, cold start and timeout.
-6. Test order-status SSE reconnection and polling fallback. Persistent data must survive server restarts.
+6. Check manual order-status refresh and persistence across server restarts. Order-status push remains unimplemented.
 7. Check production in incognito and mobile viewport. Verify deployment doesn't depend on laptop or local tunnel. Record production URL, commit and test timestamp.
-8. Monitor usage for January; run a small health check periodically without defeating free-plan sleep or creating excessive traffic. Watch cold starts, quota and runtime errors. Keep backup provider tested.
+8. Monitor usage for January; run a small health check periodically without defeating free-plan sleep or creating excessive traffic. Watch cold starts, quota and runtime errors.
 9. Before submission, inspect repository history and secret scanning, check docs and test logs, and verify links locked by submission are correct. App should stay up through 31 Jan 2027.
 
 ## Production command checklist
 
-See [README](../README.md) for current commands and [verification record](FEATURE_STATUS.md) for evidence. Agent eval and deployment verification remain future work.
+See [README](../README.md) for current commands and [verification record](FEATURE_STATUS.md) for evidence. Deterministic evaluation is complete. Deployment verification remains outstanding.

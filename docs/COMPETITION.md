@@ -95,6 +95,8 @@ Rechecked `twiggy_genie_v1/README.md` inside the original ZIP. It confirms stabl
 
 ## Submission checklist
 
+25 Dec update: [Final M6 evidence](RELEASE.md) and [participant checklist with three-line draft](LAUNCH.md). The earlier 23 Dec coverage snapshots remain historical. Confirm the authenticated brief, including test-login format, commit-day rule, AI requirements and evaluation eligibility before submission.
+
 Public repo; live URL works incognito, independently of developer; README.md with setup, .env.example, test logins, feature status and AI usage log; ARCHITECTURE.md with diagram, data model and trade-offs; exact MCP/endpoints; no secrets in repo/history; three lines describing what it does, how built, next improvement (600 characters max). Submit only after verification.
 
 ## Clarifications to send via organiser chat
