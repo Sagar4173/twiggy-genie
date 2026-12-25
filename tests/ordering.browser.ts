@@ -11,7 +11,7 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
   const empty: Cart = { version: 0, total: 0, restaurant_id: null, items: [], constraints: {}, eta_minutes: 0,
     over_default_budget: false, requires_additional_confirmation: false, blocked_reason: null };
   const dish = { name: "Rava Upma", veg_type: "veg", jain_friendly: true, spice_level: 1, allergens: ["gluten"],
-    prep_minutes: 12, over_default_budget: false, restaurant: "Chaat Hub 1", restaurant_id: "R001",
+    prep_minutes: 12, over_default_budget: false, restaurant: "Demo Kitchen", restaurant_id: "R001",
     restaurantRating: 4.7, cuisine: "South Indian" } as const;
   const dishes: Choice[] = [
     { ...dish, allergens: ["gluten"], dish_id: "D0003", price: 343, rating: 4.6, eta_minutes: 35 },

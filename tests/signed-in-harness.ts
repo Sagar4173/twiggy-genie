@@ -93,6 +93,17 @@ export function readGitReview(cwd: string, expectedCommit: string) {
 }
 
 export function validatePinnedTestEnv(env: Readonly<Record<string, string | undefined>>) {
+  return validateTestTarget(env, PINNED_TEST_TARGET);
+}
+
+// testConfig restricts IDs to lowercase letters, digits and hyphens. Newlines
+// therefore delimit IDs unambiguously; the three exclusions are an unordered set.
+function fingerprint(ids: string[]) {
+  return createHash("sha256").update(ids.join("\n")).digest("hex");
+}
+
+export function validateTestTarget(env: Readonly<Record<string, string | undefined>>,
+  pins: { targetSha256: string; exclusionsSha256: string }) {
   let parsed: ReturnType<typeof testConfig>;
   try {
     parsed = testConfig(env);
@@ -100,17 +111,15 @@ export function validatePinnedTestEnv(env: Readonly<Record<string, string | unde
     throw new HarnessRefusal("target");
   }
   const { config, identity } = parsed;
-  if (identity.endpoint !== PINNED_TEST_TARGET.endpoint ||
-      identity.branch !== PINNED_TEST_TARGET.branch ||
+  if (fingerprint([identity.endpoint, identity.branch]) !== pins.targetSha256 ||
       config.database !== PINNED_TEST_TARGET.database ||
       config.user !== PINNED_TEST_TARGET.role ||
       config.ssl.rejectUnauthorized !== true || config.enableChannelBinding !== true) {
     throw new HarnessRefusal("target");
   }
   const excluded = (env.TEST_EXCLUDED_ENDPOINT_IDS ?? "").split(",");
-  const expected = PINNED_TEST_TARGET.excludedEndpoints;
-  if (excluded.length !== expected.length || new Set(excluded).size !== expected.length ||
-      expected.some(endpoint => !excluded.includes(endpoint))) {
+  if (excluded.length !== 3 || new Set(excluded).size !== 3 ||
+      fingerprint(excluded.sort()) !== pins.exclusionsSha256) {
     throw new HarnessRefusal("exclusions");
   }
   let url: URL | null;

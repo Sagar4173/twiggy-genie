@@ -7,17 +7,13 @@ export const ENV_COMMIT = "TWIGGY_SIGNEDIN_COMMIT";
 export const ENV_DIGEST = "TWIGGY_SIGNEDIN_DIGEST";
 export const RESERVATION_DIR = "test-results/phase6-signedin";
 
+// Independent pins from the reviewed testing target. Never derive these
+// expected fingerprints from the environment being validated.
 export const PINNED_TEST_TARGET = {
-  endpoint: "ep-polished-truth-bi0c2sx7",
-  branch: "br-long-field-bitzyplt",
+  targetSha256: "c533af616b0bc6eac5ae81845617b0493b8052d2391652ff5e406add5152683d",
+  exclusionsSha256: "fd38700474a77ee0225f3f05dd53b019e597dbab79a4b4fa3785df95a86d9154",
   database: "twiggy_testing",
   role: "twiggy_test",
-  login: "twiggy_test",
-  excludedEndpoints: [
-    "ep-floral-brook-bikwgvmu",
-    "ep-holy-field-bix9jeoo",
-    "ep-orange-meadow-biq5a8lx",
-  ],
 } as const;
 
 export const FROZEN_BENCHMARK_FILES = [

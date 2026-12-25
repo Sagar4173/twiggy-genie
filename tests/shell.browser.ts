@@ -39,7 +39,7 @@ try {
     const profile = { city: "Bengaluru", diet: "veg", address: "Simulator lane", allergens: ["peanut"], budget: 500 };
     const empty = { version: 0, restaurant_id: null, items: [], total: 0, constraints: {}, eta_minutes: 0,
       blocked_reason: null, over_default_budget: false, requires_additional_confirmation: false };
-    const menu = { name: "Rava Upma", restaurant_id: "R001", restaurant: "Chaat Hub 1", restaurantRating: 4.7,
+    const menu = { name: "Rava Upma", restaurant_id: "R001", restaurant: "Demo Kitchen", restaurantRating: 4.7,
       cuisine: "South Indian", veg_type: "veg", jain_friendly: true, spice_level: 1, allergens: ["gluten", "tree_nut"] };
     const choices = [{ ...menu, dish_id: "D0003", price: 343, rating: 4.6, eta_minutes: 35 },
       { ...menu, dish_id: "D0004", price: 286, rating: 3.8, eta_minutes: 43 }];

@@ -16,14 +16,14 @@ import { needsExtra } from "../lib/commerce/policy.ts";
 import { memory, type Choice, type Tools } from "../lib/agent/contracts.ts";
 import {
   HIGH_VALUE_MESSAGE, UNSAFE_REFUSAL, WORKFLOW_1, WORKFLOW_2, choiceMatchesFixture,
-  ENV_APPROVAL, ENV_COMMIT, ENV_DIGEST, FROZEN_BENCHMARK_DIGEST, HARNESS_FILES, PINNED_TEST_TARGET,
+  ENV_APPROVAL, ENV_COMMIT, ENV_DIGEST, FROZEN_BENCHMARK_DIGEST, HARNESS_FILES,
   PROVIDER, RESERVATION_DIR, SIGNED_IN_APPROVAL, hardConstraintsSatisfied,
   type ChoiceFixture, type ProviderInput, type WorkflowFixture,
 } from "./signed-in-cases.ts";
 import {
   HarnessRefusal, assertSafeEvidence, buildPatchedInferenceSource, createReservation,
   frozenBenchmarkDigest, harnessDigest, sha256Files, startLoopback, validateAuthorizationEnv,
-  validatePinnedTestEnv, validateProviderEnv, validateReview, verifyFrozenBenchmark, writeEvidence,
+  validatePinnedTestEnv, validateProviderEnv, validateReview, validateTestTarget, verifyFrozenBenchmark, writeEvidence,
 } from "./signed-in-harness.ts";
 import {
   createProviderGuard, type ProviderAdapter, type ProviderGuardOptions,
@@ -54,13 +54,13 @@ function refusalCode(code: string) {
 }
 
 function pinnedEnv(overrides: Record<string, string | undefined> = {}) {
-  const host = `${PINNED_TEST_TARGET.endpoint}.eu-central-1.aws.neon.tech`;
+  const host = "ep-fixture.eu-central-1.aws.neon.tech";
   return {
     TWIGGY_ENV: "test",
     TEST_DATABASE_URL: `postgresql://twiggy_test:synthetic@${host}/twiggy_testing?sslmode=verify-full`,
     TEST_DATABASE_CONFIRM: `${host}/twiggy_testing`,
-    TEST_NEON_BRANCH_ID: PINNED_TEST_TARGET.branch,
-    TEST_EXCLUDED_ENDPOINT_IDS: PINNED_TEST_TARGET.excludedEndpoints.join(","),
+    TEST_NEON_BRANCH_ID: "br-fixture",
+    TEST_EXCLUDED_ENDPOINT_IDS: "ep-dev,ep-production,ep-preview",
     GENIE_GROQ_KEY: "synthetic-provider-key",
     GENIE_INFERENCE: "off",
     GENIE_BENCHMARK: "off",
@@ -301,29 +301,36 @@ test("authorization, pinned target, provider environment and review validation f
     refusalCode("expired_authorization"));
 
   const target = pinnedEnv();
-  const parsed = validatePinnedTestEnv(target);
-  assert.equal(parsed.identity.endpoint, PINNED_TEST_TARGET.endpoint);
-  assert.equal(parsed.identity.branch, PINNED_TEST_TARGET.branch);
+  // Only the offline validator uses these synthetic pins. The live entry point must reject them.
+  assert.throws(() => validatePinnedTestEnv(target), refusalCode("target"));
+  const checkFixture = (env: typeof target) => validateTestTarget(env, {
+    targetSha256: "80251a91d028c913554c223c132eaadd850753f4c6308c4ab4725bec679238f4",
+    exclusionsSha256: "416c951ae22ccf4566e0b0ccbac9ce02f4317d5ec0151832b179ae3169f7ecb4",
+  });
+  const parsed = checkFixture(target);
+  assert.equal(parsed.identity.endpoint, "ep-fixture");
+  assert.equal(parsed.identity.branch, "br-fixture");
   assert.equal(parsed.config.database, "twiggy_testing");
-  const otherHost = "ep-other-endpoint-abc.eu-central-1.aws.neon.tech";
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({
+  checkFixture(pinnedEnv({ TEST_EXCLUDED_ENDPOINT_IDS: "ep-preview,ep-dev,ep-production" }));
+  const otherHost = "ep-unapproved.eu-central-1.aws.neon.tech";
+  assert.throws(() => checkFixture(pinnedEnv({
     TEST_DATABASE_URL: `postgresql://twiggy_test:synthetic@${otherHost}/twiggy_testing?sslmode=verify-full`,
     TEST_DATABASE_CONFIRM: `${otherHost}/twiggy_testing`,
   })), refusalCode("target"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({ TEST_NEON_BRANCH_ID: "br-other" })),
+  assert.throws(() => checkFixture(pinnedEnv({ TEST_NEON_BRANCH_ID: "br-other" })),
     refusalCode("target"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({
-    TEST_EXCLUDED_ENDPOINT_IDS: "ep-floral-brook-bikwgvmu,ep-holy-field-bix9jeoo",
+  assert.throws(() => checkFixture(pinnedEnv({
+    TEST_EXCLUDED_ENDPOINT_IDS: "ep-dev,ep-preview",
   })), refusalCode("target"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({
-    TEST_EXCLUDED_ENDPOINT_IDS: "ep-other-one-a,ep-other-two-b,ep-other-three-c",
+  assert.throws(() => checkFixture(pinnedEnv({
+    TEST_EXCLUDED_ENDPOINT_IDS: "ep-dev,ep-preview,ep-unapproved",
   })), refusalCode("exclusions"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({
+  assert.throws(() => checkFixture(pinnedEnv({
     TEST_DATABASE_URL: target.TEST_DATABASE_URL!.replace("sslmode=verify-full", "sslmode=require"),
   })), refusalCode("tls"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({ TWIGGY_TEST_RUN: "a".repeat(64) })),
+  assert.throws(() => checkFixture(pinnedEnv({ TWIGGY_TEST_RUN: "a".repeat(64) })),
     refusalCode("target"));
-  assert.throws(() => validatePinnedTestEnv(pinnedEnv({ DATABASE_URL: "postgresql://unsafe" })),
+  assert.throws(() => checkFixture(pinnedEnv({ DATABASE_URL: "postgresql://unsafe" })),
     refusalCode("target"));
 
   assert.equal(validateProviderEnv(pinnedEnv()), "synthetic-provider-key");
