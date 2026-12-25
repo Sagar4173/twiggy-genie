@@ -2,50 +2,83 @@
 
 import { useEffect, useRef, useState } from "react";
 import brand from "../brand.json";
-import type { Event, Reply } from "../lib/agent/contracts";
+import type { Cart, Event, Reply, Workspace } from "../lib/agent/contracts";
+import type { Profile } from "./account";
+import { Icon, Opening } from "./counter";
+import OrderReceipt from "./order-receipt";
+import { allergyTags } from "../lib/profile";
+import OrderReview from "./order-review";
+import Recommendations from "./recommendations";
+import Voice from "./voice";
+import { holds, recap, requestLabels, toolLabels } from "./ordering";
+import { combine } from "../lib/commerce/policy";
 
 type Final = Extract<Event, { reply: Reply }>;
-const actions = { checkout: "yes", extra: "confirm total", cancel: "confirm cancellation" };
+type Exchange = { text: string; answer: string; source: string };
+const attribution = (source: string) => source === "local" ? "Local assistance" :
+  source === "unavailable" ? "Local comparison · AI unavailable" : "AI-assisted comparison";
 
-function Summary({ reply }: { reply: Reply }) {
-  const cart = reply.cart;
-  const order = reply.order;
-  const lines = order ?? cart;
-  if (!lines) return null;
-  return <div className="receipt">
-    <strong>{order ? `Order · ${order.status.replaceAll("_", " ")}` : "Cart"} · ₹{lines.total}</strong>
-    {order && <p>Order reference: {order.order_id}</p>}
-    {lines.items.length > 0 && <>
-      <ul>{lines.items.map(i => <li key={i.dish_id}>
-        {i.quantity} × {i.name} ({i.dish_id}) · ₹{i.subtotal}
-      </li>)}</ul>
-      <p>{lines.restaurant_id}{lines.eta_minutes !== null && ` · ETA ${lines.eta_minutes} min`}</p>
-    </>}
-    {cart?.blocked_reason && <p className="warning">Checkout blocked: {cart.blocked_reason.replaceAll("_", " ")}</p>}
-    {reply.address && <p>Deliver to: <strong>{reply.address}</strong></p>}
-    {reply.approval && <p>Approval expires at {new Date(reply.approval.expires).toLocaleTimeString()}.</p>}
-  </div>;
+async function resume(signal: AbortSignal): Promise<{ revision: string | null; workspace?: Workspace; inference: boolean }> {
+  const response = await fetch("/api/chat", { headers: { "X-Genie-Workspace": "1" }, signal });
+  if (!response.ok) throw Error();
+  return response.json();
 }
 
-export default function Chat({ city, diet }: { city: string; diet: string }) {
+function Trace({ result }: { result: Final }) {
+  return <details className="trace">
+    <summary>{attribution(result.source)} · {result.trace.length} tool {result.trace.length === 1 ? "call" : "calls"}</summary>
+    {result.usage && <p>Tokens: {result.usage.prompt_tokens} in, {result.usage.completion_tokens} out</p>}
+    {result.trace.map((t, i) => <p key={i}>{toolLabels[t.tool]} · {t.ok ? "OK" : "check failed"} · {t.ms} ms</p>)}
+  </details>;
+}
+function Previous({ history, restored }: { history: Exchange[]; restored: Workspace["activity"] }) {
+  const previous = history.slice(0, -1);
+  const row = (turn: Exchange, i: number) => <div className="past" key={i}>
+    <p><strong>You</strong> · {turn.text}</p>
+    <p><strong>{brand.assistant}</strong> · {turn.answer}</p>
+    {turn.source !== "local" && <small>{attribution(turn.source)}</small>}
+  </div>;
+  return <>
+    {(restored.length > 0 || previous.length > 1) && <details className="earlier">
+      <summary>Earlier activity</summary>
+      {restored.map((entry, i) => <p key={i}>{recap(entry)}</p>)}
+      {previous.slice(0, -1).map(row)}
+    </details>}
+    {previous.slice(-1).map(row)}
+  </>;
+}
+
+export default function Chat({ profile, diet }: { profile: Profile; diet: string }) {
   const [draft, setDraft] = useState("");
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState<Exchange[]>([]);
+  const [restored, setRestored] = useState<Workspace["activity"]>([]);
+  const [workspace, setWorkspace] = useState<Workspace>();
   const [result, setResult] = useState<Final>();
   const [progress, setProgress] = useState("Opening chat…");
   const [error, setError] = useState("");
   const [online, setOnline] = useState(false);
+  const [dictated, setDictated] = useState(false);
+  const [cart, setCart] = useState<Cart>();
+  const composer = useRef<HTMLInputElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
   const revision = useRef<string | null>(null);
   const active = useRef<AbortController | null>(null);
   const reply = result?.reply;
   const stage = reply?.approval?.kind;
+  const unknownAllergy = profile.allergens.some(label => !allergyTags.includes(label));
+  const started = !!history.length || !!restored.length || !!workspace?.hold || !!workspace?.canRefresh || !!workspace?.needsReview;
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/chat", { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw Error();
-      const data = await response.json();
+    resume(AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])).then(async data => {
       revision.current = data.revision;
       setOnline(data.inference);
+      setWorkspace(data.workspace);
+      setRestored(data.workspace?.activity ?? []);
+      const snapshot = await fetch("/api/commerce/cart", {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+      }).catch(() => null);
+      if (snapshot?.ok) setCart(await snapshot.json());
       setProgress("");
     }).catch(() => {
       if (!controller.signal.aborted) { setError("Couldn’t load your chat. Reload to retry."); setProgress(""); }
@@ -53,19 +86,42 @@ export default function Chat({ city, diet }: { city: string; diet: string }) {
     return () => { controller.abort(); active.current?.abort(); };
   }, []);
 
-  async function send(text: string) {
-    if (progress || active.current || !text.trim()) return;
+  useEffect(() => {
+    if (!progress && (result || error)) {
+      latest.current?.focus({ preventScroll: true });
+      latest.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [result, progress, error]);
+
+  async function send(text: string, recovering = false) {
+    if (progress || active.current || !text.trim() || (error && !recovering)) return;
     const controller = new AbortController();
     active.current = controller;
     setDraft("");
-    setProgress("Sending…");
-    setResult(undefined);
+    setDictated(false);
+    setProgress(recovering ? "Checking cart and latest order…" : "Sending…");
+    setError("");
     try {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(50000)]);
+      if (recovering) {
+        const data = await resume(signal);
+        revision.current = data.revision;
+        setWorkspace(data.workspace);
+        setRestored(data.workspace?.activity ?? []);
+        setHistory([]);
+      }
+      const approval = reply?.approval;
+      const nonce = !recovering && !dictated && approval && Date.parse(approval.expires) > Date.now() ? approval.nonce : undefined;
       const response = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(50000)]),
-        body: JSON.stringify({ text, revision: revision.current, nonce: reply?.approval?.nonce }),
+        signal,
+        body: JSON.stringify({ text, revision: revision.current, nonce, cartVersion: recovering ? undefined : cart?.version }),
       });
+      if (response.status === 409) {
+        setResult(undefined);
+        setError("This conversation changed or is busy. Check the latest cart and order before continuing.");
+        return;
+      }
       if (!response.ok || !response.body) throw Error();
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
@@ -78,68 +134,121 @@ export default function Chat({ city, diet }: { city: string; diet: string }) {
         for (const line of events) {
           const event: Event = JSON.parse(line);
           if ("error" in event) throw Error();
-          if ("progress" in event) { setProgress(event.progress.replaceAll("_", " ")); continue; }
+          if ("progress" in event) {
+            setProgress(Object.hasOwn(toolLabels, event.progress) ?
+              toolLabels[event.progress as keyof typeof toolLabels] : "Checking your request");
+            continue;
+          }
           revision.current = event.revision;
-          setHistory(current => [...current, `You: ${text}`, `${brand.assistant}: ${event.reply.message}`].slice(-12));
+          setWorkspace(event.workspace);
+          if (event.reply.cart) setCart(event.reply.cart);
+          else if (event.reply.order && (stage === "checkout" || stage === "extra")) {
+            // A receipt is not a cart snapshot. Never infer the balance from a submitted order.
+            setCart(undefined);
+            const snapshot = await fetch("/api/commerce/cart", { signal }).catch(() => null);
+            if (snapshot?.ok) setCart(await snapshot.json().catch(() => undefined));
+          }
+          if (event.reply.uncertain || (recovering && (!event.reply.cart || event.reply.reason === "service-error"))) {
+            setResult(undefined);
+            setError("I couldn’t verify the outcome. Check your cart and latest order before trying again.");
+            return;
+          }
+          setHistory(current => [...current, { text, answer: event.reply.message, source: event.source }].slice(-8));
           setResult(event);
           return;
         }
       }
     } catch {
-      setError("Chat interrupted or busy. Reload and check your cart and order before trying again.");
+      setResult(undefined);
+      setError("Connection interrupted. An action may have completed. Check your cart and latest order before trying again.");
     } finally { active.current = null; setProgress(""); }
   }
 
-  const label = stage === "cancel" ? "Confirm cancellation" : stage === "extra" ? `Approve ₹${reply?.cart?.total}`
-    : reply?.cart?.requires_additional_confirmation ? "Continue to amount approval" : `Place order · ₹${reply?.cart?.total}`;
-  const limits = result?.limits;
-  return <section className="chat" aria-label={brand.assistant}>
-    <h1>{brand.opening}</h1>
-    <p>{city} · {diet} · {online ? "AI search enabled. Leave personal details out of messages." : "Local search · AI offline"}</p>
-    <p>Only listed allergens checked. Catalogue coverage is incomplete.</p>
-    {history.length > 2 && <details><summary>Previous messages</summary>
-      {history.slice(0, -2).map((line, i) => <p key={i}>{line}</p>)}</details>}
-    {result && <details><summary>{result.source} · {result.trace.length} tool calls</summary>
-      {result.usage && <p>Tokens: {result.usage.prompt_tokens} in, {result.usage.completion_tokens} out</p>}
-      {result.trace.map((t, i) => <p key={i}>{t.tool} · {t.ok ? "OK" : "check failed"} · {t.ms} ms</p>)}</details>}
-    {limits && <p>{[limits.diet, ...limits.exclude_allergens?.map(x => `avoid ${x}`) ?? [],
-      limits.max_total && `up to ₹${limits.max_total}`, limits.max_eta_minutes && `within ${limits.max_eta_minutes} min`]
-      .filter(Boolean).join(" · ")}</p>}
-    <div aria-live="polite">
-      {result?.source === "unavailable" && <p className="warning">AI search unavailable. Check the local filters before adding.</p>}
-      {progress && <p role="status">{progress}…</p>}
-      {reply && <><p className="answer">{reply.message}</p><Summary reply={reply} /></>}
+  const preferences = workspace?.preferences ?? result?.limits ?? {};
+  const limits = combine(preferences, cart?.constraints ?? {});
+  const restrictions = requestLabels(preferences, cart);
+  const blocked = unknownAllergy || !!workspace?.hold || !!limits.exclude_allergens?.includes("unknown");
+  const locked = !!progress || !!draft.trim() || !!error;
+  function suggest(value: string) {
+    setDraft(value);
+    composer.current?.focus();
+  }
+  return <section className="counter" aria-label={brand.assistant}>
+    <div className="chat">
+    {!started ? <Opening /> : <h1>Ordering with {brand.assistant}</h1>}
+    <div className="context">
+      <span><Icon name="pin" />{profile.city}</span>
+      <span><Icon name="leaf" />{diet}</span>
+      {profile.allergens.length > 0 && <span>Avoid {profile.allergens.join(", ").replaceAll("_", " ")}</span>}
     </div>
-    {error ? <p role="alert">{error} <button onClick={() => location.reload()}>Reload</button></p> :
-      <fieldset disabled={!!progress}>
-        {reply?.choices?.map(d => <div className="option" key={d.dish_id}>
-          <div><strong>{d.name} · ₹{d.price}</strong> · {d.dish_id}
-            <p>{d.restaurant} ({d.restaurant_id}) · {d.cuisine} · ★ {d.rating}</p>
-            <p>{d.veg_type}{d.jain_friendly && " · Jain"} · Spice {d.spice_level}/5 · {d.eta_minutes} min</p>
-            <p>Listed allergens: {d.allergens.join(", ") || "none"}</p>
-          </div>
-          <button type="button" disabled={!!draft.trim()} aria-label={`Add ${reply.quantity} ${d.dish_id}`}
-            onClick={() => send(`add ${reply.quantity} ${d.dish_id}`)}>Add {reply.quantity}</button>
-        </div>)}
-        {stage && <div className="tools">
-          <button type="button" className="primary" disabled={!!draft.trim()} onClick={() => send(actions[stage])}>{label}</button>
-          <button type="button" onClick={() => send("no")}>Decline</button>
-        </div>}
-        <form onSubmit={e => { e.preventDefault(); void send(draft); }}>
+    {unknownAllergy && <p className="warning">An allergy in your profile has no catalogue tag. I can’t verify an order.</p>}
+    {restrictions && <p className="request-limits">This request: {restrictions}</p>}
+    {workspace?.hold && <p className="warning">{holds[workspace.hold]}</p>}
+    <Previous history={history} restored={restored} />
+    {!result && !error && workspace?.needsReview && <p className="warning">Previous review closed. Check your cart and latest order. Request a fresh preview before approving.</p>}
+    {!result && !error && restored.length > 0 && <p>Welcome back. Your recent activity is above. Check current details before continuing.</p>}
+    {history.length > 0 && result && <p className="customer">{history.at(-1)?.text}</p>}
+    <div className="latest" ref={latest} tabIndex={-1}>
+    {progress && <p role="status" className="progress">{progress.replace(/…$/, "")}…</p>}
+    {reply && <div aria-live="polite">
+      {result?.source === "unavailable" && <p className="warning">AI unavailable. Using a local comparison.</p>}
+      <p className="answer">{reply.message}</p>
+      {(stage || reply.order) && <OrderReview reply={reply} budget={profile.budget} locked={locked} send={send} />}
+    </div>}
+    {result && <Trace result={result} />}
+    {error && <div role="alert"><p>{error}</p>
+      <p>Check any new restrictions again before ordering. Nothing will be resubmitted.</p>
+      <button onClick={() => send("review status", true)}>Check cart and order</button>
+      <button onClick={() => location.reload()}>Reload</button>
+    </div>}
+    </div>
+    {!error &&
+      <fieldset className="conversation-controls" disabled={!!progress}>
+        {!!reply?.choices?.length && <fieldset disabled={locked || blocked}>
+          <Recommendations key={result?.revision} choices={reply.choices} quantity={reply.quantity ?? 1}
+            cart={cart} cap={limits.max_total} budget={profile.budget} send={send} />
+        </fieldset>}
+        {!stage && !reply?.choices?.length && workspace?.canRefresh &&
+          <button disabled={locked} onClick={() => send("refresh options")}>Refresh options</button>}
+        {!result && workspace?.needsReview &&
+          <button disabled={locked} onClick={() => send("review status")}>Check cart and order</button>}
+        {dictated && <p className="progress" role="status">Review your transcript, especially allergens, quantities and limits. Edit before sending.</p>}
+        <form className="composer" onSubmit={e => { e.preventDefault(); void send(draft); }}>
           <label>Message {brand.assistant}
-            <input value={draft} onChange={e => setDraft(e.target.value)} maxLength={500}
-              placeholder="e.g. Mild dosa under ₹300" required autoComplete="off" />
+            <input ref={composer} id="message" value={draft} onChange={e => {
+              setDraft(e.target.value);
+              if (!e.target.value) setDictated(false);
+            }} maxLength={500}
+              placeholder="Try “Mild dosa under ₹300”" required autoComplete="off" />
           </label>
-          <button disabled={!draft.trim()}>Send</button>
+          <button aria-label="Send" disabled={!draft.trim()}><Icon name="send" /></button>
         </form>
-        <fieldset className="tools" disabled={!!draft.trim()}>
-          <button onClick={() => send("cart")}>View cart</button>
-          {!stage && <button onClick={() => send("checkout")}>Preview order</button>}
-          <button onClick={() => send("track")}>Track order</button>
-          {reply?.order?.can_cancel && !stage && <button onClick={() => send("cancel order")}>Cancel order</button>}
-          <button onClick={() => send("new request")}>New request</button>
-        </fieldset>
-        <p>Try “add first”, “make it two”, “remove D0001”, “swap it for D0002” or “clear cart”.</p>
+        {!stage && <fieldset className={started ? "tools" : "tools starters"} disabled={!!draft.trim()}>
+          {!started && <>
+            <button aria-label="Something quick" onClick={() => suggest("Something quick")}><Icon name="clock" /><span>Something quick</span><span>Quick</span></button>
+            <button aria-label="Within budget" onClick={() => suggest(`Food under ₹${profile.budget}`)}><Icon name="rupee" /><span>Within budget</span><span>Budget</span></button>
+            <button aria-label="Mild food" onClick={() => suggest("Mild food")}><Icon name="leaf" /><span>Mild food</span><span>Mild</span></button>
+          </>}
+          {!!reply?.choices && reply.choices.length >= 2 &&
+            <button onClick={() => suggest("Help me choose: ")}>Help me choose</button>}
+          {started && !cart?.items.length && <button onClick={() => send("new request")}>New request</button>}
+        </fieldset>}
+        {!!reply?.choices && reply.choices.length >= 2 &&
+          <small>Try “I can wait but saving money matters more”. {online ?
+            "“Help me choose:” shares the following preference with Groq. Omit personal details." : "Compared locally."}</small>}
+        {!stage && !progress && !workspace?.needsReview && <div className="language">
+          <Voice reply={reply} hasDraft={!!draft} dictate={text => { setDictated(true); suggest(text); }} />
+          <small>English or Hinglish · “Do plate idli, mirchi kam”</small>
+        </div>}
+        <p className="allergy"><Icon name="info" />Only listed allergens are checked. Catalogue information is incomplete.</p>
+        <details><summary>Ordering with {brand.assistant}</summary>
+          <p>Preferences saves your profile. “New request” clears meal filters with an empty cart. Try “pehla wala add karo”, “isko do kar do” or “bill dikhao”.</p>
+          <p>Try “add first”, “make it two”, “remove D0001” or “swap it for D0002”. “Clear cart” removes all items and temporary preferences.</p>
+          <p>Orders are simulated. No payment or delivery takes place.</p>
+        </details>
       </fieldset>}
+    </div>
+    <OrderReceipt cart={cart} budget={profile.budget} loading={!!progress} locked={locked} reviewing={!!stage}
+      blocked={blocked} outdated={!!error} send={send} />
   </section>;
 }

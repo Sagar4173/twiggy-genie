@@ -1,6 +1,12 @@
 # Twiggy Genie
 
-India AI Open Round 2, AI Engineer – Build. **Phase 5C, Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md).
+India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md), Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled; no model qualified. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md) · [Phase 5F acceptance](docs/PHASE5F.md).
+
+Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
+
+Compare dishes side by side and choose quantities by dish ID. On phones, open the cart from the bottom bar. Reload restores recent activity summaries, request restrictions and the confirmed cart. Refresh options before selecting again. After an interruption, use **Check cart and order** and verify the reference before trying again.
+
+**Phase 5F consolidated acceptance PASSED** on loopback Neon testing: 158/158 offline tests, 840/840 name variants, credential-free builds and 32/32 combined live tests (REST, external MCP, signed-in chat, Chrome). [Full evidence, limits and deployment preparation](docs/PHASE5F.md). Release candidate prepared locally; not published or deployed.
 
 **Phase 5C complete.** [Targeted and full regression results](docs/PHASE5C.md) · [134 offline tests and two separate harness checks](docs/TEST_PLAN.md#phase-5c-offline-verification). The restaurant-name fix exposed six eligible alternatives in case 6. Peanut exclusion passed; missing inventory still blocked injection exposure.
 
@@ -27,7 +33,7 @@ Four consent paths produced one simulated order each after approval. Case 6 fail
 
 ## Try Genie
 
-Use a database with **all three migrations** and the original seed. Register a fictional Bengaluru shopper, vegetarian with a ₹500 saved budget. The signed-in page includes chat and an editable profile.
+Use a database with **all three migrations** and the original seed. Register a fictional Bengaluru shopper, vegetarian with a ₹500 saved budget. Edit your food profile or log out under **Preferences**. The receipt shows the last confirmed cart. With two or more results, try **Help me choose** → “I can wait but saving money matters more”. This uses local rules. The optional model path has only offline mock coverage.
 
 1. Ask for “mild dosa under ₹350” or “menu R001”. Inspect price per unit, original dish and restaurant IDs, rating, spice, listed allergens and ETA. The trace expands to show tool names, durations and success. “Local” uses rules; “unavailable” means AI search couldn't run and local matching took over.
 2. Choose a result, or type `add first`. Try `make it two`, `remove D0004` or `swap it for D0003` with a suitable cart. Only one restaurant per cart. Hard limits persist; `clear cart` ends this request and empties the cart. `new request` resets temporary filters when empty. Neither changes the saved profile.
@@ -63,7 +69,7 @@ npm audit
 
 ## Development against Neon Free
 
-**Existing development database:** `0000_foundation` and `0001_commerce` are applied. **`0002_genie` is pending separate authorization.** Chat requires it. No re-seed needed. Keep `DB_WRITE_CONFIRM` empty. The following setup is for a new environment. See [development evidence](docs/FEATURE_STATUS.md#phase-2-operational-checkpoint).
+**Existing development database:** all three migrations (`0000_foundation`, `0001_commerce`, `0002_genie`) are applied per the [Phase 4 development checkpoint](docs/FEATURE_STATUS.md#phase-4-development--23-dec). Chat requires all three. No re-seed is needed. Keep `DB_WRITE_CONFIRM` empty. The following setup is for a new environment.
 
 1. Use a free Neon project with no paid upgrade. Give development, testing, preview and production distinct branches, endpoints, databases and access credentials. Use `twiggy_development` for development. Never clone production user data into tests.
 2. Copy the development section of `.env.example` into an ignored `.env.local`. Set `TWIGGY_ENV=development`, `APP_URL=http://localhost:3000`, a private 64-hex-character random `AUTH_SECRET`, and the Neon pooled `DATABASE_URL` for `twiggy_development`. Use a password manager to generate the secret. Never share connection strings, credentials or environment files.

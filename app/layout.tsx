@@ -4,7 +4,7 @@ import "./style.css";
 
 export const metadata = {
   title: brand.product,
-  description: "Save your food preferences and simulated delivery address.",
+  description: `Find meals that fit your preferences, compare options and review a simulated order with ${brand.assistant}.`,
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

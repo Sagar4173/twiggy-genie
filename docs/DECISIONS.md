@@ -1,5 +1,17 @@
 # Engineering decision log
 
+### 25 Dec — Phase 5E Stage E
+
+Keep Hinglish phrase handling separate from direct approvals. Reuse profile edits and the owner’s last delivered receipt with a fresh item check. Avoid inferred safety preferences or a new history store. Gate the microphone on explicit activation and browser-reported local support; keep text available if the pack is missing. Restrict playback to derived summaries. This sacrifices device coverage and unrestricted wording to avoid remote speech, recording storage and accidental checkout. No new migrations or configuration. [Release gates](PHASE5F.md).
+
+### 25 Dec — Phase 5E C–D
+
+Keep eight typed activity summaries in existing owner-scoped state. This limits history disclosure and avoids a new transcript store, at the cost of losing exact wording on reload. Refresh only eligible previous IDs. Keep the receipt independent of conversation rendering and use a native modal sheet on phones. On uncertain writes, require inspection of the cart and latest order; replay could duplicate an action. [Acceptance boundary](PHASE5E.md).
+
+### 24–25 Dec — Phase 5E A–B, base `5719a9c`
+
+Use a single optional primary-preference decision after retrieval. Code can identify both comparison candidates and calculate the differences, so the provider needs neither offer data nor slot selection. The controlled vocabulary limits conversational coverage but reduces disclosure. Compare with explicit contrast rules and a frozen six-case gate. Keep public inference disabled, historical acceptance unchanged and the same authenticated routes. Choose a native preferences dialog and a separate receipt state; defer durable presentation changes to C. [Scope, trade-offs and handoff](PHASE5E.md).
+
 | Decision | Rationale | Status |
 |---|---|---|
 | Single Next.js app + Neon | One app, shared services and a transactional database | Selected starting point, deployment unverified |

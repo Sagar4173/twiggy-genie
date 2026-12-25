@@ -1,24 +1,46 @@
 # Feature status
 
-24 Dec 2026: Phase 5C engineering acceptance passed. Ready for Phase 5D planning. See [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [comparison](PHASE5C.md).
+25 Dec 2026: [Phase 5F consolidated acceptance](PHASE5F.md) **PASSED** offline and on one isolated Neon Free loopback run (32/32). Live product coverage, unverified device/accessibility items, retained schema and deployment preparation are recorded there. Release candidate prepared locally; not published or deployed. Public inference remains disabled. See [Phase 5E handoff](PHASE5E.md), [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5C comparison](PHASE5C.md).
 
 | Requirement | Status | Evidence |
 |---|---|---|
 | M1 Authentication and profiles | PASSED in testing | Registration, login, logout, profile persistence, owner-scoped carts, previews and orders. |
 | Catalogue foundation | PASSED | Development import rechecked; testing schemas verified repeat seed, source equality, invalid FK and price rejection. |
 | M2 Commerce API and simulator | PASSED in testing | Authenticated REST discovery, edits, ETA, placement, tracking and cancellation on Neon |
-| M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0, all eight tools with fresh bearers, official Inspector CLI 2.20.0 discovery and menu |
+| M3 Real remote MCP | PASSED on loopback; public endpoint UNVERIFIED | `/mcp`, SDK 2.6.0 both protocol modes, all eight tools with fresh bearers in 32/32 Phase 5F run; historical Inspector CLI 2.20.0 discovery and menu |
 | M4 Genie agent | Engineering PASSED; live personalization FAILED | [Two valid comparisons, zero improved picks](RUNTIME_QUALIFICATION.md). Signed-in local chat, authenticated MCP and isolated persistence passed. Public inference off. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
 | M6 Evals | Deterministic execution complete; organiser acceptance UNVERIFIED | [40/40 executed](PHASE5C.md), 33/40 strict passes, 67/75 assertion passes. No live AI claim. |
 | G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
-| G2 Preference memory | Planned | — |
-| G3 Live tracking | Planned | — |
-| Bonus Hinglish | Partial | Local mixed-language coverage, historical synthetic inference samples. No qualified real-model chat flow. |
+| G2 Preference memory | Partial | Explicit saved profile, temporary filters and customer-initiated lookup from the latest receipt if delivered. No inferred taste profile. |
+| G3 Live tracking | Partial | Manual refresh and timeline. No push stream. |
+| Bonus Hinglish | Offline and loopback tested | Bounded bilingual input, mixed requests, exclusions, priority reversals, edits and checkout; constrained live Hinglish selection passed in Phase 5F. English replies. |
 | Bonus time/context suggestions | Planned | — |
-| Bonus speech input/output | Conditional | — |
+| Bonus speech input/output | Mocked Chrome passed | Local-capability gate, editable transcript and localized summaries. Physical device, real recognition and speech quality unverified. |
 | Bonus group ordering | Conditional | — |
-| Public repo and deployment | UNVERIFIED | No publication, account change or deployment performed |
+| Public repo and deployment | UNVERIFIED | Release candidate committed locally; no publication, account change or deployment performed. Procedure in [deployment](DEPLOYMENT.md). |
+
+### Phase 5F consolidated acceptance — 25 Dec
+
+**PASSED offline:** 158/158 tests, separate recommendation harness 2/2, 840/840 restaurant-name variants, dataset audit and ZIP SHA-256 unchanged, lint, typecheck, `git diff --check`, credential-free isolated production build (17/17), project-root build (17/17) and mocked Chrome shell with 26 reviewed captures. Frozen private trade-off digest `68078f1e…` unchanged; zero provider requests.
+
+**PASSED live once on loopback Neon testing:** `npm run test:cloud` 32/32 in 325.246 s (7 foundation, 10 REST commerce, 8 authenticated external MCP, 6 signed-in Genie chat, 1 Chrome), zero skipped or failed. Schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, reuse or cleanup. Two seed passes (120/3,000) and five-token checker passed. Reviewed four private captures and sanitized `turns.jsonl` (52 local turns, 86 tool calls across all eight tools; no confirmation IDs or raw shopper data). Verified authenticated signup/profile persistence, evaluator token issuance, external SDK 2.6.0 initialization in both protocol modes, all eight tools, missing/foreign/expired bearer denial, owner isolation, stale/duplicate approvals, transactional placement, tracking and cancellation.
+
+**UNVERIFIED:** hosted HTTPS, public `/mcp`, cold wake, free-tier aggregate capacity, live browser interruption/cancel/recheck paths, physical microphone/speech, real devices, screen readers, 200% zoom and full accessibility audit. Organiser acceptance unverified. See [Phase 5F](PHASE5F.md) for the workflow matrix and prepared (not executed) deployment and 40-scenario authorization.
+
+### Phase 5E Stage E — 25 Dec
+
+**PASSED offline:** 158/158 including the original 149, separate harness 2/2, 840/840 restaurant variants, lint, typecheck, isolated production build 17/17 and mocked Chrome. Reviewed desktop/mobile captures from a 26-image set. Profile save/reload, delivered dish recheck, microphone denial, missing local support, late transcript discard, review, synthetic playback and consent controls used mocks. **UNVERIFIED:** current live database, authenticated MCP, devices, screen readers and hosting. Frozen digest unchanged; zero inference calls.
+
+### Phase 5E C–D — 25 Dec
+
+**PASSED offline:** 149/149 including five continuity and recovery tests, 2/2 separate harness checks, 840 restaurant variants, lint and typecheck. Mocked Chrome covered the fixed phone cart, comparisons, quantity edits, reload, consent, expiry, interrupted placement recovery, tracking and cancellation. **UNVERIFIED:** live authenticated product flows. The conditional AI run was skipped because account controls and available capacity could not be confirmed. No provider calls. E–F deferred.
+
+### Phase 5E A–B — 25 Dec (historical)
+
+**PASSED shell:** credential-free production build (17/17) and mocked Chrome checks. Reviewed ten captures across 320–1440 px, including sign-in, the Preferences dialog, duplicate dish names with distinct IDs and a populated receipt. Keyboard opening, Escape, focus restoration and discard of unsaved edits passed. On phones the receipt follows the conversation and may require scrolling.
+
+**PASSED offline:** 144/144 (134 existing + 10 trade-off checks), 2/2 historical harness checks, 840 restaurant-name variants, lint and typecheck. “Help me choose” compares verified offers locally. The six synthetic requests produce two matching picks from the original shortlist leaders and three direct matches plus three clarification questions with local rules. A scripted perfect response verifies the scorer only. **UNVERIFIED:** new live model usefulness, shared SQL throttling, database-backed browser flows and public hosting. Prior AI failures still stand. Stages C–F remain deferred.
 
 ### Phase 5C — 24 Dec
 

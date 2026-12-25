@@ -2,6 +2,13 @@
 
 Every evening, explain the code you implemented without looking at notes. Use an actual request trace and inspect the implementation together.
 
+## Phase 5E · Two-minute bonus demonstration
+
+1. **Preferences (25 s).** Show the saved diet and default budget. Add a temporary exclusion in chat and show that Preferences remains unchanged. Explain how to clear optional allergens with an explicit save.
+2. **Hinglish (45 s).** Try `Do plate idli, mirchi kam, 500 rupaye tak`. Verify quantity and limits even if there is no eligible match. With two eligible options try `thodi der chalegi par sasta chahiye`, then `jaldi wala`. Show the real trade-off or tie. Identify the chosen ID before adding.
+3. **Consent and memory (25 s).** Ask `bill dikhao`, show that the preview creates no purchase and decline. If the latest order was delivered, check a line again and verify no add occurred.
+4. **Voice (25 s).** With permission on a verified device, show a one-shot draft, edit it, send manually and read the summary. If unavailable, show text fallback and label any mocked capture. Never imply a mock proves real speech. Explain why approval disables voice.
+
 ## Phase 5C · four-minute evaluation segment
 
 1. **Scope (45 s).** Show the [comparison](PHASE5C.md) and [JSON](../evals/reports/phase5c-complete.json). All 40 original requests ran through the deterministic controller. Explain the fresh evaluator, authenticated profile, real MCP and independent SQL checks. Browser, live inference and hosted acceptance are separate. Keep private files off screen.

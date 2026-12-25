@@ -1,8 +1,10 @@
 import { combine, known, paise } from "../commerce/policy.ts";
 import { constraints } from "../commerce/input.ts";
+import { cartPhrase, comparisonPhrase } from "./hinglish.ts";
 import { approve, cuisines, ground, matchesSpice, number, rank, recognizedDish, relatedDishes,
   requestedAllergen, uniqueLabel } from "./policy.ts";
 import { compare, type Advisor } from "./comparison.ts";
+import { choose, preference as softPreference, prioritize, priorityAnswer, type Axis, type Interpreter, type Preference } from "./tradeoff.ts";
 import { memory, type Cart, type Choice, type Message, type Plan, type Profile, type Reply, type Result, type State, type Tools } from "./contracts.ts";
 
 export class ToolRefusal extends Error {}
@@ -23,7 +25,7 @@ const failures: Record<string, string> = {
 };
 
 function command(text: string) {
-  const value = text.trim().toLowerCase().replace(/[.!]$/, "");
+  const value = cartPhrase(text.trim().toLowerCase().replace(/[.!]$/, ""));
   const add = /^(?:add|order) (?:the )?(?:([a-z]+|\d{1,2}) )?(d\d{4}|first|second|third|fourth|it)(?: one)?(?: x?(\d{1,2}))?(?: to (?:my |the )?cart)?(?: please)?$/.exec(value);
   const set = /^(?:make (it|that|d\d{4})|set (d\d{4}) to) (\w+)(?: please)?$/.exec(value);
   const remove = /^remove (d\d{4}|it)$/.exec(value);
@@ -40,6 +42,8 @@ function command(text: string) {
   if (/^(?:no|no thanks|cancel|stop|nahi|reject|never mind|nevermind|yes but wait)$/.test(value)) return { op: "decline" } as const;
   if (/^(?:yes|haan|okay|confirm|approve|maybe|ok|sure|confirm order|confirm cancellation|confirm total|approve total|place my order)\??$/.test(value)) return { op: "ambiguous" } as const;
   if (value === "new request") return { op: "reset" } as const;
+  if (value === "review status") return { op: "review" } as const;
+  if (value === "refresh options") return { op: "refresh" } as const;
 }
 
 export function needsPlanner(text: string) {
@@ -82,7 +86,8 @@ async function approved(p: NonNullable<State["pending"]>, state: State, tools: T
   return { message: "Order placed. Your cart is now empty.", order: result };
 }
 
-type Discovery = { advise?: Advisor; preference?: string; previous?: string[] };
+type Discovery = { advise?: Advisor; preference?: string; previous?: string[]; refresh?: boolean;
+  tradeoff?: Preference; priority?: Axis; interpret?: Interpreter };
 async function discover(text: string, state: State, profile: Profile, tools: Tools, cart: Cart,
   literal?: string, context?: Discovery): Promise<Reply> {
   const p = state.preferences;
@@ -105,7 +110,7 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
     }
   }
   const menus = id ? [await tools.call("get_menu", { restaurant_id: id, ...limits })]
-    : (await tools.call("search_restaurants", { ...limits, limit: 20 })).restaurants;
+    : (await tools.call("search_restaurants", { ...limits, limit: 20, ...(dish && { dish_id: dish }) })).restaurants;
   const restaurants = menus.map(r => ({ restaurant_id: r.restaurant_id, name: r.name, city: r.city,
     is_open: r.is_open, rating: r.rating, price_band: r.price_band, cuisine: r.cuisine, open_hours: r.open_hours }));
   if (id && !menus[0].is_open) return { kind: "refusal", reason: "restaurant-unavailable",
@@ -114,7 +119,7 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
   const options = catalogue.filter(d => {
     const line = cart.items.find(i => i.dish_id === d.dish_id);
     const quantity = p.quantity ?? 1;
-    return (!context?.previous || context.previous.includes(d.dish_id)) &&
+    return (!dish || dish === d.dish_id) && (!context?.previous || context.previous.includes(d.dish_id)) &&
       (!cart.restaurant_id || cart.restaurant_id === d.restaurant_id) && (line?.quantity ?? 0) + quantity <= 99 &&
       (!limits.max_total || paise(cart.total) + paise(d.price) * quantity <= paise(limits.max_total));
   });
@@ -123,6 +128,14 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
   const direct = rank(options, { ...p, query: dish ?? (id ? undefined : literal ?? p.query) }, budget);
   let exact = direct.length || !literal || literal === p.query ? direct : rank(options, p, budget);
   const query = literal ?? p.query;
+  if (context?.refresh) {
+    const ordered = cart.blocked_reason ? [] : (context.previous ?? []).flatMap(id =>
+      exact.filter(d => d.dish_id === id));
+    state.choices = ordered.map(d => d.dish_id);
+    return { kind: ordered.length ? "matches" : "refusal", choices: ordered, quantity: p.quantity ?? 1,
+      message: ordered.length ? "I checked your previous choices against the current menu and limits." :
+        "None of those options are available under your current limits. Try a fresh search." };
+  }
   const category = query && cuisines.has(query);
   if (literal && !id && !dish) {
     if (!exact.length && context && !category) {
@@ -157,6 +170,26 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
   // Keep the local budget tier and any explicit price/speed ordering.
   const tier = list.filter(d => paise(d.price) * quantity <= paise(budget));
   const eligible = tier.length ? tier : list;
+  if (context?.tradeoff || context?.priority) {
+    // Never broaden a previous search to substitutes or across the saved-budget tier.
+    // Within a restaurant the slowest preparation determines the whole order's ETA.
+    const current = exact.length && !cart.blocked_reason ? eligible.map(d => cart.items.length
+      ? { ...d, eta_minutes: Math.max(cart.eta_minutes, d.eta_minutes) } : d) : [];
+    if (context.priority) {
+      const { ordered, message } = prioritize(current, quantity, context.priority);
+      state.choices = ordered.map(d => d.dish_id);
+      return { message: ordered.length ? message : "These options are no longer available. Try another search.",
+        kind: ordered.length ? "matches" : "refusal", choices: ordered, quantity };
+    }
+    const fresh = context.previous?.every(id => exact.some(d => d.dish_id === id));
+    const result = await choose(current, quantity, context.tradeoff!, fresh ? context.interpret : undefined);
+    const selected = current.find(d => d.dish_id === result.pick);
+    const ordered = selected ? [selected, ...current.filter(d => d !== selected)] : current;
+    state.choices = ordered.map(d => d.dish_id);
+    return { message: current.length < 2 ? "I need two current options to compare. Try another search." : result.message,
+      kind: result.primary === "clarify" ? "clarification" : current.length ? "matches" : "refusal",
+      comparison: result.source === "local" ? undefined : result.source, choices: ordered, quantity };
+  }
   const advice = context?.advise && !p.sort && eligible.length >= 2
     ? await compare(eligible, quantity, context.preference ?? "balance value, rating and delivery time", context.advise)
     : undefined;
@@ -168,13 +201,14 @@ async function discover(text: string, state: State, profile: Profile, tools: Too
   }
   const target = reason === "restaurant-unavailable" ? " for that restaurant" :
     reason === "dish-unavailable" ? " for that dish" : reason === "dessert-unavailable" ? " in the Desserts category" : "";
-  const explanation = `No exact match${target} for ${quantity} serving(s) on open menus in ${profile.city} with your diet, exclusions${limits.max_total ? `, ₹${limits.max_total} cap` : ""}${limits.max_eta_minutes ? `, ${limits.max_eta_minutes} min ETA` : ""}${cart.restaurant_id ? `, cart at ${cart.restaurant_id}` : ""} and preferences.`;
+  const servings = `${quantity} serving${quantity === 1 ? "" : "s"}`;
+  const explanation = `No exact match${target} for ${servings} on open menus in ${profile.city} with your diet, exclusions${limits.max_total ? `, ₹${limits.max_total} cap` : ""}${limits.max_eta_minutes ? `, ${limits.max_eta_minutes} min ETA` : ""}${cart.restaurant_id ? `, cart at ${cart.restaurant_id}` : ""} and preferences.`;
   const label = query === "dessert" && !list.some(d => d.cuisine.toLowerCase() === "desserts")
     ? "non-dessert alternatives" : "alternatives";
   const message = !list.length ? `${explanation} I found no suitable alternative. Which other dish or cuisine should I check with the same limits?`
     : !exact.length ? `${explanation} These are ${label}. Which, if any, would you like to add?`
-    : advice?.explanation ? `Matches for ${quantity} serving(s). Choose a dish to add.`
-    : `Here are matches for ${quantity} serving(s), prioritising your budget, then ${p.sort === "price" ? "price" : p.sort === "speed" ? "ETA" : "ratings and ETA"}. Choose a dish to add.`;
+    : advice?.explanation ? `Matches for ${servings}. Choose a dish to add.`
+    : `Here are matches for ${servings}, prioritising your budget, then ${p.sort === "price" ? "price" : p.sort === "speed" ? "ETA" : "ratings and ETA"}. Choose a dish to add.`;
   return { message: advice?.explanation ? `${message} ${advice.explanation}` : message,
     kind: exact.length ? "matches" : list.length ? "alternatives" : "refusal", reason,
     comparison: advice?.comparison, choices: list, quantity,
@@ -269,10 +303,17 @@ export function rememberLimits(state: State, text: string) {
 
 // Application and evaluation entry point. The historical extraction comparisons
 // call runTurn directly without this discovery policy.
-export async function runChatTurn(input: Message, state: State, profile: Profile, tools: Tools, advise?: Advisor) {
+export async function runChatTurn(input: Message, state: State, profile: Profile, tools: Tools, advise?: Advisor,
+  interpret?: Interpreter) {
   const preference = input.text.match(/\b(?:for a picnic|on the go|easy to share|for the train|safar mein|baant ke khana)\b/i)?.[0];
-  const previous = preference && state.choices.length ? [...state.choices] : undefined;
-  const reply = await runTurn(input, state, profile, tools, undefined, { preference, previous, advise });
+  const local = comparisonPhrase(input.text);
+  const original = !state.unresolved ? softPreference(input.text) : undefined;
+  const tradeoff = original ?? (!state.unresolved ? softPreference(local) : undefined);
+  const priority = !state.unresolved && state.choices.length ? priorityAnswer(local) : undefined;
+  const previous = (preference || tradeoff || priority) && state.choices.length ? [...state.choices] : undefined;
+  const optedIn = !state.pending && !input.nonce && /^help me choose:/i.test(input.text.trim());
+  const reply = await runTurn(input, state, profile, tools, undefined,
+    { preference, previous, advise, tradeoff, priority, interpret: optedIn && original ? interpret : undefined });
   if (!state.choices.length) {
     delete state.preferences.query;
     delete state.preferences.restaurant;
@@ -298,13 +339,22 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
     }
     if (cmd?.op === "decline") return { message: "Stopped. I haven’t changed your cart or placed an order." };
     if (cmd?.op === "ambiguous") return { message: "Nothing confirmed. Request a fresh preview before approving." };
-    if (!cmd) {
+    if (context?.tradeoff && !context.previous) return { kind: "clarification", reason: "preference",
+      message: "Which dish or cuisine should I find options for first?" };
+    if (!cmd && !context?.tradeoff && !context?.priority) {
+      if (/^help me choose[:.!?]?$/i.test(input.text.trim()) && !state.unresolved) {
+        return { kind: "clarification", reason: "preference", message: state.choices.length >= 2
+          ? "Which matters more: price, delivery time or dish rating? Try “I can wait but saving money matters more”."
+          : "Which dish or cuisine should I find options for?" };
+      }
       // Remove a recognized soft preference only for discovery, never for command/consent parsing.
-      const text = context?.preference ? input.text.replace(context.preference, " ") : input.text;
+      const discoveryText = input.text.replace(/^\s*help me choose:\s*/i, "")
+        .replace(/\bhalka\b(?!\s+(?:teekha|tikha|spicy|mirchi)\b)/gi, "light");
+      const text = context?.preference ? discoveryText.replace(context.preference, " ") : discoveryText;
       const light = context && !state.unresolved && !state.preferences.query && !state.preferences.restaurant &&
         /\blight\b/i.test(text) ? ground(text.replace(/\blight\b/i, " ")) : undefined;
       if (state.unresolved === "light") {
-        if (/^mild[.!]?$/i.test(input.text.trim())) delete state.unresolved;
+        if (/^(?:mild|kam (?:teekha|tikha|spicy)|mirchi kam)[.!]?$/i.test(input.text.trim())) delete state.unresolved;
         else state.unresolved = "limits";
       }
       request = applyRequest(state, text, plan);
@@ -340,6 +390,18 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
         order, approval: showApproval(state.pending) };
     }
     cart = await tools.call("view_cart", {});
+    if (action === "review") {
+      const order_id = await tools.orderId?.();
+      const order = order_id ? await tools.call("track_order", { order_id }) : undefined;
+      return { cart, order, message: order ?
+        "Here’s your current cart and latest order. Check the reference and time before ordering again." :
+        "Here’s your current cart. No previous order was found." };
+    }
+    if (cmd && action !== "cart" && action !== "refresh" && input.cartVersion !== undefined &&
+        input.cartVersion !== cart.version) {
+      state.choices = [];
+      return { cart, kind: "refusal", message: "Your cart changed. Review the updated cart before trying again." };
+    }
     if (action === "reset") {
       if (cart.items.length) return { message: "Clear your cart first to start a new request.", cart };
       reset(state);
@@ -375,7 +437,16 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
       return { message: `Review this order. Reply “yes” to ${summary.requires_additional_confirmation ? "continue to a separate amount approval" : "place it"}.`,
         cart: summary, address, approval: showApproval(state.pending) };
     }
+    if (action === "refresh") {
+      const previous = state.choices;
+      if (!previous.length) return { cart, message: "Which dish should I look for?" };
+      return { ...await discover("", state, profile, tools, cart, undefined, { previous, refresh: true }), cart };
+    }
     if (cmd) return await edit(cmd, cart, state, tools);
+    if (context?.tradeoff || context?.priority) {
+      state.choices = [];
+      return { ...await discover(input.text, state, profile, tools, cart, undefined, context), cart };
+    }
     const current = request?.preferences;
     if (request?.decision === "clarify" || (current && !current.query && !current.restaurant && current.spice === undefined &&
       !current.diet && !current.max_total && !current.max_eta_minutes && !current.sort && !current.exclude_allergens?.length &&
@@ -389,6 +460,8 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
     return { ...await discover(input.text, state, profile, tools, cart, request?.literal, context), cart };
   } catch (error) {
     delete state.pending;
+    if (cmd?.op === "review") return { reason: "service-error", uncertain: true, cart,
+      message: "I couldn’t verify both your cart and latest order. Check again before continuing." };
     if (request?.literal) state.unresolved ??= "search";
     const refusal = error instanceof ToolRefusal;
     if (!writing && !refusal) return { reason: "service-error", message: "The service is busy. Try your search or cart again shortly.", cart };
@@ -404,7 +477,7 @@ export async function runTurn(input: Message, state: State, profile: Profile, to
           return { message: "Checked your order after a lost response.", order };
         }
       }
-      return { message, cart: await read("view_cart", {}) };
-    } catch { return { message }; }
+      return { message, cart: await read("view_cart", {}), ...(!refusal && { uncertain: true }) };
+    } catch { return { message, uncertain: true }; }
   }
 }

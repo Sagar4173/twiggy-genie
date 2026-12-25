@@ -19,6 +19,7 @@ export type Tools = {
 export type Profile = { city: string; diet: string; allergens: string[]; budget: number };
 export const turn = z.strictObject({
   revision: z.uuid().nullable(), text: text(500), nonce: z.uuid().optional(),
+  cartVersion: z.int().nonnegative().optional(),
 });
 export type Message = Omit<z.output<typeof turn>, "revision">;
 const preferences = constraints.extend({
@@ -52,13 +53,25 @@ export const traceEntry = z.strictObject({
   tool: z.enum(Object.keys(outputs) as ToolName[]), ms: z.int().nonnegative(), ok: z.boolean(),
 });
 export type Trace = z.output<typeof traceEntry>;
+const activity = z.strictObject({
+  event: z.enum(["checkout", "extra", "cancel", "options", "clarification", "refusal", "cart", "order", "reply"]),
+  source: z.enum(["local", "fallback", "assisted"]),
+  count: z.int().nonnegative().optional(), total: z.number().nonnegative().optional(),
+  status: outputs.track_order.shape.status.optional(),
+});
+export type Activity = z.output<typeof activity>;
 export const memory = z.strictObject({
+  activity: z.array(activity).max(8).optional(),
   preferences: preferences.default({}),
   unresolved: z.enum(["limits", "quantity", "search", "light"]).optional(),
   choices: z.array(inputs.get_menu.shape.dish_id.unwrap()).max(8).default([]),
   pending: pending.optional(), trace: z.array(traceEntry).max(8).default([]),
 });
 export type State = z.output<typeof memory>;
+export type Workspace = {
+  activity: Activity[]; preferences: Omit<Preferences, "query" | "restaurant">;
+  hold?: State["unresolved"]; canRefresh: boolean; needsReview: boolean;
+};
 export const replyReasons = ["limits", "quantity", "search", "light", "conflicting-limits", "unsafe-request",
   "unknown-allergy", "allergy-conflict", "diet-conflict", "unknown-dish", "restaurant-unavailable",
   "dish-unavailable", "dessert-unavailable", "no-eligible-match", "missing-item", "preference", "service-error"] as const;
@@ -68,9 +81,11 @@ export type Reply = {
   reason?: typeof replyReasons[number];
   comparison?: "accepted" | "fallback";
   cart?: Cart; order?: Receipt; choices?: Choice[]; quantity?: number;
+  uncertain?: boolean;
   restaurants?: Omit<Result<"get_menu">, "notice" | "dishes">[];
 };
 export type Event = { progress: string } | { error: string } | {
   reply: Reply; revision: string; trace: Trace[]; source: string; limits: Limits;
+  workspace?: Workspace;
   usage?: { prompt_tokens: number; completion_tokens: number; cost?: number };
 };

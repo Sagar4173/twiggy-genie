@@ -36,16 +36,18 @@ test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone la
   await diet.selectOption("jain");
   await page.getByLabel("Allergens").fill("peanut, fish");
   await button("Create account").click();
+  await button("Preferences").click();
   await button("Save changes").waitFor();
   assert.equal(await diet.inputValue(), "jain");
   await page.getByLabel("City").selectOption("Mumbai");
-  await page.getByLabel("Budget", { exact: false }).fill("250.75");
+  await page.getByLabel("Default budget").fill("250.75");
   await button("Save changes").click();
   await page.getByText("Profile saved.").waitFor();
   await page.reload();
+  await button("Preferences").click();
   await button("Save changes").waitFor();
   assert.equal(await page.getByLabel("City").inputValue(), "Mumbai");
-  assert.equal(await page.getByLabel("Budget", { exact: false }).inputValue(), "250.75");
+  assert.equal(await page.getByLabel("Default budget").inputValue(), "250.75");
   await button("Log out").click();
   await button("Log in").waitFor();
   await page.reload();
@@ -58,6 +60,7 @@ test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone la
   await page.screenshot({ path: `test-results/${schema}/mobile.png`, fullPage: true });
   await enter();
   await button("Log in").click();
+  await button("Preferences").click();
   await button("Save changes").waitFor();
   assert.equal(await page.getByLabel("Allergens").inputValue(), "peanut, fish");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -76,6 +79,7 @@ test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone la
   await chat.getByText(/restaurant is closed/).waitFor();
   await ask("add D0004");
   await chat.getByText(/Cart updated/).waitFor();
+  await button("Open cart").click();
   await button("Preview order").click();
   await chat.getByText(/Simulator lane/).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -88,6 +92,7 @@ test("Chrome: keyboard, signup, profile edit, reload, logout, login and phone la
   await chat.getByText(/Order placed/).waitFor();
   await button("Track order").click();
   await chat.getByText(/Latest order/).waitFor();
+  await button("Preferences").click();
   await page.route("**/api/profile", route => route.abort());
   await button("Save changes").click();
   await page.getByRole("alert").waitFor();

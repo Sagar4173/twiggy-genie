@@ -3,6 +3,7 @@ import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { database } from "../db/client.ts";
 import { conversations as chats, orders, previews, tokens, users } from "../db/schema.ts";
 import { memory, type State } from "./contracts.ts";
+import { project } from "./workspace.ts";
 
 const digest = (raw: string) => createHash("sha256").update(raw).digest("hex");
 type Owner = { userId: string; tokenDigest: string };
@@ -18,9 +19,11 @@ export async function delegated(headers: Headers) {
   return row ?? null;
 }
 
-export async function revisionFor(userId: string) {
-  const [row] = await database().select({ revision: chats.revision }).from(chats).where(eq(chats.userId, userId));
-  return row?.revision ?? null;
+export async function resume(userId: string, detailed: boolean) {
+  const [row] = await database().select({ revision: chats.revision, state: chats.state,
+    interrupted: sql<boolean>`${chats.delegation} is not null` }).from(chats).where(eq(chats.userId, userId));
+  return { revision: row?.revision ?? null,
+    workspace: detailed ? project(memory.parse(row?.state ?? {}), row?.interrupted) : undefined };
 }
 
 // Compare-and-set instead of holding a connection or row lock during inference and HTTP.

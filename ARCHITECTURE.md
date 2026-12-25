@@ -1,5 +1,23 @@
 # Architecture
 
+## Phase 5E Stage E
+
+`lib/agent/hinglish.ts` normalizes discovery phrases for `ground` and recognizes complete cart commands. The controller routes normalized comparison variants locally. Approval reads the original text and session-bound nonce. Neither the frozen interpreter nor the public inference setting changed. The existing owner-scoped profile PUT is the only profile edit path. An explicit delivered-item check submits the exact dish ID to current discovery; the controller filters the returned IDs again. It never copies a purchase, allergen or budget from history.
+
+`app/voice.tsx` checks local browser recognition after a user gesture, requests one final result and limits listening to 15 seconds. Closing invalidates callbacks. No audio recorder, remote fallback or new persistence. Dictated drafts carry no approval nonce. Playback selects local language-matched voices and speaks only templated counts, prices, totals or instructions. Capability detection and permissions are browser-dependent. [Acceptance](docs/PHASE5F.md).
+
+## Phase 5E C–D
+
+`GET /api/chat` with `X-Genie-Workspace: 1` projects owner-scoped filters, holds, review and refresh flags, and eight activity summaries from existing conversation state. Raw exchanges stay in page memory. The projection omits private search text, choices, address, trace, confirmation references and nonces. Recommendations are rechecked through authenticated discovery. The cart hydrates separately. Browser edits and previews include the displayed cart version; the controller checks it against `view_cart` before forwarding the expected version. Checkout still depends on the original lease, nonce and transactional checks.
+
+An interrupted lease replaces the next action with a read of the cart and latest order. Explicit recovery fetches the current revision first. Both consume pending approval and preserve unresolved restrictions. Partial reads leave the UI in recovery. The latest order is evidence for the user to inspect; it cannot establish which turn created it.
+
+## Phase 5E A–B
+
+The [trade-off path](docs/PHASE5E.md) sits after authenticated discovery. It intersects the previous IDs with freshly eligible offers and only considers the preferred budget tier. A private interpreter can suggest one axis or clarification. Code chooses the comparison, calculates differences and records displayed IDs. No model-selected tools or commerce writes. The old comparison schema remains for historical evidence. Both public model factories are closed.
+
+`app/account.tsx` owns the profile dialog. `app/chat.tsx` reads the current cart through the existing authenticated GET on load and after a checkout receipt; ordinary Genie operations continue over the delegated MCP client. `app/order-receipt.tsx` renders confirmed data independently of the latest message. No additional schema, transcript archive or restored consent.
+
 ## Phase 1: local or Vercel application, cloud-only database
 
 ```mermaid

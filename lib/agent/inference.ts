@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { planning, searchProposal, type Plan } from "./contracts.ts";
 import { recommendation, type Advisor } from "./comparison.ts";
+import { interpretation, preference, type Preference } from "./tradeoff.ts";
 
 const usage = z.object({
   prompt_tokens: z.int().nonnegative().nullish(), completion_tokens: z.int().nonnegative().nullish(),
@@ -154,6 +155,49 @@ export function comparisonAdapter(key: string) {
 
 export function runtimeAdvisor(): ReturnType<typeof comparisonAdapter> | undefined {
   // No delegated grant, request field or environment flag can enable public inference.
+  return undefined;
+}
+
+// The provider sees a short soft-preference clause and two dimension names.
+// No shortlist, chat history, profile, tools or numeric values are needed.
+export function tradeoffAdapter(key: string, reserve: () => Promise<boolean>) {
+  const model = "openai/gpt-oss-120b";
+  return {
+    model,
+    async suggest(input: Preference, signal: AbortSignal) {
+      signal.throwIfAborted();
+      const safe = preference(input.excerpt);
+      if (!safe || safe.axes.join() !== input.axes.join()) throw new Rejected("bounds");
+      const body = JSON.stringify({
+        model, temperature: 0, reasoning_effort: "low", max_tokens: 512,
+        messages: [
+          { role: "system", content: "Identify which of the two axes the shopper prioritizes in this English or Hinglish trade-off. Distinguish concessions from priorities and respect reversals. Price means saving money, speed means arriving sooner, rating means higher stars, gentler means lower heat. If unclear use clarify. Call interpret_preference once." },
+          { role: "user", content: JSON.stringify(safe) },
+        ],
+        tool_choice: "required", tools: [{ type: "function", function: {
+          name: "interpret_preference", description: "Return the primary preference or clarify.",
+          parameters: z.toJSONSchema(interpretation, { io: "input" }),
+        } }],
+      });
+      if (!await reserve()) throw new Rejected("rate_limit");
+      signal.throwIfAborted();
+      const deadline = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
+      const result = await requestCall("https://api.groq.com/openai/v1/chat/completions", key, body, deadline);
+      deadline.throwIfAborted();
+      const { args, metrics } = nativeCall(result, "interpret_preference");
+      if (!metrics.prompt_tokens || !metrics.completion_tokens || metrics.completion_tokens > 512 ||
+          metrics.prompt_tokens + metrics.completion_tokens > 5632) throw new Rejected("malformed_usage", metrics);
+      try {
+        const decision = interpretation.parse(JSON.parse(args));
+        if (decision.primary !== "clarify" && !safe.axes.includes(decision.primary)) throw Error();
+        return { decision, metrics };
+      } catch { throw new Rejected("invalid_arguments", metrics); }
+    },
+  };
+}
+
+export function runtimeTradeoff(): typeof tradeoffAdapter | undefined {
+  // Activation requires a separate reviewed server change, never an env or HTTP switch.
   return undefined;
 }
 

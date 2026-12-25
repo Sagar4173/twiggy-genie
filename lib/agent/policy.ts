@@ -1,5 +1,6 @@
 import { paise } from "../commerce/policy.ts";
 import { allergyTags } from "../profile.ts";
+import { mealText } from "./hinglish.ts";
 import { searchProposal, type Choice, type Message, type Plan, type Preferences, type Reply } from "./contracts.ts";
 export type { Choice };
 
@@ -15,7 +16,7 @@ export function approve(message: Message, pending: Stage) {
 
 const numbers: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-  ek: 1, do: 2, teen: 3, chaar: 4, paanch: 5,
+  ek: 1, do: 2, teen: 3, chaar: 4, char: 4, paanch: 5, panch: 5,
 };
 export function number(word: string) {
   return Object.hasOwn(numbers, word) ? numbers[word] : /^\d{1,2}$/.test(word) ? Number(word) : 0;
@@ -26,7 +27,7 @@ const countWord = new RegExp(`\\b(?:\\d+(?:\\.\\d+)?|${Object.keys(numbers).join
 export function requestedQuantity(raw: string): number | null | undefined {
   const text = raw.toLowerCase().trim()
     .replace(/(\d),(?=\d{3}\b)/g, "$1")
-    .replace(/\bdo (?=you|we|i |they|not|have|need|want|these|those)|\bdo[.!?]*$/g, "")
+    .replace(/\bdo (?=you|we|i |they|not|have|need|want|these|those)/g, "")
     .replace(/(?:₹|\b(?:under|below|within|budget(?: of)?|up to|at most|max(?:imum)?|less than|rs\.?|inr|rated|rating|spice(?: level)?))\s*[:=]?\s*₹?\s*\d+(?:\.\d+)?\b/g, " ")
     .replace(/\b\d+(?:\.\d+)?\s*(?:mins?|minutes?|hours?|rupees?|rupaye|rs|inr|ke andar|tak|stars?|ratings?|options?|restaurants?|choices?)\b/g, " ");
   if (/\b(?:few|some|several|many|couple of|half|dozen|eleven|twelve|\w+teen|twenty)\s+(?:servings?|portions?|plates?|people|persons?|bowls?)\b/.test(text)) return null;
@@ -54,12 +55,24 @@ function restrictions(text: string) {
   const normalized = text.replace(/tree[ _-]nuts?/g, "tree_nut")
     .replace(/\b(?:i (?:have |am )?)?(?:no (?:known )?(?:allergies|allergy|preferences?|rush|idea|problem)|not allergic(?: to [a-z_]+)?)\b/g, "")
     .replace(/\b(?:i )?(?:have an |am )?(?:allergic to|allergy to|intolerant to|react badly to|leave out|(?:can['’]?t|cannot|don['’]?t|do not) (?:eat|have|want))\b/g, "avoid")
+    .replace(/\baur\b/g, "and")
     .replace(/(?:,|\band\b|\bor\b)\s*(?=(?:no|without|avoid|exclude|bina|veg|vegetarian|jain|eggetarian|nonveg|under|within|please|i|but)\b)/g, " ");
   function add(word: string) {
     const value = Object.hasOwn(aliases, word) ? aliases[word] : word;
     tags.add(allergyTags.includes(value) ? value : "unknown");
   }
   const remaining = normalized
+    .replace(/\b(dikhao|hai|chahiye|please)(?:, *| and )/g, "$1 ")
+    // Separate a requested meal from the following exclusion. Keep bare
+    // "rice aur milk se allergy" as a list: rice coverage is unknown.
+    .replace(/\b([a-z_]+)(?:, *| and )(?=\w+ (se allergy|ke bina|nahi))/g,
+      (match, word: string, cue: string, offset: number, phrase: string) => {
+        const meal = foods.has(word) || ["khana", "food", "veg", "jain"].includes(word);
+        const requested = /\b(?:plates?|portions?|servings?) $/.test(phrase.slice(0, offset));
+        return meal && (requested || (cue === "nahi" && match.includes(","))) ? `${word} ` : match;
+      })
+    .replace(/\b([a-z_]+(?:(?:, *| and | or )[a-z_]+)+) (?:se allergy|ke bina|nahi(?: chahiye)?)\b/g,
+      (_, labels: string) => { labels.split(/, *| and | or /).forEach(add); return ""; })
     .replace(/\b([a-z_]+)(?:[ -]free| allergy| se allergy| ke bina| (?:nahi|nahin|mat)(?: chahiye| dalna)?)\b/g, (_, label) => { add(label); return ""; })
     .replace(/\b(?:allergies:?|without|no|avoid|bina|exclude)\s+([a-z_]+(?:(?:\s*(?:,|and\b|or\b|&|\/)\s*)[a-z_]+)*)/g,
       (_, items: string) => {
@@ -78,6 +91,7 @@ function terms(text: string) {
 }
 function keywords(text: string) {
   const clean = text
+    .replace(/\bcouple of (?=plates?|servings?|portions?)\b/g, "")
     .replace(/\b(?:what|would|could|should|plates?|pieces?|persons?|log|wala|wali|wale|aur|shakahari|sasta|jaldi|affordable|instead|now|actually|also|just)\b/g, "")
     .replace(/\b(?:yes|ok|okay|sure|confirm|total|need|have|rating|spice|level|not|no|can|you|us|tasty|good|surprise|whatever|they|office)\b/g, "")
     .replace(/\b[\w-]+[ -]free\b|\b\d+(?:\.\d+)?\b/g, "")
@@ -198,7 +212,7 @@ function unresolved(text: string, rest: string, local: string) {
 
 // No field supplied by the model becomes a limit, a count, an ID or an action.
 export function ground(raw: string, plan?: Plan) {
-  const input = raw.toLowerCase().trim().replace(/\s+/g, " ").replace(/(\d),(?=\d{3}\b)/g, "$1")
+  const input = mealText(raw.toLowerCase().trim().replace(/\s+/g, " ")).replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(/\bnon[- ]?veg(?:etarian)?\b/g, "nonveg")
     .replace(/\b(?:(?:no|not|avoid|without) nonveg|nonveg nahin?)\b/g, "veg");
   const { text, restaurant, ambiguous } = venue(input);
@@ -216,7 +230,7 @@ export function ground(raw: string, plan?: Plan) {
   const preferences: Preferences = { ...filters, diet, exclude_allergens: tags, sort,
     quantity: quantity ?? undefined, restaurant,
     query: supported ? candidate : local || undefined };
-  const uncertain = ambiguous || conflict || unresolved(text, rest, local) ||
+  const uncertain = ambiguous || conflict || /[\u0900-\u0963\u0970-\u097f]/u.test(input) || unresolved(text, rest, local) ||
     (quantity === undefined && rest.replace(/\bdo (?=you|we|i |they|have|need|want)/g, "").match(countWord));
   const issue: "limits" | "quantity" | undefined = uncertain ? "limits" : quantity === null ? "quantity" : undefined;
   const decision = !plan ? "local" : !proposal.success ? "rejected" : proposal.data.intent === "clarify"

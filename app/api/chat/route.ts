@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { json, invalid, route, unauthorized } from "../../../lib/auth/http";
 import { authenticateWeb, ownProfile } from "../../../lib/auth/identity";
-import { allowed } from "../../../lib/auth/requests";
+import { allowed, reserveTradeoff } from "../../../lib/auth/requests";
 import { turn, type Event } from "../../../lib/agent/contracts";
 import { rememberLimits, runChatTurn } from "../../../lib/agent/controller";
-import { runtimeAdvisor } from "../../../lib/agent/inference";
+import { runtimeAdvisor, runtimeTradeoff } from "../../../lib/agent/inference";
+import type { Interpreter } from "../../../lib/agent/tradeoff";
 import type { Advisor } from "../../../lib/agent/comparison";
 import { connect } from "../../../lib/agent/mcp";
-import { claim, metadata, revisionFor } from "../../../lib/agent/store";
+import { claim, metadata, resume } from "../../../lib/agent/store";
+import { project, recordActivity } from "../../../lib/agent/workspace";
 import { combine } from "../../../lib/commerce/policy";
 
 export const runtime = "nodejs";
@@ -15,7 +17,7 @@ export const maxDuration = 60;
 export const GET = route("read", async request => {
   const owner = await authenticateWeb(request);
   if (!owner) return unauthorized();
-  return json({ revision: await revisionFor(owner.userId), inference: !!runtimeAdvisor() });
+  return json({ ...await resume(owner.userId, request.headers.get("X-Genie-Workspace") === "1"), inference: !!runtimeTradeoff() });
 });
 
 export const POST = route("chat", async (request, body) => {
@@ -24,7 +26,7 @@ export const POST = route("chat", async (request, body) => {
   const parsed = turn.safeParse(body);
   if (!parsed.success) return invalid();
   if (!await allowed(`chat:${owner.userId}`)) return json({ error: "Please wait a minute." }, 429);
-  const { text, revision, nonce } = parsed.data;
+  const { text, revision, nonce, cartVersion } = parsed.data;
   const lease = await claim(owner, revision);
   if (!lease) return json({ error: "Another turn changed this chat. Refresh the cart." }, 409);
   const stop = new AbortController();
@@ -47,14 +49,21 @@ export const POST = route("chat", async (request, body) => {
           return (await advisor.suggest(input, signal)).decision;
         } : undefined;
         const profile = await ownProfile(owner);
+        const factory = runtimeTradeoff();
+        const tradeoff = !lease.interrupted && factory && factory(process.env.GENIE_GROQ_KEY ?? "",
+          () => reserveTradeoff(owner.userId));
+        const interpret: Interpreter | undefined = tradeoff ? async input =>
+          (await tradeoff.suggest(input, signal)).decision : undefined;
         if (lease.interrupted) rememberLimits(state, text);
         client = await connect(lease.bearer, signal, state.trace, progress);
-        const reply = await runChatTurn(lease.interrupted ? { text: "cart" } : { text, nonce }, state, profile,
-          { ...metadata(owner.userId), call: client.call, recover: client.recover }, advise);
-        if (lease.interrupted) reply.message = "Previous turn interrupted. Check cart and track your latest order before continuing.";
+        const reply = await runChatTurn(lease.interrupted ? { text: "review status" } : { text, nonce, cartVersion }, state, profile,
+          { ...metadata(owner.userId), call: client.call, recover: client.recover }, advise, interpret);
+        if (lease.interrupted) reply.message = `Previous turn interrupted. No action repeated. ${reply.message}`;
+        const source = reply.comparison === "accepted" ? (tradeoff || advisor || undefined)?.model ?? "local" :
+          reply.comparison === "fallback" ? "unavailable" : "local";
+        recordActivity(state, reply, source);
         const next = await lease.finish(state);
-        const source = advisor && reply.comparison === "accepted" ? advisor.model : reply.comparison ? "unavailable" : "local";
-        emit({ revision: next, reply, source,
+        emit({ revision: next, reply, source, workspace: project(state),
           trace: state.trace, limits: combine(state.preferences, reply.cart?.constraints ?? {}) });
       } catch {
         rememberLimits(state, text);

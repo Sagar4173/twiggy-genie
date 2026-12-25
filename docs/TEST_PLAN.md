@@ -1,5 +1,23 @@
 # Evaluation and verification
 
+## Phase 5F consolidated acceptance
+
+25 Dec 2026. Offline gates from the reviewed tree (`5719a9c` plus 43 Phase 5E entries): `npm test` 158/158, `node --test tests/recommendation-acceptance.test.ts` 2/2, 840/840 restaurant-name variants, `python scripts/audit_dataset.py` matching the original ZIP SHA-256 `c05d33d4…`, `npm run lint`, `npm run typecheck`, `git -c core.safecrlf=false diff --check`, `.\evals\build.ps1` (isolated credential-free build 17/17), `node tests/shell.browser.ts "<isolated-dir>"` (mock Chrome passed; 26 captures reviewed) and project-root `npm run build` (17/17). Frozen trade-off digest unchanged; no provider call.
+
+One authorized `npm run test:cloud` ran once from the project root using the pinned testing configuration (`twiggy_test` on `twiggy_testing`, verified TLS, three protected exclusions): **32/32 passed in 325.246 s**, zero failed/skipped/cancelled. Breakdown: 7 foundation, 10 REST commerce, 8 external MCP, 6 signed-in chat, 1 Chrome. Claimed schema `twiggy_run_cb8d96b89e3de6f61c97d5f40248cada` retained; no retry, reset, drop or reuse. `test-results/<schema>/` contains four reviewed private captures and sanitized `turns.jsonl` (52 local chat turns, 86 tool calls across all eight tools; no raw text, tokens, addresses or nonce fields). Coverage limitations and unverified physical-device/accessibility/hosting items are listed in [Phase 5F](PHASE5F.md#3-product-acceptance-coverage). The prepared final 40-scenario release regression authorization is in [Phase 5F](PHASE5F.md#6-prepared-final-40-scenario-release-regression-authorization-not-executed) and was not executed.
+
+## Phase 5E Stage E
+
+`tests/hinglish.test.ts` adds nine groups covering English, mixed meals, spelling and script variants, allergen list boundaries, clarification, persistent restrictions, exact ID lookup, cart commands, negation, consent and opposite priorities. `tests/voice.browser.ts` simulates unavailable, downloadable, remote-only and local capabilities, permission denial, stop/cancel, stale callbacks, reviewed drafts, local-only playback and reload. `tests/shell.browser.ts` checks saved edits and removal; `tests/ordering.browser.ts` checks Hinglish, delivery history and voice suppression at each consent stage. No real microphone or speaker is exercised. [Consolidated commands and acceptance matrix](PHASE5F.md).
+
+## Phase 5E A–D offline verification
+
+`tests/ordering.test.ts` covers projection, eligibility, stale cart versions and complete/partial reconciliation. `tests/ordering.browser.ts` runs inside the shell test with the real controller and scripted tools. Check duplicate suppression, stable IDs, restrictions, refresh, fallback, money, phone sheet, all three approval paths, decline, expiry, conflict, interrupted placement, timeline and cancellation. Inspect phone viewport captures for cart overlap. [Separate live procedure](PHASE5E.md#separate-live-product-acceptance-not-authorized).
+
+Use a credential-free project shell. Run `npm test`, `node --test tests/recommendation-acceptance.test.ts`, `npm run lint`, `npm run typecheck`, then `.\evals\build.ps1`. Pass its output directory to `node tests/shell.browser.ts "<build-directory>"`. This test runs Chrome on loopback, supplies synthetic responses for the profile, cart and chat APIs, blocks other API requests, and writes private captures to `test-results/phase5e-shell/`. Inspect the rendered files at all breakpoints. This does not exercise authentication, SQL or external inference.
+
+The [six-case private gate](PHASE5E.md#frozen-private-acceptance--not-run) requires separate approval. Its standalone runner is excluded from all ordinary checks. Retain the reservation after any attempt, including failures. The official evaluation and historical recommendation evidence are independent. The frozen digest was rechecked during Phase 5F (`68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c`) and remains unscored with zero model attempts.
+
 ## Testing layers
 
 - Unit: normalization, diet, ETA, price, budget, simulator and state transitions.
