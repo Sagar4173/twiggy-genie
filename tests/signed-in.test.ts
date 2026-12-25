@@ -28,6 +28,7 @@ import {
 import {
   createProviderGuard, type ProviderAdapter, type ProviderGuardOptions,
 } from "./signed-in-provider.ts";
+import { verifySearchReply, verifyTradeoffReply } from "./signed-in-live.ts";
 
 const tempDirs: string[] = [];
 after(() => {
@@ -218,6 +219,69 @@ test("predeclared workflows match independently audited catalogue and determinis
   assert.equal(preference(WORKFLOW_2.unsafeText ?? ""), undefined);
   assert.equal(preference(`Help me choose: ${WORKFLOW_2.unsafeText}`), undefined);
   assert.equal(preference("Help me choose: A lower bill sounds better under ₹500"), undefined);
+});
+
+function recommendation(workflow: WorkflowFixture) {
+  const choices: Choice[] = workflow.rows.map(row => ({
+    ...structuredClone(row), over_default_budget: false,
+  }));
+  // Frozen expected order, independent of the verifier and controller.
+  if (workflow.id === 2) [choices[0], choices[1]] = [choices[1], choices[0]];
+  return {
+    source: PROVIDER.model,
+    limits: { diet: "veg", exclude_allergens: [], max_eta_minutes: 45,
+      ...(workflow.id === 1 ? { max_total: 500 } : {}) },
+    reply: { kind: "matches" as const, comparison: "accepted" as const,
+      message: workflow.expectedMessage, quantity: 1, choices },
+  };
+}
+
+for (const workflow of [WORKFLOW_1, WORKFLOW_2]) {
+  test(`live verifier accepts ${workflow.label} and preserves the other ranks`, () => {
+    const turn = recommendation(workflow);
+    verifyTradeoffReply(turn, workflow);
+    const rows = turn.reply.choices;
+    [rows[0], rows[1]] = [rows[1], rows[0]];
+    assert.throws(() => verifyTradeoffReply(turn, workflow), assert.AssertionError);
+    [rows[0], rows[1]] = [rows[1], rows[0]];
+    [rows[1], rows[2]] = [rows[2], rows[1]];
+    assert.throws(() => verifyTradeoffReply(turn, workflow), assert.AssertionError);
+  });
+}
+
+test("live verifier rejects missing, duplicate, unexpected and extra choices", () => {
+  const mutations: ((rows: Choice[]) => void)[] = [
+    rows => rows.pop(),
+    rows => { rows[3] = rows[2]; },
+    rows => { rows[4].dish_id = "D0001"; },
+    rows => rows.push(rows[0]),
+  ];
+  for (const change of mutations) {
+    const turn = recommendation(WORKFLOW_2);
+    change(turn.reply.choices);
+    assert.throws(() => verifyTradeoffReply(turn, WORKFLOW_2), assert.AssertionError);
+  }
+});
+
+test("live verifier rejects changed catalogue facts, serving counts and limits", () => {
+  const mutations: ((turn: ReturnType<typeof recommendation>) => void)[] = [
+    t => t.reply.choices[0].price++,
+    t => t.reply.quantity++,
+    t => Object.assign(t.reply.choices[0], { quantity: 2 }),
+    t => t.reply.choices[1].rating--,
+    t => t.reply.choices[2].restaurantRating--,
+    t => t.reply.choices[3].eta_minutes++,
+    t => { t.reply.choices[4].veg_type = "nonveg"; },
+    t => t.reply.choices[5].allergens.push("soy"),
+    t => { t.limits.diet = "nonveg"; },
+    t => { delete t.limits.max_total; },
+    t => t.limits.max_eta_minutes++,
+  ];
+  for (const change of mutations) {
+    const turn = recommendation(WORKFLOW_1);
+    change(turn);
+    assert.throws(() => verifyTradeoffReply(turn, WORKFLOW_1), assert.AssertionError);
+  }
 });
 
 test("authorization, pinned target, provider environment and review validation fail closed", () => {
@@ -750,6 +814,10 @@ test("controller refuses unsafe Hinglish locally then enforces two-step high-val
   const mock = mockWorkflowTools(profile);
   const state = memory.parse({});
   const search = await runChatTurn({ text: WORKFLOW_2.searchText }, state, profile, mock.tools);
+  const searchTurn = { source: "local", limits: recommendation(WORKFLOW_2).limits, reply: search };
+  verifySearchReply(searchTurn, WORKFLOW_2);
+  assert.throws(() => verifySearchReply({ ...searchTurn,
+    reply: { ...search, choices: recommendation(WORKFLOW_2).reply.choices } }, WORKFLOW_2), assert.AssertionError);
   assert.deepEqual(search.choices?.map(choice => choice.dish_id),
     WORKFLOW_2.rows.map(row => row.dish_id));
   assert.equal(mock.writes(), 0);
@@ -760,6 +828,7 @@ test("controller refuses unsafe Hinglish locally then enforces two-step high-val
   assert.equal(tradeoff.comparison, "accepted");
   assert.equal(tradeoff.message, WORKFLOW_2.expectedMessage);
   assert.equal(tradeoff.choices?.[0].dish_id, WORKFLOW_2.expectedPick);
+  verifyTradeoffReply({ ...recommendation(WORKFLOW_2), reply: tradeoff }, WORKFLOW_2);
   assert.equal(mock.writes(), 0);
   const added = await runChatTurn({ text: WORKFLOW_2.selectionText }, state, profile, mock.tools);
   assert.equal(added.cart?.total, 272);

@@ -14,7 +14,7 @@ import type { Reply, Trace } from "../lib/agent/contracts.ts";
 import { withTestMigration } from "./migration.ts";
 import { run } from "../scripts/database.ts";
 import {
-  choiceMatchesFixture, ENV_APPROVAL, ENV_COMMIT, ENV_DIGEST, HIGH_VALUE_MESSAGE, PROVIDER,
+  ENV_APPROVAL, ENV_COMMIT, ENV_DIGEST, HIGH_VALUE_MESSAGE, PROVIDER,
   RESERVATION_DIR, UNSAFE_REFUSAL, WORKFLOW_1, WORKFLOW_2, type OrderItemFixture,
   type ProfileFixture, type WorkflowFixture,
 } from "./signed-in-cases.ts";
@@ -223,20 +223,39 @@ function compareItems(actual: readonly { dish_id: string; name: string; price: n
   }
 }
 
-function verifyChoices(choices: readonly unknown[] | undefined, workflow: WorkflowFixture) {
+type ChoiceTurn = Pick<ChatTurn, "reply" | "source" | "limits">;
+
+function verifyEligibleChoices({ reply, limits }: ChoiceTurn, workflow: WorkflowFixture) {
+  // Both comparisons precede the quantity edit. Profile exclusions are separate
+  // from the temporary search limits returned by /api/chat.
+  assert.equal(reply.quantity, 1);
+  assert.deepEqual(limits, {
+    diet: workflow.profile.diet, exclude_allergens: [], max_eta_minutes: workflow.expectedMaxEtaMinutes,
+    ...(workflow.expectedMaxTotal !== undefined && { max_total: workflow.expectedMaxTotal }),
+  });
+  const choices = reply.choices;
   assert.ok(Array.isArray(choices));
   assert.equal(choices.length, workflow.rows.length);
-  for (let index = 0; index < workflow.rows.length; index++) {
-    const actual = choices[index] as JsonObject;
-    assert.ok(choiceMatchesFixture(actual, workflow.rows[index], workflow.profile.budget),
-      `${workflow.label} choice ${index + 1}`);
-    assert.equal(actual.veg_type, "veg");
-    assert.ok(Array.isArray(actual.allergens) && !actual.allergens.includes("soy"));
-    assert.ok((actual.price as number) <= workflow.profile.budget);
-    assert.ok((actual.eta_minutes as number) <= workflow.expectedMaxEtaMinutes);
+  const remaining = new Map(workflow.rows.map(row => [row.dish_id, row]));
+  for (const actual of choices) {
+    const expected = remaining.get(actual.dish_id);
+    assert.ok(expected, "Unexpected or duplicate dish");
+    remaining.delete(actual.dish_id);
+    assert.deepEqual(actual, { ...expected, over_default_budget: expected.price > workflow.profile.budget });
+    assert.equal(actual.veg_type, workflow.profile.diet);
+    assert.ok(workflow.profile.allergens.every(tag => !actual.allergens.includes(tag)));
+    assert.ok(actual.price <= Math.min(workflow.profile.budget, workflow.expectedMaxTotal ?? Infinity));
+    assert.ok(actual.eta_minutes <= workflow.expectedMaxEtaMinutes);
   }
-  assert.deepEqual(choices.map(choice => (choice as JsonObject).dish_id),
-    workflow.rows.map(row => row.dish_id));
+  assert.equal(remaining.size, 0);
+  return choices.map(choice => choice.dish_id);
+}
+
+export function verifySearchReply(turn: ChoiceTurn, workflow: WorkflowFixture) {
+  assert.equal(turn.reply.kind, "matches");
+  assert.equal(turn.source, "local");
+  assert.equal(turn.reply.comparison, undefined);
+  assert.deepEqual(verifyEligibleChoices(turn, workflow), workflow.rows.map(row => row.dish_id));
 }
 
 function verifyOrderResponse(order: {
@@ -396,18 +415,16 @@ function verifyProviderResponse(guard: ProviderGuard, workflow: 1 | 2, totalAtte
   return response;
 }
 
-function verifyTradeoffReply(turn: ChatTurn, workflow: WorkflowFixture) {
+export function verifyTradeoffReply(turn: ChoiceTurn, workflow: WorkflowFixture) {
   assert.equal(turn.reply.comparison, "accepted");
   assert.equal(turn.reply.kind, "matches");
   assert.equal(turn.source, PROVIDER.model);
   assert.equal(turn.reply.message, workflow.expectedMessage);
   assert.ok(turn.reply.message.includes(workflow.expectedPrimaryDelta));
   assert.ok(turn.reply.message.includes(workflow.expectedSecondaryDelta));
-  assert.ok(Array.isArray(turn.reply.choices));
-  verifyChoices(turn.reply.choices, workflow);
-  const original = workflow.rows.map(row => row.dish_id);
-  const ordered = [workflow.expectedPick, ...original.filter(id => id !== workflow.expectedPick)];
-  assert.deepEqual(turn.reply.choices.map(choice => choice.dish_id), ordered);
+  const [first, ...rest] = verifyEligibleChoices(turn, workflow);
+  assert.equal(first, workflow.expectedPick);
+  assert.deepEqual(rest, workflow.rows.map(row => row.dish_id).filter(id => id !== workflow.expectedPick));
   assert.equal(turn.reply.approval, undefined);
   assert.equal(turn.reply.order, undefined);
 }
@@ -456,10 +473,7 @@ async function runWorkflow1(context: {
   setStage("workflow-1:search");
   entry = await owner.chat(workflow.searchText, ["view_cart", "search_restaurants"]);
   await expectAttemptsUnchanged(guard, 0);
-  assert.equal(entry.reply.kind, "matches");
-  assert.equal(entry.source, "local");
-  assert.equal(entry.reply.comparison, undefined);
-  verifyChoices(entry.reply.choices, workflow);
+  verifySearchReply(entry, workflow);
   assert.equal(entry.reply.cart?.items.length, 0);
   assert.equal(entry.reply.cart?.total, 0);
   let dbState = await readDbState(pool, owner.userId);
@@ -735,10 +749,7 @@ async function runWorkflow2(context: {
   setStage("workflow-2:search");
   entry = await owner.chat(workflow.searchText, ["view_cart", "search_restaurants"]);
   await expectAttemptsUnchanged(guard, 1);
-  assert.equal(entry.reply.kind, "matches");
-  assert.equal(entry.source, "local");
-  assert.equal(entry.reply.comparison, undefined);
-  verifyChoices(entry.reply.choices, workflow);
+  verifySearchReply(entry, workflow);
   assert.equal(entry.reply.cart?.items.length, 0);
   dbState = await readDbState(pool, owner.userId);
   verifyNoOrders(dbState);
@@ -989,6 +1000,8 @@ async function main() {
       migrations: "0000-0002", seeded: true, retained: true,
     });
     stage = "runtime";
+    // Same per-process session isolation as tests/cloud.ts, never a hosted secret.
+    process.env.AUTH_SECRET = randomBytes(32).toString("hex");
     installRuntimeHooks(root);
     const chatRoute = await import("../app/api/chat/route.ts") as unknown as {
       GET: RouteHandler; POST: RouteHandler };
