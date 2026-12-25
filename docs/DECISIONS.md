@@ -1,5 +1,9 @@
 # Engineering decision log
 
+### 25 Dec — Phase 6A · preparation only
+
+Use the qualified `tradeoffAdapter` from a production-only server gate. Keep the frozen benchmark and private hook unchanged. A separate per-turn action avoids inferring consent from typed words or restoring it with history. A narrow vocabulary and single-sentence check trade language coverage for privacy. Retain fixed 86,400-second windows and commit all three admission rows together before network I/O. A conservative 80-second reservation allows for the 8-second provider timeout and 2 seconds of final admission within the [spacing policy](DEPLOYMENT.md#5-optional-production-activation). Late commits count even if dispatch is skipped. No schema change. Keep activation blocked on participant and live checks.
+
 ### 25 Dec — Bounded signed-in qualification
 
 Accept [two private signed-in preference decisions](RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) within the tested workflows. Preserve the original preflight stop and historical occasion failure. Verify search order independently from promotion: exact facts by dish ID, expected pick first, all remaining ranks stable. Keep public inference off pending the [hosted safeguards](RELEASE.md); the loopback hook is test-only.

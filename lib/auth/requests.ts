@@ -3,26 +3,47 @@ import { database } from "../db/client.ts";
 import { limits } from "../db/schema.ts";
 
 // Shared across instances. MCP buckets are derived only from verified owner IDs.
-export async function allowed(bucket: "eval" | "login" | "signup" | "inference" | `inference:${string}` |
+export async function allowed(bucket: "eval" | "login" | "signup" |
   `mcp:${string}` | `chat:${string}` | `delegated:${string}`) {
-  const max = bucket.startsWith("inference:") ? 5 : bucket === "inference" ? 15
-    : bucket.startsWith("delegated:") ? 240 : bucket.startsWith("chat:") ? 24
+  const max = bucket.startsWith("delegated:") ? 240 : bucket.startsWith("chat:") ? 24
     : bucket === "signup" ? 30 : bucket === "login" ? 60 : 120;
   return take(bucket, max, 60);
 }
 
-// Every attempt reserves the full 5,632-token allowance, including failures.
-// Shared conditional writes fail closed. Partial reservations are never refunded.
-export async function reserveTradeoff(owner: string, consume = take) {
-  return await consume(`tradeoff:owner:${owner}`, 2, 86400) &&
-    await consume("tradeoff:interval", 1, 70) &&
-    await consume("tradeoff:global", 6, 86400);
+type Consume = (bucket: string, max: number, seconds: number) => Promise<boolean>;
+
+// One committed hit reserves 5,632 tokens, including on abort, timeout or failure.
+// Lock buckets in the same order everywhere. Never hold a transaction over fetch.
+export async function reserveTradeoff(owner: string, consume?: Consume) {
+  const reserve = async (takeSlot: Consume) =>
+    await takeSlot(`tradeoff:owner:${owner}`, 2, 86400) &&
+    await takeSlot("tradeoff:interval", 1, 70) &&
+    await takeSlot("tradeoff:global", 6, 86400);
+  if (consume) return reserve(consume);
+
+  // Leave 70 s even after the 8 s provider deadline and up to 2 s for
+  // the interval write, global check and commit. A late commit stays charged.
+  let dispatchBy = 0;
+  try {
+    await database().transaction(async tx => {
+      const admitted = await reserve((bucket, max, seconds) => {
+        if (bucket === "tradeoff:interval") {
+          dispatchBy = performance.now() + 2000;
+          seconds += 10;
+        }
+        return take(bucket, max, seconds, tx);
+      });
+      if (!admitted) tx.rollback();
+    });
+    return performance.now() < dispatchBy;
+  } catch { return false; }
 }
 
-async function take(bucket: string, max: number, seconds: number) {
-  const reset = sql`now() + ${seconds} * interval '1 second'`;
-  const expired = sql`${limits.resetsAt} <= now()`;
-  const [row] = await database().insert(limits).values({ bucket, hits: 1, resetsAt: reset })
+async function take(bucket: string, max: number, seconds: number,
+  db: Pick<ReturnType<typeof database>, "insert"> = database()) {
+  const reset = sql`statement_timestamp() + ${seconds} * interval '1 second'`;
+  const expired = sql`${limits.resetsAt} <= statement_timestamp()`;
+  const [row] = await db.insert(limits).values({ bucket, hits: 1, resetsAt: reset })
     .onConflictDoUpdate({
       target: limits.bucket,
       set: {

@@ -22,6 +22,7 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
   let stale = false, interrupt = false, expire = false;
   let pause: Promise<void> | undefined;
   const posts: string[] = [], writes: string[] = [], violations: string[] = [];
+  const optIns: string[] = [];
   const tools = {
     orderId: async () => order?.order_id, address: async () => "Simulator lane, Bengaluru",
     async call(name: string, args: Record<string, unknown>) {
@@ -60,7 +61,7 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
   await page.route("**/api/commerce/cart", route => route.fulfill({ json: cart }));
   await page.route("**/api/chat", async route => {
     const request = route.request();
-    if (request.method() === "GET") return route.fulfill({ json: { revision, inference: false, workspace: project(state) } });
+    if (request.method() === "GET") return route.fulfill({ json: { revision, inference: true, workspace: project(state) } });
     const input = turn.parse(request.postDataJSON());
     posts.push(input.text);
     if (stale || input.revision !== revision) {
@@ -71,7 +72,9 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
     if (input.cartVersion !== cart.version && input.text !== "review status") violations.push("cart version");
     if (pause) await pause;
     state.trace = [];
-    const reply = await runChatTurn(input, state, profile, tools, undefined, async () => { throw Error("mock outage"); });
+    if (input.aiConsent) optIns.push(input.text);
+    const reply = await runChatTurn(input, state, profile, tools, undefined,
+      input.aiConsent ? async () => { throw Error("mock outage"); } : undefined);
     revision = crypto.randomUUID();
     const source = reply.comparison === "fallback" ? "unavailable" : "local";
     recordActivity(state, reply, source);
@@ -101,7 +104,18 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
   assert.equal(await button("Add 1 D0004").count(), 0);
   await click("Refresh options");
   await button("Add 1 D0004").waitFor();
-  await ask("Help me choose: What good are the savings when the wait is that long?");
+  const preference = "Help me choose: What good are the savings when the wait is that long?";
+  await ask(preference);
+  await page.getByText(/Which matters more:/).first().waitFor();
+  assert.deepEqual(optIns, []);
+  await page.getByLabel("Message Genie").fill(preference);
+  const optIn = button("Compare once with Groq AI");
+  await optIn.focus();
+  await photo("ai-consent", 1280, 900);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await optIn.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await photo("ai-consent-phone", 375, 812);
+  await page.keyboard.press("Enter");
   await page.getByText(/AI unavailable\. Using/).waitFor();
   await ask("price");
   await page.getByText(/I put a lower total/).first().waitFor();
@@ -224,5 +238,6 @@ export async function orderingFlow(page: Page, photo: (name: string, width: numb
   await click("Increase D0004");
   assert.ok(await button("Add 2 D0004").isDisabled());
   await page.getByText(/Over your ₹300 limit/).waitFor();
+  assert.deepEqual(optIns, [preference]);
   assert.deepEqual(violations, []);
 }

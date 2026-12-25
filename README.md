@@ -48,6 +48,8 @@ Common Hinglish phrases such as “teekha veg khana ₹300 ke andar, bina moongp
 
 ### Optional inference and comparison
 
+**Phase 6A · disabled by default.** [Production settings, prerequisites and disable procedure](docs/DEPLOYMENT.md#5-optional-production-activation) · [participant release gates](docs/LAUNCH.md#4-optional-ai-release-gate). After a search, “Help me choose” prepares a draft. Send and Enter in the message box use local rules. Only **Compare once with Groq AI**, when offered, opts that turn into external processing of a validated short preference and two criteria. Leave out personal information. Genie can compare locally when AI is unavailable. Selecting a meal and confirming an order remain separate shopper actions.
+
 No external inference is required for the local workflow or tests. **The private synthetic screen passed 6/6 (3/3 opposing pairs, 3 improvements over stronger local rules). The subsequent signed-in run passed English ordering and Hinglish safety with additional approval.** The historical comparison/occasion gate remains **FAILED (0/2 improved picks)**; all 28 prior attempts are preserved. See [runtime evidence](docs/RUNTIME_QUALIFICATION.md). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
 
 Literal searches now fall back to a unique eligible dish label with reordered words or changed spacing. Ask for “something light” to clarify spice; the catalogue has no nutrition data. Known unavailable cuisines can return explicitly labeled alternatives.

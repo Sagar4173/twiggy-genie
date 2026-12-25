@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { json, invalid, route, unauthorized } from "../../../lib/auth/http";
 import { authenticateWeb, ownProfile } from "../../../lib/auth/identity";
-import { allowed, reserveTradeoff } from "../../../lib/auth/requests";
+import { allowed } from "../../../lib/auth/requests";
 import { turn, type Event } from "../../../lib/agent/contracts";
 import { rememberLimits, runChatTurn } from "../../../lib/agent/controller";
-import { runtimeAdvisor, runtimeTradeoff } from "../../../lib/agent/inference";
-import type { Interpreter } from "../../../lib/agent/tradeoff";
-import type { Advisor } from "../../../lib/agent/comparison";
+import { assistanceEnabled, comparisonSource, productionInterpreter } from "../../../lib/agent/production";
 import { connect } from "../../../lib/agent/mcp";
 import { claim, metadata, resume } from "../../../lib/agent/store";
 import { project, recordActivity } from "../../../lib/agent/workspace";
@@ -17,7 +15,7 @@ export const maxDuration = 60;
 export const GET = route("read", async request => {
   const owner = await authenticateWeb(request);
   if (!owner) return unauthorized();
-  return json({ ...await resume(owner.userId, request.headers.get("X-Genie-Workspace") === "1"), inference: !!runtimeTradeoff() });
+  return json({ ...await resume(owner.userId, request.headers.get("X-Genie-Workspace") === "1"), inference: assistanceEnabled() });
 });
 
 export const POST = route("chat", async (request, body) => {
@@ -43,24 +41,14 @@ export const POST = route("chat", async (request, body) => {
       let client: Awaited<ReturnType<typeof connect>> | undefined;
       try {
         progress("Checking your request");
-        const advisor = !lease.interrupted && runtimeAdvisor();
-        const advise: Advisor | undefined = advisor ? async input => {
-          if (!await allowed(`inference:${owner.userId}`) || !await allowed("inference")) throw Error("Quota");
-          return (await advisor.suggest(input, signal)).decision;
-        } : undefined;
         const profile = await ownProfile(owner);
-        const factory = runtimeTradeoff();
-        const tradeoff = !lease.interrupted && factory && factory(process.env.GENIE_GROQ_KEY ?? "",
-          () => reserveTradeoff(owner.userId));
-        const interpret: Interpreter | undefined = tradeoff ? async input =>
-          (await tradeoff.suggest(input, signal)).decision : undefined;
+        const interpret = lease.interrupted ? undefined : productionInterpreter(parsed.data, owner.userId, signal);
         if (lease.interrupted) rememberLimits(state, text);
         client = await connect(lease.bearer, signal, state.trace, progress);
         const reply = await runChatTurn(lease.interrupted ? { text: "review status" } : { text, nonce, cartVersion }, state, profile,
-          { ...metadata(owner.userId), call: client.call, recover: client.recover }, advise, interpret);
+          { ...metadata(owner.userId), call: client.call, recover: client.recover }, undefined, interpret);
         if (lease.interrupted) reply.message = `Previous turn interrupted. No action repeated. ${reply.message}`;
-        const source = reply.comparison === "accepted" ? (tradeoff || advisor || undefined)?.model ?? "local" :
-          reply.comparison === "fallback" ? "unavailable" : "local";
+        const source = comparisonSource(parsed.data.aiConsent, reply.comparison);
         recordActivity(state, reply, source);
         const next = await lease.finish(state);
         emit({ revision: next, reply, source, workspace: project(state),

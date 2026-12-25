@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 6A · optional preference assistance
+
+The signed-in Node `/api/chat` route uses [production configuration](lib/agent/production.ts) and the frozen `tradeoffAdapter` directly. Only the separate **Compare once with Groq AI** action sets `aiConsent:true`. The server requires a prefixed turn without an approval nonce. It binds the interpreter to the validated excerpt and two axes for that revision. No consent carries forward. The controller rechecks prior IDs via MCP, enforces restrictions and skips inference on refusals, stale offers, interrupted turns and absent trade-offs. A strict priority or clarification is the only model contribution. Code computes facts and controls every tool and confirmation.
+
+[Shared admission](lib/auth/requests.ts) uses the existing `request_limits` keys, conditional upserts and a single transaction before dispatch. Denial rolls back, and a committed attempt stays charged through failure or restart. Quota, timeout, malformed output or unsupported wording leaves the local answer or clarification available. See [operating limits and rollback](docs/DEPLOYMENT.md#5-optional-production-activation). Public inference remains off.
+
 ## Phase 5E Stage E
 
 `lib/agent/hinglish.ts` normalizes discovery phrases for `ground` and recognizes complete cart commands. The controller routes normalized comparison variants locally. Approval reads the original text and session-bound nonce. Neither the frozen interpreter nor the public inference setting changed. The existing owner-scoped profile PUT is the only profile edit path. An explicit delivered-item check submits the exact dish ID to current discovery; the controller filters the returned IDs again. It never copies a purchase, allergen or budget from history.
@@ -16,7 +22,7 @@ An interrupted lease replaces the next action with a read of the cart and latest
 
 The [trade-off path](docs/PHASE5E.md) sits after authenticated discovery. It intersects the previous IDs with freshly eligible offers and only considers the preferred budget tier. A private interpreter can suggest one axis or clarification. Code chooses the comparison, calculates differences and records displayed IDs. No model-selected tools or commerce writes. The old comparison schema remains for historical evidence. Both public model factories are closed.
 
-The [two private signed-in workflows](docs/RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) exercised this path with an in-memory test hook, isolated sessions and a real Groq interpreter. Hosted activation requires a separate server change. The test hook and credentials stay out of deployed application code.
+The [two private signed-in workflows](docs/RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) exercised this path with an in-memory test hook, isolated sessions and a real Groq interpreter. The test hook stays out of the Phase 6A production path.
 
 `app/account.tsx` owns the profile dialog. `app/chat.tsx` reads the current cart through the existing authenticated GET on load and after a checkout receipt; ordinary Genie operations continue over the delegated MCP client. `app/order-receipt.tsx` renders confirmed data independently of the latest message. No additional schema, transcript archive or restored consent.
 

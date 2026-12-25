@@ -19,8 +19,8 @@ export type Tools = {
 export type Profile = { city: string; diet: string; allergens: string[]; budget: number };
 export const turn = z.strictObject({
   revision: z.uuid().nullable(), text: text(500), nonce: z.uuid().optional(),
-  cartVersion: z.int().nonnegative().optional(),
-});
+  cartVersion: z.int().nonnegative().optional(), aiConsent: z.boolean().optional(),
+}).refine(input => !input.aiConsent || (!input.nonce && /^help me choose:/i.test(input.text)));
 export type Message = Omit<z.output<typeof turn>, "revision">;
 const preferences = constraints.extend({
   spice: z.union([z.enum(["mild", "hot"]), z.int().min(0).max(5)]).optional(),

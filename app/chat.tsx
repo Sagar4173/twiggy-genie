@@ -93,7 +93,7 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
     }
   }, [result, progress, error]);
 
-  async function send(text: string, recovering = false) {
+  async function send(text: string, recovering = false, aiConsent?: true) {
     if (progress || active.current || !text.trim() || (error && !recovering)) return;
     const controller = new AbortController();
     active.current = controller;
@@ -106,6 +106,7 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
       if (recovering) {
         const data = await resume(signal);
         revision.current = data.revision;
+        setOnline(data.inference);
         setWorkspace(data.workspace);
         setRestored(data.workspace?.activity ?? []);
         setHistory([]);
@@ -115,7 +116,7 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
       const response = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
         signal,
-        body: JSON.stringify({ text, revision: revision.current, nonce, cartVersion: recovering ? undefined : cart?.version }),
+        body: JSON.stringify({ text, revision: revision.current, nonce, aiConsent, cartVersion: recovering ? undefined : cart?.version }),
       });
       if (response.status === 409) {
         setResult(undefined);
@@ -168,6 +169,8 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
   const limits = combine(preferences, cart?.constraints ?? {});
   const restrictions = requestLabels(preferences, cart);
   const blocked = unknownAllergy || !!workspace?.hold || !!limits.exclude_allergens?.includes("unknown");
+  const canCompare = !stage && !blocked && (reply?.choices?.length ?? 0) >= 2;
+  const offerAI = canCompare && online && /^help me choose:/i.test(draft.trim());
   const locked = !!progress || !!draft.trim() || !!error;
   function suggest(value: string) {
     setDraft(value);
@@ -191,7 +194,7 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
     <div className="latest" ref={latest} tabIndex={-1}>
     {progress && <p role="status" className="progress">{progress.replace(/…$/, "")}…</p>}
     {reply && <div aria-live="polite">
-      {result?.source === "unavailable" && <p className="warning">AI unavailable. Using a local comparison.</p>}
+      {result?.source === "unavailable" && <p className="warning">AI unavailable. Using local assistance for this request.</p>}
       <p className="answer">{reply.message}</p>
       {(stage || reply.order) && <OrderReview reply={reply} budget={profile.budget} locked={locked} send={send} />}
     </div>}
@@ -223,6 +226,13 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
           </label>
           <button aria-label="Send" disabled={!draft.trim()}><Icon name="send" /></button>
         </form>
+        {offerAI && <div className="ai-choice">
+          <p id="ai-disclosure">AI is optional. Groq processes a short excerpt of your preference and the two
+            things you’re comparing. Leave out personal details. AI can’t place orders.
+            Use Send or press Enter in the message box to keep ordering locally.</p>
+          <button type="button" aria-describedby="ai-disclosure" disabled={!/^help me choose:\s*\S/i.test(draft.trim())}
+            onClick={() => send(draft, false, true)}>Compare once with Groq AI</button>
+        </div>}
         {!stage && <fieldset className={started ? "tools" : "tools starters"} disabled={!!draft.trim()}>
           {!started && <>
             <button aria-label="Something quick" onClick={() => suggest("Something quick")}><Icon name="clock" /><span>Something quick</span><span>Quick</span></button>
@@ -233,9 +243,8 @@ export default function Chat({ profile, diet }: { profile: Profile; diet: string
             <button onClick={() => suggest("Help me choose: ")}>Help me choose</button>}
           {started && !cart?.items.length && <button onClick={() => send("new request")}>New request</button>}
         </fieldset>}
-        {!!reply?.choices && reply.choices.length >= 2 &&
-          <small>Try “I can wait but saving money matters more”. {online ?
-            "“Help me choose:” shares the following preference with Groq. Omit personal details." : "Compared locally."}</small>}
+        {canCompare && <small>Try “I can wait but saving money matters more”. {online ?
+          "Use “Help me choose” for optional AI assistance." : "Compared locally."}</small>}
         {!stage && !progress && !workspace?.needsReview && <div className="language">
           <Voice reply={reply} hasDraft={!!draft} dictate={text => { setDictated(true); suggest(text); }} />
           <small>English or Hinglish · “Do plate idli, mirchi kam”</small>

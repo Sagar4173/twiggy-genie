@@ -2,14 +2,16 @@
 
 **Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. Hosting eligibility, ingress controls, public uptime and available capacity remain unverified. Use only existing approved database targets. No new branch, database, account change, push or deployment is authorized.
 
-## Phase 5F release candidate preparation (not deployed or authorized)
+<a id="phase-5f-release-candidate-preparation"></a>
 
-**Status: prepared only.** The reviewed Phase 5F release candidate passed offline gates and one isolated Neon Free loopback run (32/32), including Chrome, REST, signed-in chat and external MCP. No hosting account, Vercel project, domain, environment variable or production database was touched. Complete the checks below only after separate explicit publication authorization.
+## Phase 6A · production handoff (disabled, unpublished)
+
+**Separate approvals:** GitHub publication, production writes, deployment, hosted checks and external processing. See [GitHub and competition checks](LAUNCH.md#1-confirm-the-contract-and-destination). Start with local assistance only. The earlier [private qualification](RUNTIME_QUALIFICATION.md) and 32/32 Phase 5F loopback checks predate this production path. Neither campaign may be repeated.
 
 ### 1. Eligibility and architecture
 
 - Keep the single Next.js 16.5.3 application on Node 26.x with Neon Free PostgreSQL and the real Streamable HTTP `/mcp` route using `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.6.0. No paid plan, auto-upgrade, add-on, database engine or extra service.
-- Verify current Vercel Hobby and Neon Free terms, quotas and Node 26.x support in the participant's dashboards before creating anything. Check free storage, compute, data transfer, cold-start behavior and route duration/streaming limits for the `/mcp` and `/api/chat` responses. If the chosen host cannot provide Node 26.x, HTTPS and streaming POST responses for free, stop and select another eligible ₹0 host after review.
+- Verify current [Hobby terms](https://vercel.com/docs/plans/hobby), [Node 26.x availability](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [function duration](https://vercel.com/docs/functions/configuring-functions/duration) and [Neon Free limits](https://neon.com/docs/introduction/plans) for the actual accounts. Require 60 s chat functions, concurrent same-origin `/mcp` requests, streamed POST responses, HTTPS, free ingress controls, sufficient connections, storage, compute and transfer through **31 Jan 2027**. Stop if uncertain.
 - Use independent Neon branches, endpoints, databases and runtime roles for preview (`twiggy_preview`) and production (`twiggy_production`). Preview must never have production credentials or access. Never point hosted environments at `twiggy_testing` or the test role.
 - Install with `npm ci --ignore-scripts`; build with `npm run build`. No migration, seed, catalogue import or database connection may run during install, build or app startup.
 
@@ -23,14 +25,18 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 | `DATABASE_URL` | Pooled Neon URL for `twiggy_preview`, `sslmode=verify-full` | Pooled Neon URL for `twiggy_production`, `sslmode=verify-full` |
 | `AUTH_SECRET` | Unique 64 hex characters | Independent 64 hex characters |
 | `APP_URL` | Exact canonical HTTPS preview alias, no trailing slash (or omit only if the app's generated `https://<VERCEL_URL>` behavior is verified) | Stable canonical public HTTPS origin, no trailing slash |
+| `GENIE_INFERENCE` | `off` | `off` for launch and rollback |
+| `GENIE_BENCHMARK` | `off` | `off` always |
+| `GENIE_MODEL` | unset | unset at launch |
+| `GENIE_GROQ_KEY` | unset | unset at launch |
 
 - Enable platform-provided `VERCEL_ENV` and `VERCEL_URL`; the app rejects mismatched `TWIGGY_ENV` and `VERCEL_ENV`. With protected previews, test under the actual protection policy; the runtime uses the configured `APP_URL`, not arbitrary host headers.
-- Keep public inference off: `GENIE_INFERENCE=off` and no `GENIE_MODEL` or provider API keys (`GENIE_OPENROUTER_KEY`, `GENIE_GROQ_KEY` and equivalents stay unset). The code closes public model factories; do not enable provider traffic or the six-case private campaign.
-- Never set in hosting: `DATABASE_DIRECT_URL`, `DB_WRITE_CONFIRM`, `PGOPTIONS`, `TEST_DATABASE_URL`, `TEST_DATABASE_CONFIRM`, `TEST_NEON_BRANCH_ID`, `TEST_EXCLUDED_ENDPOINT_IDS`, `TWIGGY_TEST_RUN`, `TWIGGY_M6_*`, `TWIGGY_TRADEOFF`, provider keys, or any `NEXT_PUBLIC_*` secret. Keep `.env.local`, `.env.test.local` and `.env.genie.local` out of the repository and hosting upload.
+- Verify runtime `NODE_ENV=production` and system `VERCEL_ENV=production` in Production. Use an independent 32-byte random hex-encoded `AUTH_SECRET`. Verify `APP_URL` against the assigned domain before opening traffic.
+- Never set in hosting: `DATABASE_DIRECT_URL`, `DB_WRITE_CONFIRM`, `PGOPTIONS`, `TEST_*`, `TWIGGY_*` except `TWIGGY_ENV`, any other `GENIE_*` settings, or any `NEXT_PUBLIC_*` secret. Keep local settings, ZIP and evidence out of hosting and Git.
 
 ### 3. Production migration and seeding (manual only)
 
-Run once from a trusted machine with the audited private ZIP at `data/twiggy_genie_v1.zip` and installed dependencies. Do not use Vercel builds or running functions for maintenance.
+**No Phase 6A migration.** `0000_foundation` already defines `request_limits(bucket PRIMARY KEY, hits, resets_at)`. Use only the existing production branch, paired endpoints and `twiggy_production`. For an approved empty first initialization, use a trusted machine with Node 26.x, Python available as `python`, the audited private ZIP at `data/twiggy_genie_v1.zip` and installed dependencies. Stop on any unexpected existing journal or data. Never run maintenance in Vercel.
 
 1. Individually verify the existing production Neon endpoint, branch, database and owner role; check free capacity and confirm no other writes. Verify `Get-FileHash data/twiggy_genie_v1.zip` gives SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
 2. In an isolated shell with no inherited `VERCEL*`, `PG*`, `TEST_*`, `TWIGGY_*`, `DATABASE_*`, `DB_WRITE_CONFIRM` or Node overrides, use a temporary ignored `.env.production-init.local` (deleted after use, never committed) containing only `TWIGGY_ENV=production`, pooled runtime `DATABASE_URL` for `twiggy_production`, direct owner `DATABASE_DIRECT_URL` for the same endpoint/database (both `sslmode=verify-full`), and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
@@ -59,16 +65,42 @@ Record the deployed URL, full commit and timestamp. Verify from outside the host
 - Signed-in chat returns streamed NDJSON progress and final reply, respects diet/allergen/city restrictions, requires direct approval plus the second amount step above the saved budget or ₹2,000, and maps to the eight MCP tools.
 - `POST /api/eval/token` without login returns an opaque bearer. Missing, malformed, expired and revoked credentials must fail on `/mcp`. A valid second bearer has its own account; attempts to use another owner's confirmations and orders must fail.
 - Cold wake after idle, no redirect or intermediary caching on `/mcp`, no timeouts on the bounded flow, and phone/desktop layout at 375 px and 1280 px.
-- **Authenticated external MCP over HTTPS:** using a real external client with `@modelcontextprotocol/client` 2.6.0 against the canonical origin, obtain a fresh bearer from `POST /api/eval/token`, initialize in both supported protocol eras, list the eight tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`), call discovery/menu/cart/preview/order/tracking/cancellation with synthetic data, verify explicit consent and second-approval behavior, and confirm wrong Origin and foreign/expired tokens fail. Never run `npm run test:cloud`, `npm run test:integration`, `npm run test:browser` or any `.env.test.local` credentials against a deployed target.
+- **Authenticated external MCP over HTTPS:** using a real external client with `@modelcontextprotocol/client` 2.6.0 against the canonical origin, obtain a fresh bearer from `POST /api/eval/token`, initialize in both supported protocol eras, list the eight tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`), call discovery/menu/cart/preview/order/tracking/cancellation with synthetic data, verify explicit consent and second-approval behavior, and confirm wrong Origin, expired tokens and cross-owner access fail. Never run `npm run test:cloud`, `npm run test:integration`, `npm run test:browser` or any `.env.test.local` credentials against a deployed target.
 
-### 5. Rollback
+### 5. Optional production activation
+
+Only after separate participant approval and all [launch gates](LAUNCH.md#4-optional-ai-release-gate). Verify scoped Groq **Free only**, no paid path, competing use or auto-upgrade, [model availability](https://console.groq.com/docs/model/openai/gpt-oss-120b), [actual organization and project headroom](https://console.groq.com/docs/rate-limits), processing rights, region, [zero data retention](https://console.groq.com/docs/your-data) and host log redaction. The switch records operator intent; it cannot check billing, key validity, retention or remaining capacity. If unverified, leave off.
+
+Keep the verified AI-off deployment for rollback. In **Production only**, on the approved revision, set these exact nonsecret values and add the dedicated server-only `GENIE_GROQ_KEY` through the protected dashboard. No key in CLI arguments, source, chat, client variables or logs.
+
+```text
+GENIE_INFERENCE=groq-free-zdr
+GENIE_MODEL=openai/gpt-oss-120b
+GENIE_BENCHMARK=off
+```
+
+Redeploy the approved revision and verify which deployment serves the canonical alias. Signed-in `GET /api/chat` reports only configuration availability via `inference`; a true value does not establish quota. No automatic provider probes. The only eligible action is **Compare once with Groq AI** for an explicit `Help me choose:` preference. Ordinary Send remains local. The fixed adapter sends the validated excerpt and two axes alongside static instructions/schema, with no tools for ordering. The model allowlist pins the outbound request; the frozen adapter validates the decision and usage but does not attest the returned model ID. Private campaign guards are excluded.
+
+**Admission and monitoring.** Each admitted attempt reserves 5,632 tokens, including failures (11,264/owner, 33,792 global per fixed 86,400 s window from each first hit). This is a planning reservation; verify provider token and request limits independently. One transaction checks owner ≤2, shared spacing and global ≤6. Denial rolls back all writes. The shared interval is 80 s: 70 s minimum spacing plus 8 s provider timeout and 2 s for final admission. A late commit stays charged without dispatch. Zero retries, redirects or alternate providers. Counters survive process restarts. Compare aggregate dashboard attempts, failures, usage, quota and billing with the following read-only check **only with authorized production access**:
+
+```sql
+SELECT bucket, hits, resets_at,
+       CASE WHEN bucket = 'tradeoff:global' AND resets_at > now() THEN hits * 5632 END AS reserved_tokens
+FROM request_limits WHERE bucket IN ('tradeoff:global', 'tradeoff:interval');
+```
+
+Expired rows remain until next use. Never export owner buckets, prompts, responses, credentials or raw traces. On quota exhaustion expect a visible local fallback. Stop AI for any unexpected spend, drift, sustained failures, privacy issue or uncertainty. Never reset counters.
+
+### 6. Immediate disable and rollback
+
+**Disable AI immediately:** with incident authority, block assisted traffic (block chat if necessary) and revoke the dedicated Groq key to cover every deployment URL. Already transmitted data cannot be recalled. Route traffic to the verified AI-off deployment. Set Production `GENIE_INFERENCE=off`, keep `GENIE_BENCHMARK=off`, remove `GENIE_GROQ_KEY` and `GENIE_MODEL`, and redeploy. [Environment edits alone do not change running deployments](https://vercel.com/docs/environment-variables/rotating-secrets). Check old aliases and direct URLs, signed-in `inference:false`, absence of the opt-in, continuing local comparison and no new provider usage. Resume only verified local traffic.
 
 1. Before deployment, record the current production deployment ID/URL and previous release commit if available. Establish how to block traffic on first launch.
 2. If deployment fails verification, stop traffic and preserve redacted diagnostics. Restore only a previously verified compatible deployment or commit, then verify `/`, login, token issuance and `/mcp`. Without a known good revision keep the app offline.
 3. Leave the database intact. Do not automatically down-migrate, reset, drop, truncate or reseed. Suspected data loss or corruption requires a specifically approved recovery.
 4. Record the incident, timings and next action. Re-run offline gates for material fixes. [Phase 5F §6](PHASE5F.md#6-final-40-scenario-release-regression-authorization-consumed) is consumed; any future live regression needs a new reviewed commit and separate authorization.
 
-## GitHub-connected Vercel: Phase 1 configuration (not deployed)
+## GitHub-connected Vercel: project settings
 
 Use a reviewed GitHub repository and eligible free account only. Connecting Git may immediately build or publish; the participant must authorize this separately. Keep the ZIP, prototype, environment files and credentials out of Git. Review untrusted PRs before allowing preview builds access to secrets. Retain preview deployment protection.
 
