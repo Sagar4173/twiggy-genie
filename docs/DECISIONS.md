@@ -1,5 +1,9 @@
 # Engineering decision log
 
+### 25 Dec — Bounded signed-in qualification
+
+Accept [two private signed-in preference decisions](RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) within the tested workflows. Preserve the original preflight stop and historical occasion failure. Verify search order independently from promotion: exact facts by dish ID, expected pick first, all remaining ranks stable. Keep public inference off pending the [hosted safeguards](RELEASE.md); the loopback hook is test-only.
+
 ### 25 Dec — Release checkpoint
 
 Accept the [deterministic regression](RELEASE.md) for the unchanged candidate. Preserve the seven blocked tasks and report the slower checkouts. The participant's bounded Free-only permission covered one testing run with unmeasured aggregate capacity. Public traffic needs independent eligibility, capacity, ingress and hosted verification. Keep inference disabled and preserve the failed personalization result. [Participant actions](LAUNCH.md).

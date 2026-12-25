@@ -4,6 +4,10 @@
 
 25 Dec 2026 · [Release review and offline audit](RELEASE.md) · [40-case ledger](../evals/reports/release.json). Clean `1f3a930`, 1/1 deterministic driver passed, 33 passed tasks, 7 blocked, zero failed; 67/75 assertions passed, 8 blocked. All 84 private records reconciled. No further run authorized.
 
+## Private signed-in integration
+
+25 Dec 2026 · [Two workflows passed once](RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) after the original preflight stop and runner correction. Offline 14/14 focused, 172/172 overall. Live qualification used real Groq responses, two synthetic web owners, route handlers, authenticated MCP and isolated Neon testing. Fallback on provider failure was tested offline. No public inference or browser qualification with inference. Reservation closed.
+
 ## Private trade-off qualification
 
 25 Dec 2026 · [evidence, guard review and separate integration proposal](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026) · authorization consumed. Six private Groq `openai/gpt-oss-120b` requests completed and all six were accepted on supported synthetic priorities; 3/3 opposing pairs reversed and 3 cases (2, 4, 6) improved on stronger deterministic rules. 1,824 tokens; all 12 catalogue rows and comparisons independently verified; zero constraint losses or observed unauthorized actions. 26-file evidence hash retained; zero DB, retries, probes, fallback or public inference. All 28 historical attempts preserved.

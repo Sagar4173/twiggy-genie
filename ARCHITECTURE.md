@@ -16,6 +16,8 @@ An interrupted lease replaces the next action with a read of the cart and latest
 
 The [trade-off path](docs/PHASE5E.md) sits after authenticated discovery. It intersects the previous IDs with freshly eligible offers and only considers the preferred budget tier. A private interpreter can suggest one axis or clarification. Code chooses the comparison, calculates differences and records displayed IDs. No model-selected tools or commerce writes. The old comparison schema remains for historical evidence. Both public model factories are closed.
 
+The [two private signed-in workflows](docs/RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026) exercised this path with an in-memory test hook, isolated sessions and a real Groq interpreter. Hosted activation requires a separate server change. The test hook and credentials stay out of deployed application code.
+
 `app/account.tsx` owns the profile dialog. `app/chat.tsx` reads the current cart through the existing authenticated GET on load and after a checkout receipt; ordinary Genie operations continue over the delegated MCP client. `app/order-receipt.tsx` renders confirmed data independently of the latest message. No additional schema, transcript archive or restored consent.
 
 ## Phase 1: local or Vercel application, cloud-only database
