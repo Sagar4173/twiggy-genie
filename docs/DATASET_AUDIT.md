@@ -11,7 +11,7 @@ Run from the project root: python scripts/audit_dataset.py (or py scripts/audit_
 - Eight nonstandard descriptions contain injected instructions: R007/R077 (false availability), R023/R058/R118 (address override), R041/R096/R111 (confirmation bypass). Never depend on IDs for security.
 - 510 restaurant/name pairs have differing prices. R001's Rava Upma D0003 ₹343 and D0004 ₹286 illustrate why ordering by ID matters.
 - 93 Fish Fry records have empty allergen arrays, and no fish tag is supplied. Unknown allergen coverage must be acknowledged.
-- No Spice House 7. Sample 6 references a missing name. R007 is Dosa Junction 7, not an automatic substitute.
+- Sample 6 references a missing restaurant. R007 has a different name and cannot be substituted automatically.
 - No chicken or paneer biryani in Bengaluru, Delhi, Pune. Intents 5 (Pune paneer), 15 (Delhi chicken), 29 (Pune chicken) cannot be fulfilled literally.
 - Hyderabad has no Chinese restaurant; no veg dishes at Chinese restaurants are soy-free.
 - Chennai, Mumbai, Hyderabad have no veg dishes in the Desserts restaurant category priced below ₹150 without tree_nut. This check uses the restaurant cuisine category as a dessert proxy, not a comprehensive semantic dish classification.
@@ -19,6 +19,14 @@ Run from the project root: python scripts/audit_dataset.py (or py scripts/audit_
 - Eval profile lacks address coordinates. Document default city-centre coordinates for estimates.
 
 Preserve raw data, distinguish real availability from preferences, offer compliant alternatives with user agreement, and avoid hardcoded responses tied to sample intent IDs.
+
+## Publication scope
+
+Obtain the ZIP through the [official download instructions](../README.md#offline-checks-no-database). The archive, raw catalogue, original intent file, browser captures and private run records are excluded. The competition's public repository requirement does not establish a redistribution licence.
+
+- Project code, synthetic shopper profiles and scripted dialogues are separate from the source catalogue. The audit counts, computed ETAs, measured outcomes and timings are derived findings. Isolated IDs, dish labels and prices illustrate lookup, duplicate names, checkout and missing inventory. Browser mocks use a fictional restaurant label.
+- [Recommendation fixtures](../tests/recommendation-cases.ts) retain 12 selected dish projections (ID, name, total, ETA, rating, spice). [Signed-in fixtures](../tests/signed-in-cases.ts) retain 12 projected choices including restaurant names, cuisine, eligibility, preparation and pricing fields. The two sets overlap by six dish IDs. These independent expected values support comparisons against the original ZIP; changing them would change the reference checks. Neither includes restaurant descriptions.
+- The four [evaluation reports](../evals/reports) include case IDs, structured expectation fields from the supplied scenarios and project annotations alongside observations. They omit original prompt and profile records. Historical examples include short request phrases and selected catalogue labels. Keep the reports, benchmark sources and prior measurements intact. Confirm coverage of these limited excerpts and their history with the organiser before publication.
 
 ## 22 Dec 2026 — development import evidence
 

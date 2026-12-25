@@ -47,7 +47,7 @@ Mocked HTTP and speech checks are independent of the live run and cannot qualify
 
 ## 2. One authorized Neon Free run (executed once)
 
-The testing configuration was validated offline before connecting: `TWIGGY_ENV=test`, limited role `twiggy_test` on `twiggy_testing`, certificate-verified direct TLS (`sslmode=verify-full`), endpoint `ep-polished-truth-bi0c2sx7`, branch `br-long-field-bitzyplt`, confirmation matching the direct host/database, and all three distinct protected endpoint exclusions (`ep-floral-brook-bikwgvmu`, `ep-holy-field-bix9jeoo`, `ep-orange-meadow-biq5a8lx`). No development, preview or production endpoint was contacted.
+The testing configuration was validated offline before connecting: `TWIGGY_ENV=test`, limited role `twiggy_test` on `twiggy_testing`, certificate-verified direct TLS (`sslmode=verify-full`), pinned testing endpoint and branch, confirmation matching the direct host/database, and all three distinct protected endpoint exclusions. No development, preview or production endpoint was contacted.
 
 `npm run test:cloud` ran once from the reviewed project root and passed **32/32 in 325.246 s**, zero skipped or cancelled:
 

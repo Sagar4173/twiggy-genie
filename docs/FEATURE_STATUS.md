@@ -1,5 +1,7 @@
 # Feature status
 
+**Phase 6B · 25 Dec 2026.** Publication on hold for historical infrastructure disclosure and [dataset excerpts](DATASET_AUDIT.md#publication-scope). The existing public repository was empty at review. The participant verified Vercel Hobby, no project import, and the existing Neon Free production resources. All hosted capabilities, including test login, evaluator bearer use, end-to-end streaming and the 15 hidden MCP tasks, remain **UNVERIFIED**. Testing results below refer to their stated environments. [Publication and launch checks](LAUNCH.md).
+
 25 Dec 2026 · **Phase 6A prepared offline; public inference disabled.** Signed-in shoppers can opt into one minimized preference comparison only after [separate Production activation](DEPLOYMENT.md#5-optional-production-activation). No new migration. `npm test` 179/179 (172 existing + 7 new), `node --test tests/recommendation-acceptance.test.ts` 2/2, `npm run lint`, `npm run typecheck`, `.\evals\build.ps1` 17/17 and `node tests/shell.browser.ts "<isolated-build>"` passed. Reviewed mocked keyboard opt-in and local fallback at 375 and 1280 px. Static browser JS contained no Groq key setting, endpoint, activation value, interpreter tool name or private hook. SQL concurrency used Drizzle with a mocked pg transport and simulated locks. **UNVERIFIED:** live concurrent SQL, hosted HTTPS/MCP, provider service, processing rights, billing eligibility, capacity and [competition checks](LAUNCH.md). No campaign repeated.
 
 25 Dec 2026: **[Private signed-in integration PASSED](RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026)** for the English and Hinglish workflows on isolated Neon testing. Two Groq priority decisions, 33 authenticated MCP calls, no inference on refusal and one authorized, subsequently cancelled order per account. Authorization consumed. Public inference remains disabled and hosted use unverified. The separate synthetic screen, all 28 historical attempts and the failed 0/2 personalization result are preserved. [Phase 5F consolidated acceptance](PHASE5F.md) **PASSED** offline and on one isolated Neon Free loopback run (32/32). Release candidate prepared locally; not published or deployed. See [Phase 5E handoff](PHASE5E.md), [setup](../README.md), [audit](DATASET_AUDIT.md), [decisions](DECISIONS.md) and [Phase 5C comparison](PHASE5C.md).
@@ -13,13 +15,13 @@
 | M4 Genie agent | Engineering PASSED; historical personalization FAILED (0/2); private trade-off PASSED (6/6 synthetic, 2/2 signed-in) | [Two valid occasion comparisons, zero improved picks](RUNTIME_QUALIFICATION.md#bounded-recommendation-acceptance--23-dec-2026); [six synthetic priority decisions](RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026); [signed-in commerce and consent](RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026). Public inference off. |
 | M5 Guardrails | PASSED in tested flows | User-action nonce, second approval, version and ownership checks. Novel language and public ingress remain risks. |
 | M6 Evals | Deterministic release regression complete; organiser acceptance UNVERIFIED | [40/40 executed](RELEASE.md), 33/40 strict passes, 67/75 assertion passes. Same outcomes as Phase 5C. No live AI claim. |
-| G1 Streaming and trace | Implemented | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
+| G1 Streaming and trace | Loopback tested; hosted delivery UNVERIFIED | NDJSON tool progress and final structured reply, latest redacted trace; no hidden reasoning or token streaming |
 | G2 Preference memory | Partial | Explicit saved profile, temporary filters and customer-initiated lookup from the latest receipt if delivered. No inferred taste profile. |
-| G3 Live tracking | Partial | Manual refresh and timeline. No push stream. |
+| G3 Live tracking | Manual tracking tested; server push UNIMPLEMENTED | Refresh the timeline to read status. No order SSE or WebSocket stream. |
 | Bonus Hinglish | Offline and loopback tested | Bounded bilingual input, mixed requests, exclusions, priority reversals, edits and checkout; constrained live Hinglish selection passed in Phase 5F. English replies. |
-| Bonus time/context suggestions | Planned | — |
+| Bonus time/context suggestions | UNIMPLEMENTED | — |
 | Bonus speech input/output | Mocked Chrome passed | Local-capability gate, editable transcript and localized summaries. Physical device, real recognition and speech quality unverified. |
-| Bonus group ordering | Conditional | — |
+| Bonus group ordering | UNIMPLEMENTED | — |
 | Public repo and deployment | UNVERIFIED | Release candidate committed locally; no publication, account change or deployment performed. Procedure in [deployment](DEPLOYMENT.md). |
 
 ### Earlier synthetic trade-off checkpoint — 25 Dec (before signed-in acceptance)
@@ -116,7 +118,7 @@ Starting evidence: `ba84e03`, `5286609`, `5eb3de5`, clean `main`, 36/36 fresh of
 
 ### Phase 2 operational checkpoint
 
-**22 Dec 2026 — PASSED on `twiggy_development`.** The participant authorized the reviewed migration only. Read-only repeatable-read transactions on the pooled and direct endpoints verified TLS 1.3 with certificate authentication, configured owner/session, development endpoint `ep-floral-brook-bikwgvmu`, matching branch and database identity, and `public` as the current schema. Each inspection ended with `ROLLBACK`.
+**22 Dec 2026 — PASSED on `twiggy_development`.** The participant authorized the reviewed migration only. Read-only repeatable-read transactions on the pooled and direct endpoints verified TLS 1.3 with certificate authentication, configured owner/session, the independently pinned development endpoint, matching branch and database identity, and `public` as the current schema. Each inspection ended with `ROLLBACK`.
 
 | Development evidence | Before | After |
 |---|---:|---:|
@@ -180,7 +182,7 @@ No application failures observed. Added coverage for stored password verificatio
 
 ### 22 Dec — Phase 1 development migration, before seed
 
-- **PASSED (participant dashboard evidence):** development `ep-floral-brook-bikwgvmu`, preview `ep-orange-meadow-biq5a8lx`, production `ep-holy-field-bix9jeoo`, testing `ep-polished-truth-bi0c2sx7`. The testing configuration matched all four IDs offline. This resolves item 8 below. Preview and production connectivity remain **UNVERIFIED**.
+- **PASSED (participant dashboard evidence):** distinct development, preview, production and testing endpoints. The testing configuration matched all four IDs offline. This resolves item 8 below. Preview and production connectivity remain **UNVERIFIED**.
 - **PASSED:** pooled and direct sessions reported the pinned development endpoint, same branch, `twiggy_development` database OID and configured owner login. Both used certificate-verified TLS 1.3. Read-only preflight found zero non-system relations, public application types or migration/test markers. The initial offline confirmation omitted the `c-5` hostname segment and was safely rejected before connection. Full direct hostname plus `/twiggy_development` passed.
 - **PASSED:** `node scripts/database.ts migrate` applied `0000_foundation` via the direct connection. `DB_WRITE_CONFIRM` was scoped to each CLI child. A fresh process confirmed it was empty and `maintenanceConfig` refused writes afterward.
 - **PASSED:** compared PostgreSQL catalog definitions with the SQL and application schema: six empty application tables, 43 columns including types, nullability and defaults, two enums, six primary keys, one unique email constraint, six checks, three foreign keys and ten valid, ready indexes including seven backing keys. `drizzle.__drizzle_migrations` had exactly one row matching the SQL SHA-256 and journal timestamp `1797941581094`.

@@ -2,6 +2,8 @@
 
 India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md), Neon PostgreSQL only.** Signed-in Genie chat uses the same [MCP](#external-mcp-client) tools as external clients. Simulated orders only. Public inference is disabled. Private preference interpretation passed 6/6 synthetic cases and [2/2 signed-in loopback workflows](docs/RUNTIME_QUALIFICATION.md#signed-in-model-integration--25-dec-2026). Both authorizations are consumed. All 28 historical attempts and the failed 0/2 personalization result are preserved. [Status](docs/FEATURE_STATUS.md) · [Scenario coverage](docs/AGENT_COVERAGE.md) · [Walkthrough](docs/WALKTHROUGH.md) · [Phase 5F acceptance](docs/PHASE5F.md) · [Trade-off qualification](docs/RUNTIME_QUALIFICATION.md#private-trade-off-qualification--25-dec-2026).
 
+[Setup](#offline-checks-no-database) · [Environment template](.env.example) · [Test logins](#test-logins) · [Evaluator token and MCP](#http-contract) · [Feature status](docs/FEATURE_STATUS.md) · [AI usage log](AI_USAGE.md)
+
 Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
 
 Compare dishes side by side and choose quantities by dish ID. On phones, open the cart from the bottom bar. Reload restores recent activity summaries, request restrictions and the confirmed cart. Refresh options before selecting again. After an interruption, use **Check cart and order** and verify the reference before trying again.
@@ -58,7 +60,9 @@ Literal searches now fall back to a unique eligible dish label with reordered wo
 
 ## Offline checks (no database)
 
-Use Node 26, npm and Python 3.11+ (`python` on PATH). Put the organiser's original, unmodified ZIP at `data/twiggy_genie_v1.zip` for audit, seed and integration. It is ignored until redistribution rights are clear. No local database server or containers are required or permitted.
+Use Node 26, npm and Python 3.11+ (`python` on PATH). No local database server or containers are required or permitted.
+
+**Dataset:** Sign in to the [India AI Open portal](https://indiaaiopen.acciojob.com/aiopen/), open Round 2 → AI Engineer → Build and use the official Twiggy Genie v1 dataset download in the brief. If you lack access, request it from the organiser. Save the unmodified archive as `data/twiggy_genie_v1.zip` for audit, catalogue-backed tests, seeding and integration. Verify its [SHA-256](docs/DATASET_AUDIT.md#22-dec-2026--development-import-evidence). Keep the archive and raw catalogue private. The [dataset notes](docs/DATASET_AUDIT.md#publication-scope) describe the retained examples and evaluation records.
 
 ```powershell
 git check-ignore -- data/twiggy_genie_v1.zip .env.local
@@ -88,9 +92,13 @@ npm run db:seed
 npm run dev
 ```
 
-**Test login:** open `http://localhost:3000`, register a synthetic email and fictional address with a unique 12–128 character password, log out and log back in. No shared login, email delivery or real orders. City-centre coordinates are approximate. Allergy coverage is incomplete.
-
 Acceptable Neon URLs use PostgreSQL, port 5432, the standard `ep-…` AWS/Azure Neon endpoints and `sslmode=verify-full` or `sslmode=require`, optionally `channel_binding=require`. The client always verifies certificates and enables channel binding. Extra connection parameters are rejected. Pooled hosts have a `-pooler` suffix on the endpoint ID. Use `npm run db:generate` only after schema changes and review the SQL. For GitHub/Vercel setup see [deployment](docs/DEPLOYMENT.md).
+
+### Test logins
+
+**Development:** open `http://localhost:3000`, register a synthetic email and fictional address with a unique 12–128 character password, log out and log back in. No shared login, email delivery or real orders. City-centre coordinates are approximate. Allergy coverage is incomplete.
+
+**Hosted: pending deployment and verification.** Before submission, add the verified URL and working shopper access instructions here using the [hosted login checklist](docs/LAUNCH.md#3-check-the-hosted-service-after-separate-smoke-test-approval). Keep credentials private. The [evaluator bearer](#http-contract) is for API access only.
 
 ## Real integration and browser checks (explicit opt-in)
 

@@ -15,7 +15,7 @@ git check-ignore -- data/twiggy_genie_v1.zip .env.local
 opencode
 ```
 
-Expect both ignored paths. Never force-add the dataset or secrets. Create a fresh public GitHub repo today under your own account. Review the diff before each genuine commit and push. The portal asks for work spread across five days. Keep the repo name stable. No backdating.
+Expect both ignored paths. Never force-add the dataset or secrets. Use the [existing repository and publication checks](docs/LAUNCH.md#1-confirm-the-contract-and-destination). Preserve genuine history and timestamps.
 
 ## First prompt
 Paste this into Build mode in the extracted project root.

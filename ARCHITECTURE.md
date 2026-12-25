@@ -1,5 +1,11 @@
 # Architecture
 
+## Design trade-offs
+
+- Both Genie and external clients use the same eight MCP tools. This keeps validation and checkout rules consistent. A chat turn also depends on the host accepting concurrent requests back to its own HTTPS origin.
+- The controller selects tools and enforces consent. This makes refusals and approvals reproducible, but unfamiliar phrasing can require clarification. Optional inference can interpret a preference only.
+- The simulator derives progress from persisted order timestamps. This avoids a background worker and survives restarts. Shoppers must refresh to see changes; the chat response stream does not push order updates.
+
 ## Phase 6A · optional preference assistance
 
 The signed-in Node `/api/chat` route uses [production configuration](lib/agent/production.ts) and the frozen `tradeoffAdapter` directly. Only the separate **Compare once with Groq AI** action sets `aiConsent:true`. The server requires a prefixed turn without an approval nonce. It binds the interpreter to the validated excerpt and two axes for that revision. No consent carries forward. The controller rechecks prior IDs via MCP, enforces restrictions and skips inference on refusals, stale offers, interrupted turns and absent trade-offs. A strict priority or clarification is the only model contribution. Code computes facts and controls every tool and confirmation.

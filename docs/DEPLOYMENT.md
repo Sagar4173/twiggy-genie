@@ -4,7 +4,7 @@
 
 <a id="phase-5f-release-candidate-preparation"></a>
 
-## Phase 6A · production handoff (disabled, unpublished)
+## Phase 6B · production handoff (disabled, unpublished)
 
 **Separate approvals:** GitHub publication, production writes, deployment, hosted checks and external processing. See [GitHub and competition checks](LAUNCH.md#1-confirm-the-contract-and-destination). Start with local assistance only. The earlier [private qualification](RUNTIME_QUALIFICATION.md) and 32/32 Phase 5F loopback checks predate this production path. Neither campaign may be repeated.
 
@@ -12,6 +12,7 @@
 
 - Keep the single Next.js 16.5.3 application on Node 26.x with Neon Free PostgreSQL and the real Streamable HTTP `/mcp` route using `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.6.0. No paid plan, auto-upgrade, add-on, database engine or extra service.
 - Verify current [Hobby terms](https://vercel.com/docs/plans/hobby), [Node 26.x availability](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [function duration](https://vercel.com/docs/functions/configuring-functions/duration) and [Neon Free limits](https://neon.com/docs/introduction/plans) for the actual accounts. Require 60 s chat functions, concurrent same-origin `/mcp` requests, streamed POST responses, HTTPS, free ingress controls, sufficient connections, storage, compute and transfer through **31 Jan 2027**. Stop if uncertain.
+- **Participant-verified resources:** the hosting workspace shows Vercel Hobby. There is no Twiggy Genie project or repository import. The participant confirmed Neon Free, AWS Singapore, four branches and the existing non-expiring production branch. Before initialization, check aggregate Neon usage across all four branches including retained testing schemas, and confirm Hobby terms and available capacity through judging. Do not provision additional resources.
 - Use independent Neon branches, endpoints, databases and runtime roles for preview (`twiggy_preview`) and production (`twiggy_production`). Preview must never have production credentials or access. Never point hosted environments at `twiggy_testing` or the test role.
 - Install with `npm ci --ignore-scripts`; build with `npm run build`. No migration, seed, catalogue import or database connection may run during install, build or app startup.
 
@@ -38,7 +39,7 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 
 **No Phase 6A migration.** `0000_foundation` already defines `request_limits(bucket PRIMARY KEY, hits, resets_at)`. Use only the existing production branch, paired endpoints and `twiggy_production`. For an approved empty first initialization, use a trusted machine with Node 26.x, Python available as `python`, the audited private ZIP at `data/twiggy_genie_v1.zip` and installed dependencies. Stop on any unexpected existing journal or data. Never run maintenance in Vercel.
 
-1. Individually verify the existing production Neon endpoint, branch, database and owner role; check free capacity and confirm no other writes. Verify `Get-FileHash data/twiggy_genie_v1.zip` gives SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
+1. Before any write, privately compare the existing `twiggy-genie` project ID, production branch ID, endpoint ID, direct and pooled hostnames, `twiggy_production`, owner and limited runtime role with independent dashboard records. The CLI checks URL pairing, database name and confirmation; it cannot authenticate the intended branch or role privileges. Stop if any pin is missing, the target is nonempty, traffic is enabled or other writers are active. Verify `Get-FileHash data/twiggy_genie_v1.zip` gives SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
 2. In an isolated shell with no inherited `VERCEL*`, `PG*`, `TEST_*`, `TWIGGY_*`, `DATABASE_*`, `DB_WRITE_CONFIRM` or Node overrides, use a temporary ignored `.env.production-init.local` (deleted after use, never committed) containing only `TWIGGY_ENV=production`, pooled runtime `DATABASE_URL` for `twiggy_production`, direct owner `DATABASE_DIRECT_URL` for the same endpoint/database (both `sslmode=verify-full`), and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
 3. Run the reviewed CLI once each (not via a hosting build):
 
@@ -58,7 +59,7 @@ if ($LASTEXITCODE) { throw 'Stop and inspect catalogue state' }
 
 ### 4. Public HTTPS verification (after separately authorized deployment)
 
-Record the deployed URL, full commit and timestamp. Verify from outside the host using synthetic accounts only:
+Record the deployed URL, full commit and timestamp. Use the [hosted acceptance checklist](LAUNCH.md#3-check-the-hosted-service-after-separate-smoke-test-approval), including a working test login, 15-task rate-limit review, observed incremental delivery and separate order-push status. Verify from outside the host using synthetic accounts only:
 
 - `GET /` over HTTPS with the canonical origin; TLS certificate valid, login/signup renders, no deployment protection on the public production link while app authentication remains enabled.
 - Signup, logout, login, profile save and reload; secure, HttpOnly, same-origin session cookie over HTTPS; CSRF/origin checks; two synthetic shoppers cannot see each other's carts, previews or orders.

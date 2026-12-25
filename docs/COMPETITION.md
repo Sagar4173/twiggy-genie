@@ -1,12 +1,12 @@
 # Competition contract
 
-Source: India AI Open screenshots provided 21 Dec 2026 and original Twiggy Genie v1 dataset README. Portal: https://indiaaiopen.acciojob.com/aiopen/
+Source: participant-confirmed authenticated Round 2 requirements (25 Dec 2026), earlier screenshot notes and the original Twiggy Genie v1 dataset README. Portal: https://indiaaiopen.acciojob.com/aiopen/
 
 ## Dates and scoring
 
-- Track: AI Engineer – Build; solo, AI tools allowed. New public GitHub repo created after 21 Dec 12 AM IST; genuine commits across the build (portal describes five days, calendar window 21–27 Dec).
-- Submit by Sun 27 Dec 2026 11:59 PM IST; links lock after submission. Working public link available until 31 Jan 2027. Final results 11 Jan; company interviews from 12 Jan.
-- Project 50%, 20-minute AI walkthrough 50%; ranked within level. Core 100, up to 30 bonus capped at 100 project marks. Live required features score independently.
+- AI Engineer – Build; solo, AI coding tools permitted. Public GitHub repository created after 21 Dec 2026 00:00 IST. Preserve genuine history. The supplied brief specifies no minimum number of commit days.
+- Submit by Sun 27 Dec 2026 11:59 PM IST; links lock on submission. Keep the public application accessible through 31 Jan 2027.
+- Project 50%, 20-minute AI code walkthrough 50%. Mandatory features count only when working on the live link. The detailed allocation below and in historical reviews comes from earlier notes; it is a planning reference, with no awarded marks or organiser acceptance implied.
 
 | Area | Core marks | Evidence |
 |---|---:|---|
@@ -95,7 +95,7 @@ Rechecked `twiggy_genie_v1/README.md` inside the original ZIP. It confirms stabl
 
 ## Submission checklist
 
-25 Dec update: [Final M6 evidence](RELEASE.md) and [participant checklist with three-line draft](LAUNCH.md). The earlier 23 Dec coverage snapshots remain historical. Confirm the authenticated brief, including test-login format, commit-day rule, AI requirements and evaluation eligibility before submission.
+25 Dec update: [Final M6 evidence](RELEASE.md) and [participant checklist with three-line draft](LAUNCH.md). The earlier 23 Dec coverage snapshots remain historical. Confirm the hosted test-login format, AI requirements and evaluation eligibility before submission.
 
 Public repo; live URL works incognito, independently of developer; README.md with setup, .env.example, test logins, feature status and AI usage log; ARCHITECTURE.md with diagram, data model and trade-offs; exact MCP/endpoints; no secrets in repo/history; three lines describing what it does, how built, next improvement (600 characters max). Submit only after verification.
 
@@ -104,6 +104,6 @@ Public repo; live URL works incognito, independently of developer; README.md wit
 - Should open_hours be evaluated against live time, or is_open alone? README explicitly requires is_open:false to block. Until confirmed, use is_open as simulator inventory truth and document the assumption.
 - How should default budget versus explicit per-request budget be interpreted? Do automated clients expect extra approval fields or a specific second-confirmation tool flow above ₹2,000?
 - Are exact input/output schema examples available for the hidden MCP client, particularly cart quantity replacement and confirmation ID?
-- May the supplied dataset be redistributed in a public repo? Until confirmed, seed from a local supplied ZIP; keep raw files ignored.
+- May the required public repository and its history include [selected catalogue fields in test fixtures and examples, short request excerpts and per-case expectation fields in evaluation reports](DATASET_AUDIT.md#publication-scope) while the ZIP and raw dataset files remain private?
 
 Do not delay independent implementation while awaiting answers. Update the decisions when confirmed.
