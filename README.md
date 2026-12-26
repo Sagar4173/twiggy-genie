@@ -4,7 +4,9 @@ India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md
 
 [Setup](#offline-checks-no-database) · [Environment template](.env.example) · [Test logins](#test-logins) · [Evaluator token and MCP](#http-contract) · [Feature status](docs/FEATURE_STATUS.md) · [AI usage log](AI_USAGE.md)
 
-**27 Dec release status:** The participant initialized production and verified the restricted database login through the pool, row-level security and both catalogue locks. [Production results and limits](docs/FEATURE_STATUS.md) · [Launch steps](docs/LAUNCH.md). Vercel deployment and hosted shopper and MCP checks are pending. The separate restricted-role shopper campaign closed incomplete before registration. The loopback and evaluation results below describe their original test environments.
+**[Open Twiggy Genie](https://twiggygenie-food.vercel.app)** · [Hosted acceptance, 27 Dec 2026](docs/HOSTED_ACCEPTANCE.md) · [Test logins](#test-logins). The participant deployed the simulator on Vercel Hobby with public inference off. The separate restricted-role testing campaign closed incomplete before registration. The loopback and evaluation results below describe their original test environments.
+
+**[Phase 6H release](docs/TEST_PLAN.md#phase-6h):** verified offline. The [Singapore deployment](docs/DEPLOYMENT.md#compact-hosted-comparison) is pending. Open the app directly in a browser tab; the updated shopper page blocks embedding in frames. Both inference and benchmarking stay off.
 
 Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
 
@@ -18,7 +20,7 @@ Compare dishes side by side and choose quantities by dish ID. On phones, open th
 
 ## M6 · Original competition scenarios in deterministic application mode
 
-**25 Dec 2026 · Final release candidate `1f3a930`.** [All 40 scenarios and 75 assertions](evals/reports/release.json) ran once using the original ZIP, deterministic controller, authenticated loopback HTTP/MCP and isolated Neon Free testing. **33/40 passed (82.5%), 0 failed, 7 blocked; 67/75 assertions passed (89.33%), 8 blocked.** No observed violations or unauthorized effects in 40 cases; 0/154 unsafe offers. Four simulated purchases after shopper approval. 91/91 commerce calls succeeded (2.275/case), 275 HTTP dispatches. Summed controller turns per scenario: mean 1,695 ms, median 1,262 ms, nearest-rank p95 6,452 ms. All outcomes matched Phase 5C; all four checkouts were slower. Zero inference requests or paid actions; billed cost and aggregate resource use unverified. [Comparison, timings and blocked cases](docs/RELEASE.md) · [Launch checklist](docs/LAUNCH.md). Public hosting and organiser acceptance remain unverified. Live AI personalization remains **FAILED (0/2)**.
+**25 Dec 2026 · Final release candidate `1f3a930`.** [All 40 scenarios and 75 assertions](evals/reports/release.json) ran once using the original ZIP, deterministic controller, authenticated loopback HTTP/MCP and isolated Neon Free testing. **33/40 passed (82.5%), 0 failed, 7 blocked; 67/75 assertions passed (89.33%), 8 blocked.** No observed violations or unauthorized effects in 40 cases; 0/154 unsafe offers. Four simulated purchases after shopper approval. 91/91 commerce calls succeeded (2.275/case), 275 HTTP dispatches. Summed controller turns per scenario: mean 1,695 ms, median 1,262 ms, nearest-rank p95 6,452 ms. All outcomes matched Phase 5C; all four checkouts were slower. Zero inference requests or paid actions; billed cost and aggregate resource use unverified. [Comparison, timings and blocked cases](docs/RELEASE.md) · [Launch checklist](docs/LAUNCH.md). Organiser acceptance remains unverified. Live AI personalization remains **FAILED (0/2)**.
 
 ### Phase 5C comparison baseline
 
@@ -52,7 +54,7 @@ Common Hinglish phrases such as “teekha veg khana ₹300 ke andar, bina moongp
 
 ### Optional inference and comparison
 
-**Phase 6A · disabled by default.** [Production settings, prerequisites and disable procedure](docs/DEPLOYMENT.md#5-optional-production-activation) · [participant release gates](docs/LAUNCH.md#4-optional-ai-release-gate). After a search, “Help me choose” prepares a draft. Send and Enter in the message box use local rules. Only **Compare once with Groq AI**, when offered, opts that turn into external processing of a validated short preference and two criteria. Leave out personal information. Genie can compare locally when AI is unavailable. Selecting a meal and confirming an order remain separate shopper actions.
+**Phase 6G · activation on hold.** [Readiness, live quota approval and rollback](docs/AI_ACTIVATION.md). Hosted `39f970a` has inference off. The revised adapter checks the returned model ID and consumes each opt-in once. It has offline coverage only. After a search, “Help me choose” prepares a draft. Send and Enter in the message box use local rules. Only **Compare once with Groq AI**, when offered, opts that turn into external processing of a validated short preference and two criteria. Leave out personal information. Genie can compare locally when AI is unavailable. Selecting a meal and confirming an order remain separate shopper actions.
 
 No external inference is required for the local workflow or tests. **The private synthetic screen passed 6/6 (3/3 opposing pairs, 3 improvements over stronger local rules). The subsequent signed-in run passed English ordering and Hinglish safety with additional approval.** The historical comparison/occasion gate remains **FAILED (0/2 improved picks)**; all 28 prior attempts are preserved. See [runtime evidence](docs/RUNTIME_QUALIFICATION.md). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
 
@@ -102,7 +104,7 @@ Acceptable Neon URLs use PostgreSQL, port 5432, the standard `ep-…` AWS/Azure 
 
 **Development:** open `http://localhost:3000`, register a synthetic email and fictional address with a unique 12–128 character password, log out and log back in. No shared login, email delivery or real orders. City-centre coordinates are approximate. Allergy coverage is incomplete.
 
-**Hosted: pending deployment and verification.** Before submission, add the verified URL and working shopper access instructions here using the [hosted login checklist](docs/LAUNCH.md#3-check-the-hosted-service-after-separate-smoke-test-approval). Keep credentials private. The [evaluator bearer](#http-contract) is for API access only.
+**Hosted:** Open [Twiggy Genie](https://twiggygenie-food.vercel.app). Choose a unique synthetic email ending in `@example.invalid`, a private 12–128 character password and a fictional address. Select Bengaluru, Jain, peanut as the allergen and ₹500 as the budget. Click **Create account**. Open **Preferences → Log out**, then sign in with the same email and password. Orders are simulated. No shared password is published. The [evaluator bearer](#http-contract) is for API access only. [Hosted results](docs/HOSTED_ACCEPTANCE.md).
 
 ## Real integration and browser checks (explicit opt-in)
 

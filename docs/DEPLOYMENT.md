@@ -1,10 +1,28 @@
 # Zero-additional-cost deployment
 
-**Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. The participant separately [verified the production database](FEATURE_STATUS.md). Hosting eligibility, ingress controls, public uptime and available capacity remain unverified. Deployment requires separate approval.
+**Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. The participant separately [verified the production database](FEATURE_STATUS.md) and deployed [Twiggy Genie](https://twiggygenie-food.vercel.app). See [hosted acceptance](HOSTED_ACCEPTANCE.md) for measured behavior. Future deployments require separate approval.
+
+## Phase 6H · Singapore release
+
+**Prepared locally. No push, deployment or activation authorized.** [Vercel's `regions` setting](https://vercel.com/docs/project-configuration/vercel-json#regions) allows any **one** function region on Hobby. The root [vercel.json](../vercel.json) selects only [Singapore `sin1`](https://vercel.com/docs/regions) (`ap-southeast-1`), near the existing Neon database. No upgrade, second region, paid failover, database move or dashboard region edit is required. This applies to future builds from this source. The current deployment remains in `iad1`.
+
+1. **Before publication:** record the active Vercel production deployment ID, URL and source `39f970aa62c68e62e6acd1df9e651ba0eebad509`. Keep it available. Confirm Hobby eligibility, remaining free Vercel and Neon allowances, the single region and rollback access. If any paid option is requested, stop. After hosted-check approval, collect the baseline below before changing the alias.
+2. **In the existing Vercel project:** verify Production `APP_URL=https://twiggygenie-food.vercel.app`, `TWIGGY_ENV=production`, `GENIE_INFERENCE=off`, `GENIE_BENCHMARK=off`, no `GENIE_MODEL` or `GENIE_GROQ_KEY`. Keep the existing pooled database and session settings, Node 26.x, Fluid Compute, root Next.js preset, install and build commands. No migration, import or seed. Keep Preview isolated. Confirm the organiser can open the app directly; embedding `/` in a frame will fail.
+3. **Only with both push and deployment approval:** verify `git status --short --branch`, `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` match the clean local release and the expected previous remote SHA. Stop on drift. Push once with `git push origin HEAD:main`. Watch **Deployments** for the exact approved SHA on Production. Git integration can deploy immediately. If automatic deployment is disabled and no build has started, use **Deployments → Create Deployment** with that exact Git SHA on the production branch. Do not redeploy the old SHA or start a duplicate build.
+4. **Before accepting:** confirm Ready, correct SHA, canonical domain, previous rollback target and `sin1` for auth, chat and MCP in deployment/function details. An edge location alone cannot verify function placement. After hosted-check approval, repeat the comparison and checks below. Keep assistance disabled. Preserve the new deployment ID and sanitized outcomes. Request **separate** [AI authorization](AI_ACTIVATION.md#4-participant-activation-sequence) only after hosted acceptance and all other gates pass.
+5. **On regression:** stop new writes, preserve evidence and use [Instant Rollback](https://vercel.com/docs/instant-rollback) under incident authority to restore the recorded `39f970a` deployment. Verify the canonical alias, `iad1`, login, local chat, MCP and `inference:false`. No database reversal. Hobby offers only the immediately preceding production deployment. Avoid intervening deployments. After a later AI deployment, the accepted **AI-off Singapore build** must be the immediate target; keep the original release ID and source for recovery.
+
+### Compact hosted comparison
+
+With separate hosted permission, run once per release (`iad1` then `sin1`) from the same client, network, browser and SDK. Use matching synthetic Bengaluru vegetarian profiles, peanut exclusion, ₹500 budget, empty cart and fresh chat. Keep AI off and run sequentially. No order writes or load test.
+
+- Per release: one initial and two warm `view_cart` calls with the same authenticated external client, then one initial and two warm signed-in `menu R001` turns. Confirm equivalent empty carts, successful tool traces, eligible menu rows and local attribution. Measure SDK call to result, UI submit to first NDJSON progress, and submit to final reply. Record all three samples, warm median, errors, UTC and deployment ID. Label cold starts only when supported by logs.
+- Check direct HTTPS `/` with `DENY`, working CSS/JS and `nosniff`; anonymous chat/MCP denial, Bearer challenge, both SDK protocol negotiations, eight tools and legacy streaming POST. Check `private, no-store`, chat `no-transform`, progress before final, signed-in `inference:false`, absent Groq action, local comparison, keyboard and voice UI availability or graceful fallback. Stop for buffering, auth failures, incorrect results, unexpected quota usage or repeated latency regression.
+- Compare like-for-like observations and disclose warm-up, traffic and build differences. This small sample compares releases; it cannot isolate geography or estimate tail latency. [Phase 6F timings](HOSTED_ACCEPTANCE.md) are context only. Singapore has no measured results yet.
 
 <a id="phase-5f-release-candidate-preparation"></a>
 
-## Phase 6E · production database ready, hosting pending
+## Phase 6F · hosted production, public inference disabled
 
 **Separate approvals:** GitHub publication, production writes, deployment, hosted checks and external processing. See [GitHub and competition checks](LAUNCH.md#1-confirm-the-contract-and-destination). Start with local assistance only. The earlier [private qualification](RUNTIME_QUALIFICATION.md) and 32/32 Phase 5F loopback checks predate this production path. Neither campaign may be repeated.
 
@@ -12,7 +30,7 @@
 
 - Keep the single Next.js 16.5.3 application on Node 26.x with Neon Free PostgreSQL and the real Streamable HTTP `/mcp` route using `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.6.0. No paid plan, auto-upgrade, add-on, database engine or extra service.
 - Verify current [Hobby terms](https://vercel.com/docs/plans/hobby), [Node 26.x availability](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [function duration](https://vercel.com/docs/functions/configuring-functions/duration) and [Neon Free limits](https://neon.com/docs/introduction/plans) for the actual accounts. Require 60 s chat functions, concurrent same-origin `/mcp` requests, streamed POST responses, HTTPS, free ingress controls, sufficient connections, storage, compute and transfer through **31 Jan 2027**. Stop if uncertain.
-- **Participant-verified resources:** the hosting workspace shows Vercel Hobby. There is no Twiggy Genie project or repository import. The participant confirmed Neon Free, AWS Singapore, four branches and the existing non-expiring production branch. Before hosting, check aggregate Neon usage across all four branches including retained testing schemas, and confirm Hobby terms and available capacity through judging. Do not provision additional resources.
+- **Participant-verified resources:** Vercel Hobby and Neon Free, AWS Singapore, four branches and the existing non-expiring production branch. Check aggregate Neon usage across all four branches including retained testing schemas, and confirm Hobby terms and available capacity through judging. Do not provision additional resources.
 - Use independent Neon branches, endpoints, databases and runtime roles for preview (`twiggy_preview`) and production (`twiggy_production`). Preview must never have production credentials or access. Never point hosted environments at `twiggy_testing` or the test role.
 - Install with `npm ci --ignore-scripts`; build with `npm run build`. No migration, seed, catalogue import or database connection may run during install, build or app startup.
 
@@ -80,6 +98,8 @@ Record the deployed URL, full commit and timestamp. Use the [hosted acceptance c
 
 ### 5. Optional production activation
 
+**HOLD on `39f970a`.** Follow the [Phase 6G handoff](AI_ACTIVATION.md) for the corrected revision, participant checks, live quota approval, two-call acceptance budget and Hobby rollback constraints.
+
 Only after separate participant approval and all [launch gates](LAUNCH.md#4-optional-ai-release-gate). Verify scoped Groq **Free only**, no paid path, competing use or auto-upgrade, [model availability](https://console.groq.com/docs/model/openai/gpt-oss-120b), [actual organization and project headroom](https://console.groq.com/docs/rate-limits), processing rights, region, [zero data retention](https://console.groq.com/docs/your-data) and host log redaction. The switch records operator intent; it cannot check billing, key validity, retention or remaining capacity. If unverified, leave off.
 
 Keep the verified AI-off deployment for rollback. In **Production only**, on the approved revision, set these exact nonsecret values and add the dedicated server-only `GENIE_GROQ_KEY` through the protected dashboard. No key in CLI arguments, source, chat, client variables or logs.
@@ -90,7 +110,7 @@ GENIE_MODEL=openai/gpt-oss-120b
 GENIE_BENCHMARK=off
 ```
 
-Redeploy the approved revision and verify which deployment serves the canonical alias. Signed-in `GET /api/chat` reports only configuration availability via `inference`; a true value does not establish quota. No automatic provider probes. The only eligible action is **Compare once with Groq AI** for an explicit `Help me choose:` preference. Ordinary Send remains local. The fixed adapter sends the validated excerpt and two axes alongside static instructions/schema, with no tools for ordering. The model allowlist pins the outbound request; the frozen adapter validates the decision and usage but does not attest the returned model ID. Private campaign guards are excluded.
+Redeploy the approved revision and verify which deployment serves the canonical alias. Signed-in `GET /api/chat` reports only configuration availability via `inference`; a true value does not establish quota. No automatic provider probes. The only eligible action is **Compare once with Groq AI** for an explicit `Help me choose:` preference. Ordinary Send remains local. The adapter sends the validated excerpt and two axes alongside static instructions/schema, with no tools for ordering. Phase 6G requires the exact returned model ID before accepting the decision and usage. Private campaign guards are excluded.
 
 **Admission and monitoring.** Each admitted attempt reserves 5,632 tokens, including failures (11,264/owner, 33,792 global per fixed 86,400 s window from each first hit). This is a planning reservation; verify provider token and request limits independently. One transaction checks owner ≤2, shared spacing and global ≤6. Denial rolls back all writes. The shared interval is 80 s: 70 s minimum spacing plus 8 s provider timeout and 2 s for final admission. A late commit stays charged without dispatch. Zero retries, redirects or alternate providers. Counters survive process restarts. Compare aggregate dashboard attempts, failures, usage, quota and billing with the following read-only check **only with authorized production access**:
 
@@ -167,4 +187,4 @@ Check legitimate promo credits or student benefits if eligible, without relying 
 
 ## Production command checklist
 
-See [README](../README.md) for current commands and [verification record](FEATURE_STATUS.md) for evidence. Deterministic evaluation is complete. Deployment verification remains outstanding.
+See [README](../README.md) for current commands, [historical verification](FEATURE_STATUS.md) and [hosted results](HOSTED_ACCEPTANCE.md). Deterministic evaluation is complete.

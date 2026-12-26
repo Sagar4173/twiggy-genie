@@ -27,8 +27,11 @@ export function productionInterpreter(input: Message, owner: string, signal: Abo
       /\bi am\b(?! in a hurry\b)/.test(safe.excerpt)) return;
   const adapter = tradeoffAdapter(process.env.GENIE_GROQ_KEY!, () => reserveTradeoff(owner));
   if (adapter.model !== model) return;
-  // Bind this opt-in to the exact validated turn, even if controller inputs change.
+  // The route claims the chat revision. Consume its opt-in before any async work.
+  let used = false;
   return async candidate => {
+    if (used) throw Error("Preference consent already used");
+    used = true;
     if (candidate.excerpt !== safe.excerpt || candidate.axes.join() !== safe.axes.join()) throw Error("Preference mismatch");
     return (await adapter.suggest(safe, signal)).decision;
   };

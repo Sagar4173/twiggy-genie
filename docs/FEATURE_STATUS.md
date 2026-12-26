@@ -1,12 +1,18 @@
 # Feature status
 
+**Phase 6H · 27 Dec 2026 — [local release prepared](TEST_PLAN.md#phase-6h).** [Next deployment](DEPLOYMENT.md#compact-hosted-comparison): one Singapore region, root-page anti-framing and site-wide `nosniff`, with inference and benchmarking off. Public release remains `39f970a` in `iad1`. The private verifier passed scripted checks only. Production quota verification, publication, deployment, hosted checks and AI activation remain separate decisions.
+
+**Phase 6G · 27 Dec 2026 — [AI activation on hold](AI_ACTIVATION.md).** Local response identity and single-use consent checks passed offline. The participant confirmed deployed `39f970a`, Node 26.x, Next.js 16.5.3 and Vercel Hobby in `iad1`. The independent high-value browser check passed 9/9, including decline without placement. See [dashboard warnings and region assessment](HOSTED_ACCEPTANCE.md). Live SQL quota concurrency, account controls and hosted AI remain unverified.
+
+**Phase 6F · 27 Dec 2026 — [hosted production](https://twiggygenie-food.vercel.app).** [HTTPS acceptance evidence](HOSTED_ACCEPTANCE.md): registration, profile persistence, session lifecycle, two-shopper isolation, English and Hinglish chat, incremental streaming, preview, separate amount approval, simulated placement, tracking and cancellation passed. The external SDK negotiated both protocol versions and exercised all eight tools: 17 valid results and 16 expected refusals. Inference remains off. These checks complement the historical evaluations below; hidden tasks and organiser acceptance remain unverified.
+
 **Phase 6E · 27 Dec 2026 — production database verified.** At release `f960657`, the participant verified three migrations and journal entries, restricted grants, four catalogue row-level security policies, an exact match to the source for 120 restaurants and 3,000 dishes, and empty shopper tables. The dedicated `twiggy_runtime` login authenticated through the production pool. The identity and row-level security checks passed, both catalogue row locks succeeded, and the transaction rolled back before disconnect. The runtime remains enabled. Infrastructure recovery is closed.
 
-**Hosted acceptance is pending.** After separate Vercel approval, verify HTTPS, signup, login, streaming chat, delegation, isolation, external MCP, checkout, replay refusal, tracking and cancellation. Public inference and benchmarks remain off. [Launch steps](LAUNCH.md) · [Publication scope](DATASET_AUDIT.md#publication-scope).
+Public inference and benchmarks remain off. [Launch steps](LAUNCH.md) · [Publication scope](DATASET_AUDIT.md#publication-scope).
 
 **Phase 6D · 27 Dec 2026 — private shopper campaign closed, incomplete.** An earlier participant run verified two restricted connections, catalogue locks and 22 expected denials before a managed-role probe returned `XX000`. A separate role completed setup but its first restricted connection returned `28P01` twice, including after the continuation verified the retained schema, privileges, journal, 120 restaurants and 3,000 dishes. No restricted shopper registration occurred. Both testing roles ended NOLOGIN with zero sessions; grants persist. [Release decision](DECISIONS.md).
 
-**Phase 6B · 25 Dec 2026.** At review, the existing public repository was empty and publication awaited disclosure approval. The participant verified Vercel Hobby, no project import, and the existing Neon Free production resources. All hosted capabilities, including test login, evaluator bearer use, end-to-end streaming and the 15 hidden MCP tasks, remain **UNVERIFIED**. Testing results below refer to their stated environments. [Publication and launch checks](LAUNCH.md).
+**Phase 6B · 25 Dec 2026.** At review, the existing public repository was empty and publication awaited disclosure approval. The participant verified Vercel Hobby, no project import, and the existing Neon Free production resources. Hosted capabilities were unverified at this checkpoint. Testing results below refer to their stated environments. [Publication and launch checks](LAUNCH.md).
 
 25 Dec 2026 · **Phase 6A prepared offline; public inference disabled.** Signed-in shoppers can opt into one minimized preference comparison only after [separate Production activation](DEPLOYMENT.md#5-optional-production-activation). No new migration. `npm test` 179/179 (172 existing + 7 new), `node --test tests/recommendation-acceptance.test.ts` 2/2, `npm run lint`, `npm run typecheck`, `.\evals\build.ps1` 17/17 and `node tests/shell.browser.ts "<isolated-build>"` passed. Reviewed mocked keyboard opt-in and local fallback at 375 and 1280 px. Static browser JS contained no Groq key setting, endpoint, activation value, interpreter tool name or private hook. SQL concurrency used Drizzle with a mocked pg transport and simulated locks. **UNVERIFIED:** live concurrent SQL, hosted HTTPS/MCP, provider service, processing rights, billing eligibility, capacity and [competition checks](LAUNCH.md). No campaign repeated.
 
@@ -237,7 +243,7 @@ No failed checks. No application or validator changes. No development, preview o
 | `npm audit`, dependency tree, offline lockfile dry run | PASSED: zero audit findings, no engine dependencies |
 | Missing-config rejection for CLI and all three cloud test entry points | PASSED without opening connections |
 | `npm run test:cloud` | Subsequently verified with the expanded suite; see Phase 1 acceptance above |
-| Vercel, production HTTPS and production pooling | Unverified at this checkpoint. Production pooling subsequently passed in Phase 6E; hosting remains pending. |
+| Vercel, production HTTPS and production pooling | Unverified at this checkpoint. See Phase 6E for production pooling and Phase 6F for hosted checks. |
 
 ### Historical Phase 1 results (retired local harness)
 

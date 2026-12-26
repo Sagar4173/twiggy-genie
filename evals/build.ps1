@@ -5,7 +5,7 @@ if ((Get-ChildItem Env: | Where-Object Name -Match '^(GENIE_|TWIGGY_|TEST_DATABA
 }
 $target = Join-Path $env:LOCALAPPDATA ('Temp\opencode\twiggy-build-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $target | Out-Null
-Copy-Item -Path app,lib,brand.json,package.json,package-lock.json,tsconfig.json -Destination $target -Recurse
+Copy-Item -Path app,lib,brand.json,package.json,package-lock.json,tsconfig.json,next.config.mjs,vercel.json -Destination $target -Recurse
 robocopy node_modules (Join-Path $target node_modules) /E /XJ /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Dependency copy failed' }
 $telemetry = $env:NEXT_TELEMETRY_DISABLED

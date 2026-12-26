@@ -179,7 +179,7 @@ test("MOCK wire: public path closed, intake validation, reservation before dispa
   assert.equal(inference.runtimeTradeoff(), undefined);
   const input = preference(prompt)!;
   let reserved = 0;
-  let answer = { usage: { prompt_tokens: 128, completion_tokens: 10 },
+  let answer = { model: "openai/gpt-oss-120b", usage: { prompt_tokens: 128, completion_tokens: 10 },
     choices: [{ message: { tool_calls: [{ type: "function", function: {
       name: "interpret_preference", arguments: '{"primary":"speed"}' } }] } }] };
   const stub = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {

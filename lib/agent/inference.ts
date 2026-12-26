@@ -184,6 +184,8 @@ export function tradeoffAdapter(key: string, reserve: () => Promise<boolean>) {
       const deadline = AbortSignal.any([signal, AbortSignal.timeout(8000)]);
       const result = await requestCall("https://api.groq.com/openai/v1/chat/completions", key, body, deadline);
       deadline.throwIfAborted();
+      if (!result || typeof result !== "object" || !("model" in result) ||
+          !Object.hasOwn(result, "model") || result.model !== model) throw new Rejected("malformed_response");
       const { args, metrics } = nativeCall(result, "interpret_preference");
       if (!metrics.prompt_tokens || !metrics.completion_tokens || metrics.completion_tokens > 512 ||
           metrics.prompt_tokens + metrics.completion_tokens > 5632) throw new Rejected("malformed_usage", metrics);

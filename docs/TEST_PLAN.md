@@ -1,5 +1,15 @@
 # Evaluation and verification
 
+## Phase 6H
+
+27 Dec 2026 · local release based on `39f970a`. **Passed offline:**
+
+- `node --test tests/production-ai.test.ts tests/tradeoff.test.ts tests/signed-in.test.ts tests/mcp.test.ts tests/ordering.test.ts`: **46/46** (included in `npm test`, **185/185**, zero skipped). Exact returned ID, single-use consent, stale revision, local fallback, quota handling and both SDK protocols. No provider calls.
+- Private `node --test test-results/phase6h/quota.test.mjs`: **13/13**. Scripted driver and clock, real Drizzle transactions and `reserveTradeoff` call path. Both race winners, exact synthetic bucket scope, rollback, deadline, failed SQL and role/connection guards. Injected faults exposed a missed interval advance and drift after denial. The verifier now rejects both. No Neon connection.
+- `npm run lint`, `npm run typecheck` and `.\evals\build.ps1` (17/17 static pages). `node tests/shell.browser.ts "<isolated build directory>"` checked actual loopback HTML, CSS/JS MIME types, anonymous chat and MCP POSTs, `nosniff`, root-only `DENY`, absent CSP and the Bearer challenge. The previous build failed the root `nosniff` check. Chrome passed desktop and phone interactions, keyboard controls, checkout, synthetic NDJSON replies, opt-in/fallback and voice controls with mocked APIs and speech. No real microphone, signed-in hosted streaming or database in this run.
+
+**Unverified:** [participant-only live quota run](AI_ACTIVATION.md#approval-requested-one-production-quota-check), [Singapore deployment and timing](DEPLOYMENT.md#compact-hosted-comparison) and Groq activation. The [hosted report](HOSTED_ACCEPTANCE.md) applies only to the earlier release.
+
 ## Final release regression
 
 25 Dec 2026 · [Release review and offline audit](RELEASE.md) · [40-case ledger](../evals/reports/release.json). Clean `1f3a930`, 1/1 deterministic driver passed, 33 passed tasks, 7 blocked, zero failed; 67/75 assertions passed, 8 blocked. All 84 private records reconciled. No further run authorized.

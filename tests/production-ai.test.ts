@@ -6,6 +6,8 @@ import { reserveTradeoff } from "../lib/auth/requests.ts";
 import { memory, turn, type Tools } from "../lib/agent/contracts.ts";
 import { runChatTurn } from "../lib/agent/controller.ts";
 import { productionInterpreter, assistanceEnabled, comparisonSource } from "../lib/agent/production.ts";
+import { preference } from "../lib/agent/tradeoff.ts";
+import { claim } from "../lib/agent/store.ts";
 
 const text = "Help me choose: What good are the savings when the wait is that long?";
 const request = { text, revision: null, aiConsent: true };
@@ -53,6 +55,8 @@ function ledger(t: TestContext) {
   const rows = new Map<string, { hits: number; until: number }>();
   const locks = new Map<string, Promise<void>>();
   const commands: string[] = [];
+  const initialRevision = crypto.randomUUID();
+  let revision = initialRevision;
   let now = 0;
   class MockPool {
     async query(config: { text: string }, params: unknown[]) {
@@ -70,6 +74,17 @@ function ledger(t: TestContext) {
         release() { for (const unlock of release) unlock(); },
         async query({ text }: { text: string }, params: unknown[]) {
           commands.push(text);
+          // The two requests can read the same prior offers, but only one
+          // conditional update can claim that revision.
+          if (text.startsWith("select ") && text.includes('from "conversations"')) {
+            return { rows: [[params[0], revision, { preferences: limits, choices: dishes.map(d => d.dish_id) }, null, null, null]] };
+          }
+          if (text.startsWith('update "conversations"')) {
+            assert.match(text, /set "revision" = \$1.*where .*"user_id" = .*"revision" = .*"lease_until".*returning "revision"/);
+            if (params.at(-1) !== revision) return { rows: [] };
+            revision = String(params[0]);
+            return { rows: [[revision]] };
+          }
           if (text === "commit") for (const [key, row] of pending) rows.set(key, row);
           if (["begin", "commit", "rollback"].includes(text)) return { rows: [] };
           assert.match(text, /^insert into "request_limits".*on conflict \("bucket"\) do update set .*where .*"resets_at" <= .* or .*"hits" < .*returning "hits"/);
@@ -91,7 +106,7 @@ function ledger(t: TestContext) {
   assert.equal(runtime.twiggyDb, undefined);
   runtime.twiggyDb = drizzle(new MockPool() as unknown as Pool);
   t.after(() => { delete runtime.twiggyDb; });
-  return { rows, commands, advance(seconds: number) { now += seconds; } };
+  return { rows, commands, initialRevision, advance(seconds: number) { now += seconds; } };
 }
 
 test("MOCK SQL: concurrent owners share one slot, denied reservations roll back and both daily caps hold", async t => {
@@ -103,10 +118,10 @@ test("MOCK SQL: concurrent owners share one slot, denied reservations roll back 
   assert.deepEqual(rows.get("tradeoff:interval"), { hits: 1, until: 80 });
   assert.ok(commands.some(c => c.includes("statement_timestamp()")));
   const owner = ["a", "a", "b", "c"][race.indexOf(true)];
-  advance(69);
+  advance(79.999);
   assert.equal(await reserveTradeoff("blocked"), false);
   assert.ok(!rows.has("tradeoff:owner:blocked"));
-  advance(11);
+  advance(0.001);
   assert.equal(await reserveTradeoff(owner), true);
   advance(80);
   assert.equal(await reserveTradeoff(owner), false);
@@ -128,8 +143,8 @@ const dishes = [
   { name: "Two", dish_id: "D0002", rating: 4.1, price: 145, eta_minutes: 20, spice_level: 2 },
 ];
 const limits = { max_total: 300, quantity: 2, max_eta_minutes: 40, diet: "veg", exclude_allergens: ["soy"] };
-async function compare(owner: string, input = request, allergens = ["peanut"]) {
-  const state = memory.parse({ preferences: limits, choices: dishes.map(d => d.dish_id) });
+async function compare(owner: string, input: { text: string; revision: string | null; aiConsent?: boolean } = request,
+  allergens = ["peanut"], state = memory.parse({ preferences: limits, choices: dishes.map(d => d.dish_id) })) {
   const calls: string[] = [];
   const tools = { async call(name: string) {
     calls.push(name);
@@ -147,11 +162,75 @@ async function compare(owner: string, input = request, allergens = ["peanut"]) {
   return { reply, state, source: comparisonSource(parsed.aiConsent, reply.comparison) };
 }
 
-function answer(args: unknown) {
-  return Response.json({ model: config.GENIE_MODEL, usage: { prompt_tokens: 210, completion_tokens: 30 },
+function answer(args: unknown, identity: { model?: unknown } = { model: config.GENIE_MODEL }) {
+  return Response.json({ ...identity, usage: { prompt_tokens: 210, completion_tokens: 30 },
     choices: [{ message: { tool_calls: [{ type: "function", function: {
       name: "interpret_preference", arguments: JSON.stringify(args) } }] } }] });
 }
+
+test("MOCK: only the exact returned model can influence the ranking or receive attribution", async t => {
+  configure(t);
+  const { rows, advance } = ledger(t);
+  const identities = [{}, { model: null }, { model: [config.GENIE_MODEL] }, { model: "openai/gpt-oss-20b" },
+    { model: `${config.GENIE_MODEL} ` }, { model: config.GENIE_MODEL.toUpperCase() }];
+  let calls = 0;
+  const fetch = t.mock.method(globalThis, "fetch", async () => answer({ primary: "speed" }, identities[calls++]));
+  const local = await compare("local", { ...request, aiConsent: false });
+  for (let i = 0; i < identities.length; i++) {
+    const result = await compare(`shopper-${i}`);
+    assert.equal(result.source, "unavailable");
+    assert.deepEqual(result.reply, { ...local.reply, comparison: "fallback" });
+    assert.deepEqual(result.state.choices, local.state.choices);
+    advance(80);
+  }
+  assert.equal(fetch.mock.callCount(), identities.length);
+  assert.equal(rows.get("tradeoff:global")?.hits, identities.length);
+});
+
+test("MOCK: a consumed opt-in cannot dispatch twice, including after failure and the spacing window", async t => {
+  configure(t);
+  const { rows, commands, advance } = ledger(t);
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response("", { status: 503 }));
+  const interpret = productionInterpreter(request, "a", new AbortController().signal)!;
+  const input = preference(text)!;
+  await assert.rejects(interpret(input));
+  advance(80);
+  await assert.rejects(interpret(input));
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(commands.filter(c => c === "begin").length, 1);
+  assert.equal(rows.get("tradeoff:global")?.hits, 1);
+});
+
+test("MOCK SQL: a comparison revision can be claimed once; replay after spacing cannot reserve again", async t => {
+  configure(t);
+  const { rows, advance, initialRevision, commands } = ledger(t);
+  const fetch = t.mock.method(globalThis, "fetch", async () => answer({ primary: "speed" }));
+  const owner = { userId: crypto.randomUUID(), tokenDigest: "synthetic" };
+  const attempt = async () => {
+    const parsed = turn.parse({ ...request, revision: initialRevision });
+    const lease = await claim(owner, parsed.revision);
+    if (!lease) return "conflict";
+    return (await compare(owner.userId, parsed, [], lease.state)).source;
+  };
+  assert.deepEqual((await Promise.all([attempt(), attempt()])).sort(), ["conflict", config.GENIE_MODEL]);
+  advance(80);
+  assert.equal(await attempt(), "conflict");
+  assert.equal(commands.filter(c => c.startsWith('update "conversations"')).length, 2);
+  assert.equal(rows.get("tradeoff:global")?.hits, 1);
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("MOCK SQL: a late committed reservation stays charged and returns a local fallback without dispatch", async t => {
+  configure(t);
+  const { rows, commands } = ledger(t);
+  const fetch = t.mock.method(globalThis, "fetch", async () => answer({ primary: "speed" }));
+  t.mock.method(performance, "now", () => commands.includes("commit") ? 2000 : 0);
+  const result = await compare("a");
+  assert.equal(result.source, "unavailable");
+  assert.equal(result.reply.comparison, "fallback");
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.equal(rows.get("tradeoff:global")?.hits, 1);
+});
 
 test("MOCK: explicit single-turn consent sends only the validated excerpt and axes after commit", async t => {
   configure(t);
@@ -163,6 +242,12 @@ test("MOCK: explicit single-turn consent sends only the validated excerpt and ax
   const local = await compare("a", { ...request, aiConsent: false });
   assert.equal(local.source, "local");
   assert.equal(local.reply.kind, "clarification");
+  const single = { ...request, text: "Help me choose: price" };
+  const fallback = await compare("a", single);
+  assert.equal(fallback.source, "unavailable");
+  assert.deepEqual(fallback.reply, (await compare("a", { ...single, aiConsent: false })).reply);
+  assert.match(fallback.reply.message, /lower total/);
+  assert.equal(fetch.mock.callCount(), 0);
   assert.equal(commands.length, 0);
   const { reply, state, source } = await compare("owner-private");
   assert.equal(source, config.GENIE_MODEL);

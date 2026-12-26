@@ -19,7 +19,7 @@ assert.ok(address && typeof address !== "string");
 server.close();
 const origin = `http://127.0.0.1:${address.port}`;
 const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(address.port)],
-  { cwd, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "inherit"] });
+  { cwd, env: { ...process.env, APP_URL: origin, NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "inherit"] });
 const exit = once(child, "exit");
 try {
   await new Promise<void>((resolve, reject) => {
@@ -29,6 +29,34 @@ try {
     });
     child.once("exit", () => { clearTimeout(timer); reject(Error("server closed")); });
   });
+  // Check the built server before installing any browser mocks. No credentials
+  // are supplied, so the real transport guards must stop before database access.
+  for (const path of ["/", "/api/chat", "/mcp"]) {
+    const response = await fetch(origin + path, { method: path === "/" ? "GET" : "POST",
+      headers: { Origin: origin, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      body: path === "/" ? undefined : "{}", redirect: "error" });
+    assert.equal(response.status, path === "/" ? 200 : 401, path);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff", path);
+    assert.equal(response.headers.get("x-frame-options"), path === "/" ? "DENY" : null, path);
+    assert.equal(response.headers.get("content-security-policy"), null, path);
+    if (path === "/mcp") assert.match(response.headers.get("www-authenticate") ?? "", /^Bearer/);
+    if (path !== "/") {
+      await response.body?.cancel();
+      continue;
+    }
+    const html = await response.text();
+    for (const [extension, mime] of [["css", /^text\/css\b/i], ["js", /^(?:text|application)\/javascript\b/i]] as const) {
+      const asset = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)]
+        .map(match => match[1]).find(url => url.split("?")[0].endsWith(`.${extension}`));
+      assert.ok(asset, extension);
+      const file = await fetch(origin + asset, { redirect: "error" });
+      assert.equal(file.status, 200);
+      assert.match(file.headers.get("content-type") ?? "", mime);
+      assert.equal(file.headers.get("x-content-type-options"), "nosniff");
+      await file.body?.cancel();
+    }
+  }
+  console.log("PASS: production build headers on HTML, CSS, JS and anonymous chat/MCP POSTs");
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
@@ -79,7 +107,7 @@ try {
           document.querySelector(".cart-dock")!.getBoundingClientRect().top), `${name} consent obscured`);
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
-      await page.screenshot({ path: `test-results/phase5e-shell/${name}.png`, fullPage: width > 900 || name === "login" });
+      await page.screenshot({ path: `test-results/phase6h-shell/${name}.png`, fullPage: width > 900 || name === "login" });
     };
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await page.goto(origin);

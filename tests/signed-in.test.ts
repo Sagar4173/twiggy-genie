@@ -361,11 +361,15 @@ test("authorization, pinned target, provider environment and review validation f
     changedPaths: ["docs/RUNTIME_QUALIFICATION.md"] }), refusalCode("commit"));
 });
 
-test("source freeze, digest and patched injection keep public runtime and advisor off", () => {
+test("Phase 6G adapter has a separate digest and is refused by the historical signed-in runner", () => {
   const root = process.cwd();
   assert.equal(FROZEN_BENCHMARK_DIGEST, "68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c");
-  assert.equal(frozenBenchmarkDigest(root), FROZEN_BENCHMARK_DIGEST);
-  assert.equal(verifyFrozenBenchmark(root), FROZEN_BENCHMARK_DIGEST);
+  assert.equal(frozenBenchmarkDigest(root), "aab1289c4787a1fa4712e319b2730293475cd7864487f050fe5a51bf597d379f");
+  assert.throws(() => verifyFrozenBenchmark(root), refusalCode("frozen_source"));
+});
+
+test("patched injection keeps public runtime and advisor off", () => {
+  const root = process.cwd();
   assert.equal(HARNESS_FILES.length, 5);
   assert.match(harnessDigest(root), /^[a-f0-9]{64}$/);
   assert.equal(harnessDigest(root), sha256Files(root, HARNESS_FILES));

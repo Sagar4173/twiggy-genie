@@ -1,5 +1,13 @@
 # Engineering decision log
 
+### 27 Dec — Phase 6H: ship the corrected build with AI off
+
+Use [one Singapore function region](DEPLOYMENT.md#compact-hosted-comparison) in version control, next to Neon. Preserve the current deployment as the immediate rollback target. Include root-only `DENY` and site-wide `nosniff`; retain the existing script, speech and streaming policies. The comparison measures the combined release. Keep any provider activation separate. The one-time private verifier uses the existing application transaction, guards the generated SQL and substitutes only a fresh synthetic key at the driver. No runtime test switch, schema, provider call or maintenance access.
+
+### 27 Dec — Phase 6G: verify model identity before accepting a preference
+
+Keep public assistance off on `39f970a`. The outbound model pin alone cannot validate a returned decision. Require an exact provider-reported ID inside the active adapter and consume the revision-bound opt-in once, even on failure. Preserve the original qualification digest and reject the new source in the old runner. Reuse transactional counters; changing the limiter would invalidate the evidence under review. No live quota test without a [separate bounded approval](AI_ACTIVATION.md#approval-requested-one-production-quota-check). Evaluate [Singapore co-location](HOSTED_ACCEPTANCE.md#optional-follow-ups-unchanged-in-production) separately to keep latency comparisons interpretable.
+
 ### 27 Dec — Release decision: verify the production runtime directly
 
 Close the private shopper campaign as **incomplete**. The continuation verified the retained grants and catalogue, then failed on restricted connection 1 with `28P01` before registration. Shutdown and containment passed. The previous role authenticated under the same 50-second validity rule. The evidence establishes neither ordinary expiry nor a specific cause. Leave all testing roles, schemas, grants and evidence untouched.
