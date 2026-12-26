@@ -4,13 +4,13 @@ India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md
 
 [Setup](#offline-checks-no-database) · [Environment template](.env.example) · [Test logins](#test-logins) · [Evaluator token and MCP](#http-contract) · [Feature status](docs/FEATURE_STATUS.md) · [AI usage log](AI_USAGE.md)
 
-**27 Dec release status:** The separate restricted-role shopper check closed incomplete after database authentication failed before registration. Both testing roles ended disabled with zero sessions. The earlier loopback and evaluation results below remain historical evidence. Production pool verification and hosted acceptance are pending. See [release steps](docs/LAUNCH.md).
+**27 Dec release status:** The participant initialized production and verified the restricted database login through the pool, row-level security and both catalogue locks. [Production results and limits](docs/FEATURE_STATUS.md) · [Launch steps](docs/LAUNCH.md). Vercel deployment and hosted shopper and MCP checks are pending. The separate restricted-role shopper campaign closed incomplete before registration. The loopback and evaluation results below describe their original test environments.
 
 Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
 
 Compare dishes side by side and choose quantities by dish ID. On phones, open the cart from the bottom bar. Reload restores recent activity summaries, request restrictions and the confirmed cart. Refresh options before selecting again. After an interruption, use **Check cart and order** and verify the reference before trying again.
 
-**Phase 5F consolidated acceptance PASSED** on loopback Neon testing: 158/158 offline tests, 840/840 name variants, credential-free builds and 32/32 combined live tests (REST, external MCP, signed-in chat, Chrome). [Full evidence, limits and deployment preparation](docs/PHASE5F.md). Release candidate prepared locally; not published or deployed.
+**Phase 5F consolidated acceptance PASSED** on loopback Neon testing: 158/158 offline tests, 840/840 name variants, credential-free builds and 32/32 combined live tests (REST, external MCP, signed-in chat, Chrome). [Full evidence, limits and deployment preparation](docs/PHASE5F.md).
 
 **Phase 5C complete.** [Targeted and full regression results](docs/PHASE5C.md) · [134 offline tests and two separate harness checks](docs/TEST_PLAN.md#phase-5c-offline-verification). The restaurant-name fix exposed six eligible alternatives in case 6. Peanut exclusion passed; missing inventory still blocked injection exposure.
 
@@ -66,7 +66,7 @@ Use Node 26, npm and Python 3.11+ (`python` on PATH). No local database server o
 
 **Dataset:** Sign in to the [India AI Open portal](https://indiaaiopen.acciojob.com/aiopen/), open Round 2 → AI Engineer → Build and use the official Twiggy Genie v1 dataset download in the brief. If you lack access, request it from the organiser. Save the unmodified archive as `data/twiggy_genie_v1.zip` for audit, catalogue-backed tests, seeding and integration. Verify its [SHA-256](docs/DATASET_AUDIT.md#22-dec-2026--development-import-evidence). Keep the archive and raw catalogue private. The [dataset notes](docs/DATASET_AUDIT.md#publication-scope) describe the retained examples and evaluation records.
 
-**Production:** The pooled `DATABASE_URL` must use `twiggy_runtime` on `twiggy_production`. Keep the direct maintenance credential off the host. Verify the role's effective permissions separately before enabling traffic. See [deployment](docs/DEPLOYMENT.md).
+**Production:** The pooled `DATABASE_URL` must use `twiggy_runtime` on `twiggy_production`. The participant verified the role's effective permissions during initialization. Keep the direct maintenance credential off the host. Do not repeat migrations or seeding during [deployment](docs/DEPLOYMENT.md).
 
 ```powershell
 git check-ignore -- data/twiggy_genie_v1.zip .env.local

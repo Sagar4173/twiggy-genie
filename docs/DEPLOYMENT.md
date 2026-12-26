@@ -1,10 +1,10 @@
 # Zero-additional-cost deployment
 
-**Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. Hosting eligibility, ingress controls, public uptime and available capacity remain unverified. Use only existing approved database targets. No new branch, database, account change, push or deployment is authorized.
+**Start with the [participant launch checklist](LAUNCH.md).** The [final regression](RELEASE.md) ran on the testing branch only. The participant separately [verified the production database](FEATURE_STATUS.md). Hosting eligibility, ingress controls, public uptime and available capacity remain unverified. Deployment requires separate approval.
 
 <a id="phase-5f-release-candidate-preparation"></a>
 
-## Phase 6B · production handoff (disabled, unpublished)
+## Phase 6E · production database ready, hosting pending
 
 **Separate approvals:** GitHub publication, production writes, deployment, hosted checks and external processing. See [GitHub and competition checks](LAUNCH.md#1-confirm-the-contract-and-destination). Start with local assistance only. The earlier [private qualification](RUNTIME_QUALIFICATION.md) and 32/32 Phase 5F loopback checks predate this production path. Neither campaign may be repeated.
 
@@ -12,7 +12,7 @@
 
 - Keep the single Next.js 16.5.3 application on Node 26.x with Neon Free PostgreSQL and the real Streamable HTTP `/mcp` route using `@modelcontextprotocol/server` and `@modelcontextprotocol/client` 2.6.0. No paid plan, auto-upgrade, add-on, database engine or extra service.
 - Verify current [Hobby terms](https://vercel.com/docs/plans/hobby), [Node 26.x availability](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [function duration](https://vercel.com/docs/functions/configuring-functions/duration) and [Neon Free limits](https://neon.com/docs/introduction/plans) for the actual accounts. Require 60 s chat functions, concurrent same-origin `/mcp` requests, streamed POST responses, HTTPS, free ingress controls, sufficient connections, storage, compute and transfer through **31 Jan 2027**. Stop if uncertain.
-- **Participant-verified resources:** the hosting workspace shows Vercel Hobby. There is no Twiggy Genie project or repository import. The participant confirmed Neon Free, AWS Singapore, four branches and the existing non-expiring production branch. Before initialization, check aggregate Neon usage across all four branches including retained testing schemas, and confirm Hobby terms and available capacity through judging. Do not provision additional resources.
+- **Participant-verified resources:** the hosting workspace shows Vercel Hobby. There is no Twiggy Genie project or repository import. The participant confirmed Neon Free, AWS Singapore, four branches and the existing non-expiring production branch. Before hosting, check aggregate Neon usage across all four branches including retained testing schemas, and confirm Hobby terms and available capacity through judging. Do not provision additional resources.
 - Use independent Neon branches, endpoints, databases and runtime roles for preview (`twiggy_preview`) and production (`twiggy_production`). Preview must never have production credentials or access. Never point hosted environments at `twiggy_testing` or the test role.
 - Install with `npm ci --ignore-scripts`; build with `npm run build`. No migration, seed, catalogue import or database connection may run during install, build or app startup.
 
@@ -36,6 +36,8 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 - Never set in hosting: `DATABASE_DIRECT_URL`, `DB_WRITE_CONFIRM`, `PGOPTIONS`, `TEST_*`, `TWIGGY_*` except `TWIGGY_ENV`, any other `GENIE_*` settings, or any `NEXT_PUBLIC_*` secret. Keep local settings, ZIP and evidence out of hosting and Git.
 
 ### 3. Production migration and seeding (manual only)
+
+**Completed on 27 Dec 2026.** This section documents the initial setup for reference. Skip it for the existing production database. Never rerun initialization during import, deployment or rollback.
 
 **Release prerequisites.** Require a reviewed release commit, confirmed ₹0 capacity, an empty dedicated target and explicit production authorization. The [private testing campaign](FEATURE_STATUS.md) is closed and incomplete. Do not rerun it. Keep traffic off. Only the maintenance owner performs initialization. Reconcile TEMP and create only `twiggy_runtime` via SQL, disabled (`NOLOGIN`) with no administrative rights, role memberships or expiry clause. Verify the OID and privileges before commit. Follow [Neon's restricted-role procedure](https://neon.com/docs/manage/roles#create-a-restricted-role-without-exposing-its-password): use a generated disposable first password, then one authorized provisioning rotation while disabled. Confirm the final `apply_config` succeeded and obtain the current pooled URL privately for the exact production branch, role and database. Keep the role disabled through migrations, grants, policies and catalogue verification. Never place the final password in SQL or terminal history.
 
@@ -124,7 +126,7 @@ Select the Next.js preset, repository root, Node 26.x, npm lockfile, `npm ci --i
 
 No trailing slash. Preview users must open the configured origin. With protected previews, use the authorized preview URL and check access under the actual protection policy. Do not trust incoming host headers. Set no test URL, direct URL, write confirmation or `NEXT_PUBLIC_` secret in Vercel. Verify `VERCEL_ENV` matches the scope. Do not grant preview credentials production access. Preview deployments sharing the preview scope share its database.
 
-Use independent Neon branches, endpoints, databases and credentials. Initialize only the three application targets above manually from a trusted machine with the ZIP using the [README procedure](../README.md), substituting the stage, pooled and direct URLs, and matching `DB_WRITE_CONFIRM`. Use isolated shell settings. Verify the database and review SQL before production writes. Give the runtime role only needed permissions. The testing branch uses `twiggy_testing` with one isolated schema per invocation. Keep all `TEST_*` and `TWIGGY_TEST_RUN` settings off Vercel. Never run the test suites against a deployed environment. Confirm free plan eligibility and limits first.
+Use independent Neon branches, endpoints, databases and credentials. Use the existing initialized production database with its restricted pooled login. The testing branch uses `twiggy_testing` with one isolated schema per invocation. Keep all `TEST_*` and `TWIGGY_TEST_RUN` settings off Vercel. Never run the test suites against a deployed environment. Confirm free plan eligibility and limits first.
 
 ## Recommended starting point
 

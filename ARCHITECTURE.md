@@ -61,7 +61,7 @@ All handlers run inside the Next.js Node application. `lib/db/client.ts` lazily 
 
 ## Environment boundaries
 
-`lib/db/neon.ts` validates host, TLS settings and stage before creating pg options. Development, preview and production have separate named databases and pooled URLs. Production requires the exact decoded login `twiggy_runtime`; effective grants still require database verification. On Vercel the scope must agree with `VERCEL_ENV`. Manual migrations and ZIP imports use a confirmed direct endpoint paired with that environment's pooled URL; the CLI refuses Vercel and test environments.
+`lib/db/neon.ts` validates host, TLS settings and stage before creating pg options. Development, preview and production have separate named databases and pooled URLs. Production requires the exact decoded login `twiggy_runtime`. The participant [verified effective grants and pooled authentication](docs/FEATURE_STATUS.md) separately from URL validation. On Vercel the scope must agree with `VERCEL_ENV`. Manual migrations and ZIP imports use a confirmed direct endpoint paired with that environment's pooled URL; the CLI refuses Vercel and test environments.
 
 ### Reusable Neon testing database
 
