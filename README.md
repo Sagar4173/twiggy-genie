@@ -6,7 +6,7 @@ India AI Open Round 2, AI Engineer – Build. **[Phase 5E A–E](docs/PHASE5E.md
 
 **[Open Twiggy Genie](https://twiggygenie-food.vercel.app)** · [Hosted acceptance, 27 Dec 2026](docs/HOSTED_ACCEPTANCE.md) · [Test logins](#test-logins). The participant deployed the simulator on Vercel Hobby with public inference off. The separate restricted-role testing campaign closed incomplete before registration. The loopback and evaluation results below describe their original test environments.
 
-**[Phase 6H release](docs/TEST_PLAN.md#phase-6h):** verified offline. The [Singapore deployment](docs/DEPLOYMENT.md#compact-hosted-comparison) is pending. Open the app directly in a browser tab; the updated shopper page blocks embedding in frames. Both inference and benchmarking stay off.
+**[Singapore release](docs/DEPLOYMENT.md#compact-hosted-comparison):** the [reviewed build](docs/TEST_PLAN.md#phase-6h) passed offline checks and [production quota verification](docs/AI_ACTIVATION.md#live-quota-verification-closed) passed with isolated synthetic counters. Open the app directly in a browser tab; the updated shopper page blocks embedding in frames. Both inference and benchmarking stay off.
 
 Try `Do plate idli, mirchi kam, 400 rupaye tak`. **Voice** can create an editable draft or read a short summary when the browser reports local support. Real speech is unverified. Save permanent settings in **Preferences**. [Examples, privacy and language limits](docs/PHASE5E.md#e--language-voice-and-preferences).
 
@@ -54,7 +54,7 @@ Common Hinglish phrases such as “teekha veg khana ₹300 ke andar, bina moongp
 
 ### Optional inference and comparison
 
-**Phase 6G · activation on hold.** [Readiness, live quota approval and rollback](docs/AI_ACTIVATION.md). Hosted `39f970a` has inference off. The revised adapter checks the returned model ID and consumes each opt-in once. It has offline coverage only. After a search, “Help me choose” prepares a draft. Send and Enter in the message box use local rules. Only **Compare once with Groq AI**, when offered, opts that turn into external processing of a validated short preference and two criteria. Leave out personal information. Genie can compare locally when AI is unavailable. Selecting a meal and confirming an order remain separate shopper actions.
+**Phase 6I · activation on hold.** [Readiness, live quota results and rollback](docs/AI_ACTIVATION.md). The revised adapter checks the returned model ID and consumes each opt-in once. Hosted AI remains unverified. After a search, “Help me choose” prepares a draft. Send and Enter in the message box use local rules. Only **Compare once with Groq AI**, when offered, opts that turn into external processing of a validated short preference and two criteria. Leave out personal information. Genie can compare locally when AI is unavailable. Selecting a meal and confirming an order remain separate shopper actions.
 
 No external inference is required for the local workflow or tests. **The private synthetic screen passed 6/6 (3/3 opposing pairs, 3 improvements over stronger local rules). The subsequent signed-in run passed English ordering and Hinglish safety with additional approval.** The historical comparison/occasion gate remains **FAILED (0/2 improved picks)**; all 28 prior attempts are preserved. See [runtime evidence](docs/RUNTIME_QUALIFICATION.md). Keep inference and benchmarking off. This app has no access to coding-assistant accounts.
 

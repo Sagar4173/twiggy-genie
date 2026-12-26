@@ -8,7 +8,7 @@
 - Private `node --test test-results/phase6h/quota.test.mjs`: **13/13**. Scripted driver and clock, real Drizzle transactions and `reserveTradeoff` call path. Both race winners, exact synthetic bucket scope, rollback, deadline, failed SQL and role/connection guards. Injected faults exposed a missed interval advance and drift after denial. The verifier now rejects both. No Neon connection.
 - `npm run lint`, `npm run typecheck` and `.\evals\build.ps1` (17/17 static pages). `node tests/shell.browser.ts "<isolated build directory>"` checked actual loopback HTML, CSS/JS MIME types, anonymous chat and MCP POSTs, `nosniff`, root-only `DENY`, absent CSP and the Bearer challenge. The previous build failed the root `nosniff` check. Chrome passed desktop and phone interactions, keyboard controls, checkout, synthetic NDJSON replies, opt-in/fallback and voice controls with mocked APIs and speech. No real microphone, signed-in hosted streaming or database in this run.
 
-**Unverified:** [participant-only live quota run](AI_ACTIVATION.md#approval-requested-one-production-quota-check), [Singapore deployment and timing](DEPLOYMENT.md#compact-hosted-comparison) and Groq activation. The [hosted report](HOSTED_ACCEPTANCE.md) applies only to the earlier release.
+**Phase 6I update:** [participant-only live quota run passed](AI_ACTIVATION.md#live-quota-verification-closed) and is closed. [Singapore deployment and timing](DEPLOYMENT.md#compact-hosted-comparison) and Groq activation are separate checks. The original [hosted report](HOSTED_ACCEPTANCE.md) applies only to the earlier release.
 
 ## Final release regression
 

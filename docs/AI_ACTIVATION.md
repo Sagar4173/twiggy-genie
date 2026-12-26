@@ -1,6 +1,6 @@
-# Phases 6G–6H · Groq activation handoff
+# Phases 6G–6I · Groq activation handoff
 
-**27 Dec 2026 · HOLD.** [Hosted core acceptance](HOSTED_ACCEPTANCE.md) passed on `39f970a` with AI off. Do **not** activate that commit. The response check and single-use interpreter below are local changes. No new Groq request, live database operation, account change, deployment or benchmark was performed in this phase.
+**27 Dec 2026 · AI remains off.** [Hosted core acceptance](HOSTED_ACCEPTANCE.md) passed on `39f970a`. Do **not** activate that commit. The reviewed application revision `1730849a2214820af5bf262d3eac0bf8c4e7477d` includes the response check, single-use interpreter, Singapore configuration and browser protections. Phase 6I authorizes publication, automatic deployment and narrow hosted checks only.
 
 ## 1. What changed
 
@@ -9,11 +9,11 @@
 - An unavailable or rejected result keeps the [local decision or clarification](../lib/agent/tradeoff.ts) with fallback attribution. The existing prompt, vocabulary, axes, schema, ranking, amount calculations, safety filters and checkout authority are unchanged. A model may choose one of two eligible priorities or clarify. It cannot invoke commerce, change limits, authorize an order or provide a price.
 - **Evidence boundary:** The [historical qualification](RUNTIME_QUALIFICATION.md) remains 6/6 private synthetic interpretations and 2/2 private signed-in workflows. The earlier personalization result remains **0/2**. The signed-in runner still pins the original five-file SHA-256 `68078f1e40e0bd6da6c8dd95ab85f7e29934a342857e9b5e267b477997b5433c`. The same file set with the revised adapter hashes to `aab1289c4787a1fa4712e319b2730293475cd7864487f050fe5a51bf597d379f` (LF). The old runner rejects this revision. Neither digest covers the entire application. No old approval carries forward.
 
-**Offline evidence.** `node --test tests/production-ai.test.ts tests/tradeoff.test.ts tests/signed-in.test.ts` passed 36/36. The new negative tests first reproduced false model attribution and repeat use of one interpreter after failure. Coverage includes six invalid identities, valid priority and ranking, sensitive input, same-revision races and replay, concurrent owners, caps, spacing at 79.999/80 seconds, rollback, late commit, HTTP, network, timeout and malformed replies. These use simulated provider responses and a mocked PostgreSQL transport with real Drizzle query generation. `npm run lint`, `npm run typecheck` and the credential-free `.\evals\build.ps1` passed (17/17). Ten generated browser JS files contained none of the server key name, provider endpoint, enable value, interpreter tool name or private harness hook. Live concurrent SQL and hosted AI remain **unverified**.
+**Offline evidence.** `node --test tests/production-ai.test.ts tests/tradeoff.test.ts tests/signed-in.test.ts` passed 36/36. The new negative tests first reproduced false model attribution and repeat use of one interpreter after failure. Coverage includes six invalid identities, valid priority and ranking, sensitive input, same-revision races and replay, concurrent owners, caps, spacing at 79.999/80 seconds, rollback, late commit, HTTP, network, timeout and malformed replies. These use simulated provider responses and a mocked PostgreSQL transport with real Drizzle query generation. `npm run lint`, `npm run typecheck` and the credential-free `.\evals\build.ps1` passed (17/17). Ten generated browser JS files contained none of the server key name, provider endpoint, enable value, interpreter tool name or private harness hook. Hosted AI remains **unverified**.
 
 ## 2. Free access and privacy
 
-Public sources checked 27 Dec 2026. Recheck the actual account immediately before activation.
+Public sources checked 27 Dec 2026. **Participant confirmation:** all seven Groq prerequisites were reported satisfied, including Free-only access, model availability, sufficient allowances, Zero Data Retention and applicable account requirements. The account settings were not independently inspected. Recheck any changed conditions and remaining headroom immediately before activation.
 
 | Check | Public evidence and participant action |
 |---|---|
@@ -30,23 +30,15 @@ Only a signed-in shopper's **Compare once with Groq AI** action opts in. Send, E
 
 Limits are **2 per owner and 6 globally per fixed 86,400-second window** anchored at each bucket's first hit. Each attempt budgets 5,632 tokens (512 completion maximum, 4,096-byte request cap). This plans for 11,264 per owner and 33,792 globally per window. Fixed windows can straddle a provider day: conservatively allow **12 requests / 67,584 tokens** across two windows, plus other organization traffic. Check ≥5,632 combined tokens and one request of minute headroom before dispatch, including applicable split limits. Actual token counts and billing are controlled by Groq. The application counters are admission controls, not a billing guarantee.
 
-### Approval requested: one production quota check
+### Live quota verification closed
 
-**Phase 6H: private verifier prepared and reviewed offline. Live execution remains participant-only and has not occurred.** The ordinary cloud suites require a new testing schema and cannot be used here. Keep AI off. Do not run a cloud test, migration, seed, qualification runner or maintenance command.
+**PASS · participant-operated production PostgreSQL, 26 Dec 2026 20:43:23.699–20:51:50.505 UTC (27 Dec IST), 506.806 seconds.** The single-use authorization is consumed. Do not repeat the check or remove the retained rows.
 
-On the reviewed local release with installed dependencies, use a clean interactive Node 26 terminal at repository root. Confirm the exact dashboard pins, free capacity and inactive public AI first. **Only when authorizing the production writes**, run once:
+The reviewed verifier SHA-256 `4d609185513f9f48d1fb1396a6eeeb536434d0a4d22bbd97b96e716b705ab26c` matched the saved source and run record. Offline reconciliation matched both timestamps, nine cumulative counter observations, both simulated failure events and the final totals against the participant's report. The private log is not a signed database attestation.
 
-```powershell
-node .\test-results\phase6h\quota.mjs --authorize-production-quota
-```
+**11 attempts, 6 commits, 5 expected denials, 5 retained synthetic counters, 0 provider requests.** The private verifier used `reserveTradeoff` unchanged, with at most two concurrent clients and isolated synthetic bucket names bound at the driver. Real shopper and global quota buckets were outside its scope. The checks covered concurrent same-owner and different-owner reservations, spacing, per-owner and global caps, rollback and persistence after reconnect. Provider failure and timeout were simulated.
 
-The file is intentionally excluded from Git. Compare the displayed SHA-256 with the private handoff before entering anything. Supply only the verified pooled hostname, then the existing **raw** runtime password at the hidden prompts. No connection string, encoding, quotes, shell variables or owner credential. Ctrl+C cancels. Submitting the password authorizes execution. The exclusive private result file prevents a second run. Preserve it even on failure. Only a final `PASS` with 11 attempts, 6 commits, 5 denials and 5 retained rows is acceptable; otherwise stop without retry. The 12-minute limit begins after input.
-
-1. Participant reviews and pins a private one-use verifier and its digest before granting execution. Use the existing verified production pool, `twiggy_production`, `twiggy_runtime`, verified TLS, and at most **two** independent clients at once. Privately match project, branch, endpoint, role and database against dashboard pins. Stop on any mismatch, active AI deployment, insufficient Free capacity, unexpected SQL or incomplete evidence. No production credential in the repository, command line or output.
-2. Allow only identity checks, transaction control, the current conditional `request_limits` upserts and exact-key readbacks. Use the unmodified `reserveTradeoff` transaction path, **without** its optional test callback. In the private verifier only, map the first bucket parameter at the database driver boundary to a unique `phase6g:<fresh UUID>:` prefix. Permit only the interval, global and four synthetic owner suffixes A–D; reject all other statements and bindings. Verify those six exact keys are absent first. Keep the real production buckets untouched. No shipped override, schema, role, other table, real shopper, external HTTP or Groq key. Simulate dispatch locally after each admission.
-3. Cap at **11 reservation attempts, 6 commits, 5 denials, 5 retained counter rows, 12 minutes**. Use independently connected clients for each race. After every successful reservation, wait at least **81 seconds after commit** for the next numbered slot, outside any transaction. Verify the database times and hit counts after each step. Expected denials must roll back every partial debit.
-
-| Slot | Calls, in order | Required observation |
+| Slot | Calls, in order | Verified outcome |
 |---|---|---|
 | 1 | Race A/A; then B immediately | One A commit, one A denial and one B denial. Simulate HTTP failure. Reconnect and verify A=1, global=1, no B row. |
 | 2 | Race B/C | One winner W, other L absent. Simulate an eight-second timeout. W=1, global=2 after reconnect. |
@@ -56,11 +48,11 @@ The file is intentionally excluded from Git. Compare the displayed SHA-256 with 
 | 6 | L | L=2, global=6. |
 | 7 | D | Global cap denies; D absent, previous interval unchanged, A/B/C each 2. |
 
-4. Both transactions must report distinct PostgreSQL backend IDs before either writes. Confirm one winner, shared interval, no refund and persistence across fresh client connections. The private process stays alive; no hosted worker is restarted. A timeout, late commit, unexpected result or ambiguous outcome ends the run. No retries or cleanup. Retain only aggregate timings, counts, outcomes and verifier digest privately. Disconnect. No resets, deletions, drops or truncation. Report this as live SQL with synthetic keys and simulated provider outcomes only. A pass grants no activation permission.
+Each race required distinct PostgreSQL backends before either transaction wrote. The verifier used fresh client connections; no hosted worker was restarted. This pass grants no activation permission.
 
 ## 4. Participant activation sequence
 
-1. Close the dashboard, privacy and live admission gates above. Review the source diff and [hosted limitations](HOSTED_ACCEPTANCE.md#limits-and-follow-up). Confirm remaining Neon and Vercel capacity, safe log handling and emergency access. A public signup can consume the shared six attempts. Arrange a quiet acceptance window and hold if traffic cannot be bounded.
+1. Review the source diff and [hosted limitations](HOSTED_ACCEPTANCE.md#limits-and-follow-up). Confirm remaining Neon and Vercel capacity, safe log handling and emergency access. Public signups can consume the shared six attempts. Arrange a quiet acceptance window and hold if traffic cannot be bounded.
 2. Complete the [Singapore deployment and hosted checks](DEPLOYMENT.md#compact-hosted-comparison) first with `GENIE_INFERENCE=off`, `GENIE_BENCHMARK=off` and neither key nor model. Record the full SHA and deployment ID. This must be the **immediately previous** production deployment for [Hobby rollback](https://vercel.com/docs/instant-rollback). Make no further region or header changes during activation.
 3. Only after separate authorization for public AI and its bounded smoke check, open Vercel **Project → Settings → Environment Variables**. Confirm `TWIGGY_ENV=production`, platform `VERCEL_ENV=production`, runtime `NODE_ENV=production` and `APP_URL=https://twiggygenie-food.vercel.app` without a trailing slash. Keep database and session settings unchanged. Set only these four `GENIE_*` entries in **Production**:
 

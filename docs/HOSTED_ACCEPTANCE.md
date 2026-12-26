@@ -71,6 +71,16 @@ All 33 external tool calls, including expected refusals: mean 1,659 ms, median 1
 
 ## Optional follow-ups, unchanged in production
 
+**Phase 6I paired baseline · `39f970a` · 26 Dec 2026 21:12–21:13 UTC.** The canonical origin, auth, chat, cart, token and MCP responses reported `bom1 → iad1`. The external client negotiated 2026-07-28 and discovered eight tools. A fresh synthetic Bengaluru shopper registered, logged out and logged back in. The session was secure, inference was off, and each `menu R001` turn returned six eligible choices with progress before the local result. Across 29 HTTP observations there were no unexpected status codes or browser exceptions.
+
+| Client timing, ms | Initial | Warm 1 | Warm 2 | Warm median |
+|---|---:|---:|---:|---:|
+| SDK `view_cart` | 1,615 | 1,568 | 1,539 | 1,553.5 |
+| Menu submit to first progress | 1,193 | 1,180 | 1,180 | 1,180 |
+| Menu submit to final reply | 5,107 | 4,849 | 4,859 | 4,854 |
+
+Initial means first sample after authentication or negotiation; cold start was not established. Use the [same procedure](DEPLOYMENT.md#compact-hosted-comparison) after the alias switches. The release commit contains only observations available before publication.
+
 **Region.** [Hobby allows any one function region](https://vercel.com/docs/project-configuration/vercel-json#regions), including [Singapore `sin1`](https://vercel.com/docs/regions). Prefer it for a separate, approved comparison. The [chat route](../app/api/chat/route.ts) authenticates, checks limits, claims a revision, loads a profile and saves state. Each [delegated MCP request](../app/mcp/route.ts) authenticates and checks limits again. An empty [cart read](../lib/commerce/checkout.ts) also needs a transaction, profile lock and item read. A [menu lookup](../lib/commerce/catalogue.ts) reads preferences and catalogue rows.
 
 An illustrative two-tool menu turn has about 16 serial database exchanges: six for chat, six for `view_cart` including transaction boundaries and four for `get_menu`, before discovery overhead. If co-location saves 100–200 ms per exchange, that would save **1.6–3.2 s** on the observed **5.379 s** menu turn. The 18-turn median was 5.425 s. This is a sensitivity estimate; database RTT, connection reuse, cold starts and Singapore performance were not measured. External inference can add its own latency.

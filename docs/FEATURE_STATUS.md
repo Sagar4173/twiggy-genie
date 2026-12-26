@@ -1,5 +1,7 @@
 # Feature status
 
+**Phase 6I · 27 Dec 2026 — [production SQL quota verification passed](AI_ACTIVATION.md#live-quota-verification-closed).** The participant completed the one-time run and confirmed all seven Groq dashboard prerequisites. No separate account inspection. Publication and narrow hosted checks authorized for the reviewed `1730849` application with inference and benchmarks off. Provider activation requires separate authorization.
+
 **Phase 6H · 27 Dec 2026 — [local release prepared](TEST_PLAN.md#phase-6h).** [Next deployment](DEPLOYMENT.md#compact-hosted-comparison): one Singapore region, root-page anti-framing and site-wide `nosniff`, with inference and benchmarking off. Public release remains `39f970a` in `iad1`. The private verifier passed scripted checks only. Production quota verification, publication, deployment, hosted checks and AI activation remain separate decisions.
 
 **Phase 6G · 27 Dec 2026 — [AI activation on hold](AI_ACTIVATION.md).** Local response identity and single-use consent checks passed offline. The participant confirmed deployed `39f970a`, Node 26.x, Next.js 16.5.3 and Vercel Hobby in `iad1`. The independent high-value browser check passed 9/9, including decline without placement. See [dashboard warnings and region assessment](HOSTED_ACCEPTANCE.md). Live SQL quota concurrency, account controls and hosted AI remain unverified.

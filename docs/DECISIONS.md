@@ -6,7 +6,7 @@ Use [one Singapore function region](DEPLOYMENT.md#compact-hosted-comparison) in 
 
 ### 27 Dec — Phase 6G: verify model identity before accepting a preference
 
-Keep public assistance off on `39f970a`. The outbound model pin alone cannot validate a returned decision. Require an exact provider-reported ID inside the active adapter and consume the revision-bound opt-in once, even on failure. Preserve the original qualification digest and reject the new source in the old runner. Reuse transactional counters; changing the limiter would invalidate the evidence under review. No live quota test without a [separate bounded approval](AI_ACTIVATION.md#approval-requested-one-production-quota-check). Evaluate [Singapore co-location](HOSTED_ACCEPTANCE.md#optional-follow-ups-unchanged-in-production) separately to keep latency comparisons interpretable.
+Keep public assistance off on `39f970a`. The outbound model pin alone cannot validate a returned decision. Require an exact provider-reported ID inside the active adapter and consume the revision-bound opt-in once, even on failure. Preserve the original qualification digest and reject the new source in the old runner. Reuse transactional counters; changing the limiter would invalidate the evidence under review. The [bounded quota check](AI_ACTIVATION.md#live-quota-verification-closed) subsequently passed. Evaluate [Singapore co-location](HOSTED_ACCEPTANCE.md#optional-follow-ups-unchanged-in-production) separately to keep latency comparisons interpretable.
 
 ### 27 Dec — Release decision: verify the production runtime directly
 
