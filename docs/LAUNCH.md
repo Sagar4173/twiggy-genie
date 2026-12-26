@@ -2,25 +2,48 @@
 
 **Preparation only.** No publication, production access, account change, deployment or submission is authorized here. Use [deployment settings and maintenance commands](DEPLOYMENT.md) with the checks below. Stop at any missing permission, unsafe target, paid path or unknown capacity for public traffic. The bounded testing exception does not cover hosting.
 
+**Execution order:** confirm eligibility and disclosure, then freeze a clean reviewed commit. The private shopper harness is closed with [incomplete results](FEATURE_STATUS.md). Complete §2 initialization and verify the actual production pool with traffic off. Return to §1 for the authorized first push. Confirm the remote commit before the separately approved Vercel import. Run the priority checks in §3 before announcing the link. Keep the optional provider disabled throughout.
+
 ## 1. Confirm the contract and destination
 
 1. Use the [confirmed Round 2 contract](COMPETITION.md). Clarify the login format, evaluator schemas and eligibility of deterministic M6 evidence privately. Preserve genuine commits and dates.
 2. Use only `https://github.com/Sagar4173/twiggy-genie.git` for both fetch and push. On 25 Dec GitHub reported a public non-fork created `2026-12-22T11:57:39Z`, default branch `main`, with no advertised refs. This meets the creation window. Recheck immediately before a first push; stop on drift or unexpected history.
 3. **Participant confirmed:** publication of the existing author email and genuine history is approved. No Twiggy Genie project exists in Vercel and the repository has never been imported. Leave integrations unchanged and recheck if the account state changes.
-4. **Publication holds:** clear disclosure of four Neon endpoint IDs and one testing branch ID in earlier commits. These are non-secret resource identifiers. Current signed-in checks use fingerprints of the original pins. Obtain clarification for the [dataset excerpts](DATASET_AUDIT.md#publication-scope) including earlier revisions. Keep the ZIP, prototype, private evidence, screenshots and local settings excluded.
-5. Once cleared, verify a clean reviewed `main`, both URLs, unchanged deployment conditions and an empty remote. Use `git push -u origin main` once under publication approval. Never force-push. Compare remote `refs/heads/main` with the full reviewed HEAD and check README links, `.env.example`, architecture and AI log signed out.
+4. **Publication review:** clear disclosure of four Neon endpoint IDs and one testing branch ID in earlier commits. These are non-secret resource identifiers. Current signed-in checks use fingerprints of the original pins. Review the [limited dataset excerpts and remaining uncertainty](DATASET_AUDIT.md#publication-scope), including earlier revisions. Keep the ZIP, raw files, prototype, private evidence, screenshots and local settings excluded.
+5. Once cleared, verify a clean reviewed `main`, both URLs, unchanged deployment conditions and an empty remote. Use the following only with separate publication approval. Never force-push. Check README links, `.env.example`, architecture and AI log signed out.
+
+```powershell
+$approved = Read-Host 'Full approved release commit'
+$head = git rev-parse --verify HEAD
+if ($LASTEXITCODE -or $approved -cnotmatch '^[0-9a-f]{40}$' -or $head -cne $approved) { throw 'Release mismatch' }
+$state = @(git status --porcelain=v1 --branch --untracked-files=all)
+if ($LASTEXITCODE -or $state.Count -ne 1 -or $state[0] -cne '## main') { throw 'Review branch and working tree' }
+$expected = 'https://github.com/Sagar4173/twiggy-genie.git'
+$fetch = @(git remote get-url --all origin)
+if ($LASTEXITCODE -or $fetch.Count -ne 1 -or $fetch[0] -cne $expected) { throw 'Unexpected origin' }
+$push = @(git remote get-url --push --all origin)
+if ($LASTEXITCODE -or $push.Count -ne 1 -or $push[0] -cne $expected) { throw 'Unexpected push destination' }
+$refs = @(git ls-remote origin)
+if ($LASTEXITCODE -or $refs.Count) { throw 'Stop: destination unavailable or already populated' }
+git push -u origin main
+if ($LASTEXITCODE) { throw 'Inspect remote before any further action' }
+$published = git ls-remote --exit-code origin refs/heads/main
+if ($LASTEXITCODE -or $published -cne "$approved`trefs/heads/main") { throw 'Remote revision unverified' }
+```
 
 ## 2. Establish a free and safe production path
 
 - **Vercel Hobby verified by the participant in the hosting workspace.** Confirm competition use complies with the applicable terms, including any prize, recruiting or commercial conditions. Check remaining allowances, with no billable overage, upgrades, paid controls or integrations. Confirm Node 26.x, install/build settings, stable public HTTPS, streaming POSTs, route duration, concurrency for nested requests, bandwidth and logs for the entire judging period. If any requirement cannot be met for ₹0, pause.
 - Verify Neon Free capacity in the participant dashboard, including retained schemas, connection limits, storage, compute and transfer. Use only the **existing** production branch and `twiggy_production`. Compare the full direct and pooled hosts, branch, owner, limited runtime role and database to the participant's records. The CLI checks URL pairing and database name; it cannot attest the production branch ID. Stop on drift, existing application data, unexpected migration history or missing roles. Create no database or branch.
 - Decide the canonical HTTPS origin before enabling traffic. For each scope generate **32 cryptographically random bytes encoded as 64 hex digits** in a trusted password manager. Store the independent production value as server-only `AUTH_SECRET`; never print it or put it in shell history. Use [the environment table](DEPLOYMENT.md#2-required-environment-variables-by-name) for `TWIGGY_ENV=production`, the pooled runtime `DATABASE_URL`, `APP_URL` and `GENIE_INFERENCE=off`. Keep production settings out of preview and PR builds. Leave preview disconnected unless its separate configuration is approved.
-- With separate production write approval, block traffic, verify the ZIP and SQL, and follow [manual initialization](DEPLOYMENT.md#3-production-migration-and-seeding-manual-only). Use a disposable trusted shell and a private owner connection for maintenance only. Verify migration exit status and three journal rows before seeding. On any error preserve state and stop. After seeding verify original IDs R001–R120 and D0001–D3000, fields and paise conversion, 25 dishes per restaurant, no orphans, empty application state and limited runtime access. Seeding updates conflicts. Do not repeat it for verification. Remove maintenance settings and close the shell.
+- With separate production write approval, block traffic, verify the ZIP and SQL, and follow [manual initialization](DEPLOYMENT.md#3-production-migration-and-seeding-manual-only). Keep the owner connection private. Resolve TEMP and provision `twiggy_runtime` disabled. Migrate once, verify three journal rows, apply the exact grants and four catalogue policies, check effective access and seed once. Verify original IDs R001–R120 and D0001–D3000, fields and paise conversion, 25 dishes per restaurant, no orphans and empty application state. Clear maintenance settings. Obtain LOGIN approval and confirm the actual pooled identity and both locks. On any error preserve state and stop.
 - Record the previous compatible deployment and commit, or document first launch and a tested way to block ingress. After deployment approval, import only the approved GitHub repository and revision, root Next.js preset, Node 26.x, `npm ci --ignore-scripts`, `npm run build`, system environment variables on, no storage provisioning or migration hooks. Confirm the production alias, ingress controls and scoped settings before allowing public access. Treat connecting Git as a possible deployment.
 
 ## 3. Check the hosted service after separate smoke-test approval
 
 Use synthetic accounts and an external network. Record UTC time, deployment ID, commit, canonical URL, statuses, timings and outcomes only. Never publish tokens, approvals, customer data or raw traces. Keep test harnesses and testing credentials away from production.
+
+**First pass:** verify public HTTPS, login and isolation, evaluator token issuance, unauthenticated denial, real external MCP discovery and all eight tools, signed-in streaming chat, a diet/allergen refusal, explicit approval, high-value second approval, cancellation and replay refusal. Check the submission login and links signed out. Stop exposure for broken authorization, unsafe orders or credential leakage. Use the table for details and record outstanding coverage separately. Keep previous loopback evidence distinct from hosted results. No new full campaign, hidden-task simulation or one-hour wait is required to make the release decision.
 
 | Check | Expected evidence |
 |---|---|
@@ -52,7 +75,7 @@ Before requesting activation:
 
 ## 5. Submission and walkthrough
 
-- Add verified public links, deployment commit and hosted outcomes to README after launch. Confirm whether synthetic self-registration satisfies “test logins”; use the organiser's approved secure channel if a separate account is mandated. Keep access secrets out of Git. Explain the private ZIP prerequisite and confirm redistribution rights.
+- Add verified public links, deployment commit and hosted outcomes to README after launch. Confirm whether synthetic self-registration satisfies “test logins”; use the organiser's approved secure channel if a separate account is mandated. Keep access secrets out of Git. Explain the private ZIP prerequisite and link to the official download.
 - Verify every link incognito and from another device without the laptop. Rehearse the [20-minute walkthrough](WALKTHROUGH.md) worth 50%: show when Genie clarifies or acts, consent in code, MCP isolation, case 6 before and after correction and the failed 0/2 personalization experiment. Keep live, mocked and deterministic evidence distinct.
 - Participant submits verified links and required fields by **27 Dec 2026, 11:59 PM IST** per the recorded brief. Links lock on submission. Keep the independent public URL and database available through **31 Jan 2027**. Check the HTTPS page from outside the host and review errors, cold starts, storage, compute, transfer and any AI usage daily; keep free-plan sleep intact. Preserve local ordering and MCP when AI runs out. Portal-only rules, capacity and hidden tests remain unverified.
 

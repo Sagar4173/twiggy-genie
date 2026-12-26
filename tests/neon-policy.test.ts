@@ -106,11 +106,27 @@ test("preview origin comes from scoped configuration or the generated Vercel dom
   assert.equal(appOrigin({ APP_URL: "http://localhost:3000" }), "http://localhost:3000");
 });
 
+test("production requires the restricted pooled identity and keeps owner access on the maintenance path", () => {
+  const db = "twiggy_production";
+  const pooled = (user: string) => url(db, user, host.replace(".", "-pooler."));
+  const env = { TWIGGY_ENV: "production", DATABASE_URL: pooled("twiggy_runtime"),
+    DATABASE_DIRECT_URL: url(db, "twiggy-genie_owner"), DB_WRITE_CONFIRM: `${host}/${db}` };
+  assert.equal(runtimeConfig(env).user, "twiggy_runtime");
+  assert.equal(maintenanceConfig(env).user, "twiggy-genie_owner");
+  for (const user of ["twiggy-genie_owner", "twiggy%2Dgenie_owner", "app", "twiggy_test",
+    "twiggy_accept_6db", "TWIGGY_RUNTIME", "twiggy_runtime_extra"]) {
+    for (const VERCEL_ENV of [undefined, "production"]) {
+      assert.throws(() => runtimeConfig({ ...env, VERCEL_ENV, DATABASE_URL: pooled(user) }),
+        /Unsafe or incomplete Neon configuration/);
+    }
+  }
+});
+
 test("runtime and manual maintenance enforce environment and direct/pooled endpoint pairing", () => {
   for (const name of ["development", "preview", "production"]) {
     const db = `twiggy_${name}`;
     const direct = url(db, "owner");
-    const env = { TWIGGY_ENV: name, DATABASE_URL: url(db, "app", host.replace(".", "-pooler.")),
+    const env = { TWIGGY_ENV: name, DATABASE_URL: url(db, name === "production" ? "twiggy_runtime" : "app", host.replace(".", "-pooler.")),
       DATABASE_DIRECT_URL: direct, DB_WRITE_CONFIRM: `${host}/${db}` };
     assert.equal(runtimeConfig({ ...env, VERCEL_ENV: name }).database, db);
     assert.equal(maintenanceConfig(env).host, host);

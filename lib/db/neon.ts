@@ -70,6 +70,7 @@ export function runtimeConfig(env: Environment) {
     (onVercel(env) && env.VERCEL_ENV !== stage)) refuse();
   const config = parse(env.DATABASE_URL, true);
   if (config.database !== `twiggy_${stage}` || config.user === "twiggy_test") refuse();
+  if (stage === "production" && config.user !== "twiggy_runtime") refuse();
   return config;
 }
 

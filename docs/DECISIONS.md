@@ -1,5 +1,31 @@
 # Engineering decision log
 
+### 27 Dec — Release decision: verify the production runtime directly
+
+Close the private shopper campaign as **incomplete**. The continuation verified the retained grants and catalogue, then failed on restricted connection 1 with `28P01` before registration. Shutdown and containment passed. The previous role authenticated under the same 50-second validity rule. The evidence establishes neither ordinary expiry nor a specific cause. Leave all testing roles, schemas, grants and evidence untouched.
+
+Use the [Neon restricted-role procedure](https://neon.com/docs/manage/roles#create-a-restricted-role-without-exposing-its-password) with the existing exact SQL grants for `twiggy_runtime`. Use normal service credential validity and enable LOGIN once after approval. Verify the actual pooled identity and catalogue locks with traffic off, then verify synthetic shoppers and external MCP on the deployed application. The [competition contract](COMPETITION.md) requires working behavior; it does not require a separate temporary-login campaign or inspection of provider internals. A pooled permission check cannot establish shopper isolation or checkout correctness. Keep those hosted checks explicit.
+
+| Alternative | Decision |
+|---|---|
+| Repair and rerun the temporary testing flow | Declined. It would still leave authentication through the production pool and hosted functionality unverified. |
+| Use a provider permission preset | Declined. [Default Console/API roles are administrative](https://neon.com/docs/manage/roles). The [CLI read-write preset](https://neon.com/docs/cli/roles) grants wider current and future table access than the app needs. |
+| Verify the exact dedicated production role | Selected. Keep the existing application, explicit column privileges, catalogue row policies, user-scoped services and confirmation logic. Stop for any unexpected access to application data or administrative authority. |
+
+### 27 Dec — Phase 6D · incomplete restricted shopper run (spent)
+
+Allow one participant-controlled continuation of the last incomplete testing run. The first restricted login failed before any shopper work. Its cause remains unresolved. Preserve the existing role, grants, seed and schema. Require successful completion of the prior password rotation, read-only comparison with the original catalogue and scoped journal, empty shopper state, explicit activation, bounded password validity and two verified restricted sessions. Stop on drift or failed authentication, preserve evidence and verify containment. All ordinary cloud tests still claim fresh schemas. No automatic retries or cleanup.
+
+### 26 Dec — Phase 6D · production runtime
+
+Require the dedicated `twiggy_runtime` login on the production pool. Keep maintenance credentials separate. Validate effective grants, ownership isolation, and both catalogue locks with the restricted login before release. PostgreSQL requires some `UPDATE` authority for `FOR SHARE`; retain the narrow ID grants and row policies that reject new row versions. Treat reachable non-application objects according to demonstrated access. Unknown exposure, customer-data access, mutation and escalation remain blockers.
+
+Separate isolated application acceptance from production exposure clearance. The latest testing snapshot showed a denied health-table upsert and a recovery-only read behind an early NULL return on the primary. Both helpers run as caller, with zero effective table or column rights on their targets. A name-based setting screen blocked the unreachable branch. Reuse that exact evidence only while the testing scope is unchanged; restrict every application acceptance connection to the pinned testing database. Preserve the live identity, privilege, RLS, lock, service and containment checks. Any uncertainty about changes invalidates reuse.
+
+Production requires its own runtime capability check before LOGIN. CONNECT alone establishes no access to application rows. Do not change provider database ACLs. To preserve the no-TEMP application boundary, the approved owner may remove only the PUBLIC temporary-table privilege on the empty, dedicated production database, with rollback for any effect on existing logins or unrelated dependencies. See [deployment gates](DEPLOYMENT.md#3-production-migration-and-seeding-manual-only).
+
+For testing, verify the absence of provider membership and effective `SET` rights to every other role on each restricted connection. Keep the negative application-owner switch test. Attempting to assume the provider role added an error-code dependency outside the application contract and stopped the participant run before shopper tests. An unexpected SQLSTATE remains a failure. Committed grants survive NOLOGIN, so leave the spent identity disabled and keep later runs isolated from its schema.
+
 ### 25 Dec — Phase 6A · preparation only
 
 Use the qualified `tradeoffAdapter` from a production-only server gate. Keep the frozen benchmark and private hook unchanged. A separate per-turn action avoids inferring consent from typed words or restoring it with history. A narrow vocabulary and single-sentence check trade language coverage for privacy. Retain fixed 86,400-second windows and commit all three admission rows together before network I/O. A conservative 80-second reservation allows for the 8-second provider timeout and 2 seconds of final admission within the [spacing policy](DEPLOYMENT.md#5-optional-production-activation). Late commits count even if dispatch is skipped. No schema change. Keep activation blocked on participant and live checks.

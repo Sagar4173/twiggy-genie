@@ -23,7 +23,7 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 | Variable | Preview scope | Production scope |
 |---|---|---|
 | `TWIGGY_ENV` | `preview` | `production` |
-| `DATABASE_URL` | Pooled Neon URL for `twiggy_preview`, `sslmode=verify-full` | Pooled Neon URL for `twiggy_production`, `sslmode=verify-full` |
+| `DATABASE_URL` | Pooled Neon URL for `twiggy_preview`, `sslmode=verify-full` | Pooled Neon URL for `twiggy_runtime` on `twiggy_production`, `sslmode=verify-full` |
 | `AUTH_SECRET` | Unique 64 hex characters | Independent 64 hex characters |
 | `APP_URL` | Exact canonical HTTPS preview alias, no trailing slash (or omit only if the app's generated `https://<VERCEL_URL>` behavior is verified) | Stable canonical public HTTPS origin, no trailing slash |
 | `GENIE_INFERENCE` | `off` | `off` for launch and rollback |
@@ -37,25 +37,33 @@ Set server-only values in the hosting dashboard, scoped to each environment; nev
 
 ### 3. Production migration and seeding (manual only)
 
+**Release prerequisites.** Require a reviewed release commit, confirmed ₹0 capacity, an empty dedicated target and explicit production authorization. The [private testing campaign](FEATURE_STATUS.md) is closed and incomplete. Do not rerun it. Keep traffic off. Only the maintenance owner performs initialization. Reconcile TEMP and create only `twiggy_runtime` via SQL, disabled (`NOLOGIN`) with no administrative rights, role memberships or expiry clause. Verify the OID and privileges before commit. Follow [Neon's restricted-role procedure](https://neon.com/docs/manage/roles#create-a-restricted-role-without-exposing-its-password): use a generated disposable first password, then one authorized provisioning rotation while disabled. Confirm the final `apply_config` succeeded and obtain the current pooled URL privately for the exact production branch, role and database. Keep the role disabled through migrations, grants, policies and catalogue verification. Never place the final password in SQL or terminal history.
+
+**Temporary tables.** The production snapshot showed `TEMPORARY` through `PUBLIC`. Removing a direct runtime grant alone leaves this effective. Keep the runtime free of TEMP on the application database: pooled connections reuse sessions and application queries use unqualified relation names. Only on the verified empty, dedicated application database, with specific approval, check other users and provider dependencies and compare effective CONNECT, TEMP and CREATE for every existing login before and after `REVOKE TEMPORARY ON DATABASE twiggy_production FROM PUBLIC;` in the owner transaction. Skip if absent. Roll back on any loss to another login, unexpected user, dependency or uncertainty. Verify the runtime lacks TEMP before committing. Preserve CONNECT and all default database and shared schema grants. No change is authorized by this guide.
+
+Before enabling LOGIN, verify the production OID's effective application grants, no ownership, privileged membership, role switching, schema creation, journal access or RLS bypass. Check for unexpected access to other application data or privileged routines. Stop on evidence of exposure or escalation. No provider-wide audit or default-database connections are required.
+
 **No Phase 6A migration.** `0000_foundation` already defines `request_limits(bucket PRIMARY KEY, hits, resets_at)`. Use only the existing production branch, paired endpoints and `twiggy_production`. For an approved empty first initialization, use a trusted machine with Node 26.x, Python available as `python`, the audited private ZIP at `data/twiggy_genie_v1.zip` and installed dependencies. Stop on any unexpected existing journal or data. Never run maintenance in Vercel.
 
 1. Before any write, privately compare the existing `twiggy-genie` project ID, production branch ID, endpoint ID, direct and pooled hostnames, `twiggy_production`, owner and limited runtime role with independent dashboard records. The CLI checks URL pairing, database name and confirmation; it cannot authenticate the intended branch or role privileges. Stop if any pin is missing, the target is nonempty, traffic is enabled or other writers are active. Verify `Get-FileHash data/twiggy_genie_v1.zip` gives SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f` and review the pinned migrations `0000_foundation`, `0001_commerce`, `0002_genie`.
-2. In an isolated shell with no inherited `VERCEL*`, `PG*`, `TEST_*`, `TWIGGY_*`, `DATABASE_*`, `DB_WRITE_CONFIRM` or Node overrides, use a temporary ignored `.env.production-init.local` (deleted after use, never committed) containing only `TWIGGY_ENV=production`, pooled runtime `DATABASE_URL` for `twiggy_production`, direct owner `DATABASE_DIRECT_URL` for the same endpoint/database (both `sslmode=verify-full`), and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
-3. Run the reviewed CLI once each (not via a hosting build):
+2. Use an isolated shell with no inherited `VERCEL*`, `PG*`, `TEST_*`, `TWIGGY_*`, `DATABASE_*`, `DB_WRITE_CONFIRM` or Node overrides. The participant procedure uses native masked prompts and keeps credentials in process memory. It calls the existing `scripts/database.ts` operations. For the equivalent manual CLI path only, use a temporary ignored `.env.production-init.local` (deleted after use, never committed) containing only `TWIGGY_ENV=production`, pooled runtime `DATABASE_URL` for `twiggy_production`, direct owner `DATABASE_DIRECT_URL` for the same endpoint/database (both `sslmode=verify-full`), and `DB_WRITE_CONFIRM` equal to the direct hostname/database without scheme, password, port or query. Maintenance refuses when Vercel variables are present or confirmation is wrong.
+3. Manual CLI alternative only: run each operation once. Never combine paths or run either from a hosting build.
 
 ```powershell
 node --env-file=.env.production-init.local scripts/database.ts migrate
 if ($LASTEXITCODE) { throw 'Stop and inspect migration state' }
 ```
 
-Stop here to verify the intended database, the three journal entries and empty application tables. Only then initialize the catalogue:
+Stop here to verify the intended database, the three journal entries and empty application tables. Apply and independently verify the approved application grants and four catalogue policies while the runtime remains NOLOGIN. Only then initialize the catalogue:
 
 ```powershell
 node --env-file=.env.production-init.local scripts/database.ts seed
 if ($LASTEXITCODE) { throw 'Stop and inspect catalogue state' }
 ```
 
-4. Verify three scoped journal entries, no drift, 120 restaurants and 3,000 dishes matching the source, and empty users/profiles/tokens/carts/orders before launch. Remove the temporary file and maintenance variables, then confirm a fresh process refuses maintenance. Never reset, drop, truncate or reseed a live production database without separate authorization; never seed from deployment.
+4. Verify three scoped journal entries, no drift, 120 restaurants and 3,000 dishes matching the source, and empty users/profiles/tokens/carts/orders before launch. Remove the temporary file and maintenance variables. Never reset, drop, truncate or reseed a live production database without separate authorization; never seed from deployment.
+5. After separate activation approval, the creator rechecks the disabled OID, zero sessions and normal password validity, then issues `ALTER ROLE twiggy_runtime LOGIN;` once. From a fresh private client use the exact **pooled** runtime URL intended for hosting. In an ordinary transaction verify the production branch, endpoint, database, current and session roles, OID, `public` schema, both catalogue RLS policies and actual `FOR SHARE` locks on matching restaurant and dish rows. Roll back and disconnect. A read-only transaction cannot take these locks. A successful migration, a direct owner login or `SET ROLE` cannot prove pooled authentication.
+6. On failure keep ingress blocked. Close clients, use separately authorized same-OID containment and verify session shutdown. Stop on uncertain state. Do not rotate again, switch to the owner or repeat initialization. Resolve a demonstrated configuration mismatch or obtain provider assistance before any further attempt. Only the verified pooled runtime credential goes to the host.
 
 ### 4. Public HTTPS verification (after separately authorized deployment)
 
